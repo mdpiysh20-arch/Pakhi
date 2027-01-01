@@ -369,6 +369,50 @@
         .btn-secondary { width: 100%; margin-top: 10px; padding: 11px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text); font-weight: 700; font-size: 13.5px; cursor: pointer; }
         .logout-btn { width: 100%; margin-top: 12px; padding: 12px; border: 1px solid #fecdd3; border-radius: 12px; background: #fff1f2; color: #be123c; font-weight: 800; font-size: 14px; cursor: pointer; }
 
+        .auth-gate-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 1500;
+            background: rgba(2, 6, 23, 0.78);
+            backdrop-filter: blur(6px);
+            padding: 16px;
+            align-items: center;
+            justify-content: center;
+        }
+        .auth-gate-backdrop.open { display: flex; }
+        .auth-gate-card {
+            width: 100%;
+            max-width: 390px;
+            background: var(--card);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 22px 18px;
+            box-shadow: 0 22px 50px rgba(2, 6, 23, 0.45);
+            text-align: center;
+        }
+        .auth-gate-logo { font-size: 40px; margin-bottom: 8px; }
+        .auth-gate-card h3 { font-size: 19px; font-weight: 800; margin-bottom: 4px; }
+        .auth-gate-sub { font-size: 12.5px; color: var(--muted); margin-bottom: 14px; }
+        .auth-otp-box { display: none; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); }
+        .auth-otp-box.open { display: block; }
+        .auth-otp-meta { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+        .auth-link-btn { background: none; border: none; color: #16a34a; font-weight: 700; cursor: pointer; font-size: 12px; }
+        .auth-status { margin-top: 10px; font-size: 12.5px; min-height: 18px; color: var(--muted); }
+        .auth-status.error { color: #be123c; font-weight: 700; }
+        .auth-status.success { color: #15803d; font-weight: 700; }
+        .auth-divider { margin: 14px 0 10px; font-size: 12.5px; color: var(--muted); }
+        .auth-socials { display: flex; justify-content: center; gap: 14px; }
+        .auth-icon-btn {
+            width: 44px; height: 44px; border-radius: 50%;
+            border: 1px solid var(--border); background: var(--surface);
+            display: inline-flex; align-items: center; justify-content: center;
+            cursor: pointer;
+        }
+        .auth-icon-btn svg { width: 22px; height: 22px; }
+        .auth-footer-link { display: inline-block; margin-top: 12px; font-size: 12.5px; color: var(--muted); text-decoration: none; font-weight: 700; }
+
         .bottom-nav {
             position: fixed;
             bottom: 0;
@@ -506,6 +550,55 @@
     </div>
 </div>
 
+<div id="logoutLoginModal" class="auth-gate-backdrop" aria-hidden="true">
+    <div class="auth-gate-card">
+        <div class="auth-gate-logo">👤</div>
+        <h3 data-i18n="loginFormTitle">Sign In to Continue</h3>
+        <p class="auth-gate-sub" data-i18n="loginFormSub">Signed out. Log in with another account to load your UID &amp; role.</p>
+
+        <form id="inlineLoginForm">
+            <input type="tel" class="modal-input" id="inlinePhone" inputmode="tel" autocomplete="tel" placeholder="Phone Number (e.g. +8801XXXXXXXXX)" required>
+            <input type="password" class="modal-input" id="inlinePassword" autocomplete="current-password" placeholder="Password" required>
+            <button type="submit" class="btn-primary" id="inlineSendOtpBtn">Send Verification Code</button>
+
+            <div class="auth-otp-box" id="inlineOtpBox">
+                <div class="auth-otp-meta">
+                    <span id="inlineOtpTarget">OTP sent</span>
+                    <button type="button" class="auth-link-btn" id="inlineChangePhoneBtn">Change Number</button>
+                </div>
+                <input type="text" class="modal-input" id="inlineOtpCode" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="Enter 6-digit OTP">
+                <button type="button" class="btn-secondary" id="inlineVerifyOtpBtn">Verify &amp; Sign In</button>
+            </div>
+        </form>
+
+        <div id="inlineAuthStatus" class="auth-status" aria-live="polite"></div>
+
+        <div class="auth-divider">Or continue with</div>
+        <div class="auth-socials">
+            <button type="button" class="auth-icon-btn" data-auth-provider="Google" title="Google">
+                <svg viewBox="0 0 24 24">
+                    <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                    <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                    <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+                    <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+                </svg>
+            </button>
+            <button type="button" class="auth-icon-btn" data-auth-provider="Facebook" title="Facebook">
+                <svg viewBox="0 0 24 24">
+                    <path fill="#1877F2" d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+                </svg>
+            </button>
+            <button type="button" class="auth-icon-btn" data-auth-provider="Apple" title="Apple ID">
+                <svg viewBox="0 0 24 24">
+                    <path fill="currentColor" d="M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.572-2.27 1.206-2.98.804-.94 2.142-1.64 3.248-1.68.03.13.05.28.05.43zm4.565 15.71c-.03.07-.463 1.58-1.518 3.12-.945 1.34-1.94 2.71-3.43 2.71-1.517 0-1.9-.88-3.63-.88-1.698 0-2.302.91-3.67.91-1.377 0-2.332-1.26-3.428-2.8-1.287-1.82-2.323-4.63-2.323-7.28 0-4.28 2.797-6.55 5.552-6.55 1.448 0 2.675.95 3.6.95.865 0 2.222-1.01 3.902-1.01.613 0 2.886.06 4.374 2.19-.13.09-2.383 1.37-2.383 4.19 0 3.26 2.854 4.42 2.955 4.45z"/>
+                </svg>
+            </button>
+        </div>
+
+        <a href="./login.html" class="auth-footer-link" data-i18n="openFullLogin">Open full login.html page &rsaquo;</a>
+    </div>
+</div>
+
 <nav class="bottom-nav">
     <a href="favorite.html" class="nav-btn" data-i18n="navHome">Home</a>
     <a href="moment.html" class="nav-btn" data-i18n="navMoment">Moment</a>
@@ -527,6 +620,10 @@
 </div>
 
 <script>
+    const AUTH_SESSION_KEY = "auth_session_v1";
+    const OWNER_EMAIL = "mdpiysh20@gmail.com";
+    const IMMUTABLE_AUTH_FIELDS = Object.freeze(["uid", "publicUid", "role", "email"]);
+
     const PREFS_BASE_KEY = "menu_prefs_v1";
     const BENEFITS_BASE_KEY = "benefits_state_v1";
     const ROOM_SEAT_BASE_KEY = "room_seat_frame";
@@ -561,14 +658,64 @@
         ["SA", "Saudi Arabia"], ["MY", "Malaysia"], ["SG", "Singapore"], ["GB", "United Kingdom"], ["US", "United States"]
     ];
 
+    function safeReadJson(key, fallback = {}) {
+        try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
+        catch { return fallback; }
+    }
+    function safeWriteJson(key, value) {
+        try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
+    }
+
+    function readAuthSession() {
+        const s = safeReadJson(AUTH_SESSION_KEY, null);
+        if (!s || typeof s !== "object") return null;
+        const email = String(s.email || "").trim().toLowerCase();
+        const role = email === OWNER_EMAIL ? "owner" : (s.role || "host");
+        return {
+            uid: String(s.uid || "").trim(),
+            publicUid: String(s.publicUid || "").trim(),
+            role,
+            email,
+            name: String(s.name || "").trim(),
+            avatar: String(s.avatar || "").trim()
+        };
+    }
+
+    function getLockedIdentity() {
+        const session = readAuthSession();
+        return {
+            uid: session?.uid || "",
+            publicUid: session?.publicUid || "",
+            email: session?.email || "",
+            role: session?.email === OWNER_EMAIL ? "owner" : (session?.role || "")
+        };
+    }
+
+    function applySessionToMenuProfile(currentProfile = {}) {
+        const session = readAuthSession();
+        const safe = { ...currentProfile };
+        if (!session) return safe;
+
+        for (const field of IMMUTABLE_AUTH_FIELDS) {
+            if (session[field]) safe[field] = session[field];
+        }
+        if (session.email === OWNER_EMAIL) safe.role = "owner";
+        if (!safe.name && session.name) safe.name = session.name;
+        if (!safe.avatarUrl && session.avatar) safe.avatarUrl = session.avatar;
+        return safe;
+    }
+
     const urlParams = new URLSearchParams(location.search);
-    let activeUid = (urlParams.get("uid") || "").trim();
+    const initialSession = readAuthSession();
+    let activeUid = (initialSession?.uid || urlParams.get("uid") || "").trim();
+    let activePublicUid = (initialSession?.publicUid || "").trim();
+    let activeEmail = (initialSession?.email || "").trim();
     let backendCoins = 0;
     let backendLevel = 1;
     let backendVip = false;
-    let currentRole = "host";
+    let currentRole = initialSession?.role || "host";
     let socialCounts = { follow: 0, following: 0, fans: 0 };
-    let prefs = loadPrefsFromStorage("");
+    let prefs = applySessionToMenuProfile(loadPrefsFromStorage(activeUid));
     let bdBridgeSeq = 0;
     let bdMetaState = {
         bdId: (urlParams.get("bdId") || "").trim(),
@@ -609,7 +756,10 @@
             ageRangeErr: "Age must be between 1 and 120.", dobAgeMismatch: "Age does not match DOB.",
             frameNotOwned: "You have not claimed this frame or its validity expired.",
             liveTitle: "Start Live", liveSubtitle: "Choose which room mode you want to open.",
-            videoLive: "Video Live", audioRoom: "Audio Room", cancel: "Cancel", bdDashboard: "BD Dashboard"
+            videoLive: "Video Live", audioRoom: "Audio Room", cancel: "Cancel", bdDashboard: "BD Dashboard",
+            loginFormTitle: "Sign In to Continue",
+            loginFormSub: "Signed out. Log in with another account to load your UID & role.",
+            openFullLogin: "Open full login.html page ›"
         },
         bn: {
             edit: "এডিট", idLabel: "আইডি", coins: "কয়েন", vipUnlock: "ভিআইপি আনলক", shop: "শপ",
@@ -635,7 +785,10 @@
             ageRangeErr: "বয়স ১ থেকে ১২০-এর মধ্যে হতে হবে।", dobAgeMismatch: "জন্মতারিখের সাথে বয়স মিলছে না।",
             frameNotOwned: "এই ফ্রেমটি আপনার ক্লেইম করা নেই অথবা মেয়াদ শেষ হয়ে গেছে।",
             liveTitle: "লাইভ শুরু করুন", liveSubtitle: "কোন মোডে রুম খুলতে চান তা নির্বাচন করুন।",
-            videoLive: "ভিডিও লাইভ", audioRoom: "অডিও রুম", cancel: "বাতিল", bdDashboard: "বিডি ড্যাশবোর্ড"
+            videoLive: "ভিডিও লাইভ", audioRoom: "অডিও রুম", cancel: "বাতিল", bdDashboard: "বিডি ড্যাশবোর্ড",
+            loginFormTitle: "চালিয়ে যেতে লগইন করুন",
+            loginFormSub: "লগ আউট হয়েছে। নতুন UID ও রোল পেতে অন্য অ্যাকাউন্টে লগইন করুন।",
+            openFullLogin: "সম্পূর্ণ login.html পেজ খুলুন ›"
         }
     };
 
@@ -644,11 +797,27 @@
     const actionBody = document.getElementById("actionModalBody");
     const settingsModal = document.getElementById("settingsModal");
     const liveModal = document.getElementById("live-modal");
+    const logoutLoginModal = document.getElementById("logoutLoginModal");
     const toggleLowDataMode = document.getElementById("toggleLowDataMode");
     const bdDashboardLink = document.getElementById("bd-dashboard-link");
     const langRowWrap = document.getElementById("language-row-wrap");
     const langPopover = document.getElementById("langPopover");
     const languageLink = document.getElementById("language-link");
+
+    function setLogoutLoginOpen(open) {
+        logoutLoginModal?.classList.toggle("open", Boolean(open));
+        logoutLoginModal?.setAttribute("aria-hidden", open ? "false" : "true");
+    }
+
+    function displayUidText() {
+        return activePublicUid || activeUid || "-";
+    }
+
+    function syncUidLabels() {
+        const label = displayUidText();
+        document.getElementById("profile-uid").textContent = label;
+        document.getElementById("settings-uid").textContent = label;
+    }
 
     async function postMenuApi(path, body) {
         const res = await fetch(`${API_BASE}${path}`, {
@@ -703,14 +872,6 @@
     function roomSeatKeyFor(uid = activeUid) { return uid ? `${ROOM_SEAT_BASE_KEY}_${uid}` : ROOM_SEAT_BASE_KEY; }
     function bdTabLockKeyFor(uid = activeUid) { return uid ? `${BD_TAB_LOCK_BASE_KEY}_${uid}` : BD_TAB_LOCK_BASE_KEY; }
 
-    function safeReadJson(key, fallback = {}) {
-        try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
-        catch { return fallback; }
-    }
-    function safeWriteJson(key, value) {
-        try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
-    }
-
     function normalizeBdLang(raw) {
         if (!raw) return "en";
         return String(raw).toLowerCase().trim().startsWith("bn") ? "bn" : "en";
@@ -763,7 +924,7 @@
 
     function syncBdButtonVisibility() {
         if (!bdDashboardLink) return;
-        const canShowBd = Boolean(bdMetaState.hasBdBadge || bdMetaState.bdTabUnlockedHistory);
+        const canShowBd = Boolean(bdMetaState.hasBdBadge || bdMetaState.bdTabUnlockedHistory || normalizeRole(currentRole) === "owner");
         bdDashboardLink.style.display = canShowBd ? "inline-flex" : "none";
     }
 
@@ -771,7 +932,8 @@
         bdBridgeSeq += 1;
         const payload = {
             source: "menu_html", type, seq: bdBridgeSeq,
-            uid: activeUid || "", bdId: bdMetaState.bdId || (activeUid ? `bd_${activeUid}` : ""),
+            uid: activeUid || "", publicUid: activePublicUid || "",
+            bdId: bdMetaState.bdId || (activeUid ? `bd_${activeUid}` : ""),
             backUrl: "menu.html", lang: normalizeBdLang(prefs.lang),
             flags: {
                 hasBdBadge: Boolean(bdMetaState.hasBdBadge),
@@ -816,6 +978,7 @@
     function buildBdDashboardHref() {
         const params = new URLSearchParams();
         if (activeUid) params.set("uid", activeUid);
+        if (activePublicUid) params.set("publicUid", activePublicUid);
         if (bdMetaState.bdId) params.set("bdId", bdMetaState.bdId);
         params.set("lang", normalizeBdLang(prefs.lang));
         params.set("back", "menu.html");
@@ -823,8 +986,8 @@
     }
 
     function emitSync(type, payload = {}, uid = activeUid) {
-        if (!syncChannel || !uid) return;
-        try { syncChannel.postMessage({ type, uid, payload, at: Date.now() }); } catch {}
+        if (!syncChannel) return;
+        try { syncChannel.postMessage({ type, uid, publicUid: activePublicUid, payload, at: Date.now() }); } catch {}
     }
 
     function loadPrefsFromStorage(uid = activeUid) { return safeReadJson(prefsKeyFor(uid), {}); }
@@ -862,7 +1025,7 @@
         const safeFrameId = frameId || "none";
         const match = storeFrames.find(f => f.id === safeFrameId);
         safeWriteJson(roomSeatKeyFor(uid), {
-            uid, frameId: safeFrameId,
+            uid, publicUid: activePublicUid, frameId: safeFrameId,
             frameUrl: safeFrameId === "none" ? "" : (sourcePrefs.frameUrl || (match ? match.url : "")),
             preset: safeFrameId === "none" ? "" : (match ? match.preset : ""),
             updatedAt: Date.now()
@@ -896,7 +1059,12 @@
 
     function savePrefs(persistAvatar = true) {
         try {
+            const locked = getLockedIdentity();
             const payload = { ...prefs };
+            if (locked.uid) payload.uid = locked.uid;
+            if (locked.publicUid) payload.publicUid = locked.publicUid;
+            if (locked.email) payload.email = locked.email;
+            if (locked.role) payload.role = locked.role;
             if (!persistAvatar || (payload.avatarUrl && payload.avatarUrl.startsWith("data:"))) delete payload.avatarUrl;
             safeWriteJson(prefsKeyFor(activeUid), payload);
             persistLangKeys(prefs.lang);
@@ -906,10 +1074,11 @@
 
     function updateNavigationLinks() {
         const uid = encodeURIComponent(activeUid || "");
+        const publicUid = encodeURIComponent(activePublicUid || "");
         const role = encodeURIComponent(normalizeRole(currentRole));
         const lang = encodeURIComponent(normalizeBdLang(prefs.lang));
         const theme = encodeURIComponent(prefs.darkMode === false ? "light" : "dark");
-        const benefitsHref = activeUid ? `benefits.html?uid=${uid}&role=${role}&lang=${lang}&theme=${theme}` : "benefits.html";
+        const benefitsHref = activeUid ? `benefits.html?uid=${uid}&publicUid=${publicUid}&role=${role}&lang=${lang}&theme=${theme}` : "benefits.html";
         document.querySelectorAll('a[data-nav="benefits"]').forEach(a => a.setAttribute("href", benefitsHref));
         const bdHref = buildBdDashboardHref();
         document.querySelectorAll('a[data-nav="bd-dashboard"], #bd-dashboard-link').forEach(a => a.setAttribute("href", bdHref));
@@ -922,8 +1091,15 @@
         return Object.prototype.hasOwnProperty.call(ROLE_BADGES, raw) ? raw : "host";
     }
 
+    function resolveEffectiveRole(incomingRole) {
+        const locked = getLockedIdentity();
+        if (locked.email === OWNER_EMAIL || locked.role === "owner") return "owner";
+        if (locked.role) return normalizeRole(locked.role);
+        return normalizeRole(incomingRole || currentRole || "host");
+    }
+
     function applyRoleBadge(role) {
-        const key = normalizeRole(role);
+        const key = resolveEffectiveRole(role);
         currentRole = key;
         if (key === "bt" || key === "admin" || key === "owner") {
             bdMetaState.adminBadgeApproved = true;
@@ -985,8 +1161,9 @@
         statusLabel.style.color = showOnline ? "#16a34a" : "#64748b";
         statusLabel.style.background = showOnline ? "rgba(22, 163, 74, 0.12)" : "rgba(100, 116, 139, 0.14)";
 
-        const name = prefs.name || "User";
+        const name = prefs.name || initialSession?.name || "User";
         document.getElementById("profile-name").textContent = name;
+        syncUidLabels();
         applyAvatarAndFrame(name, lowData);
 
         document.getElementById("coin-count").textContent = Number(backendCoins) || 0;
@@ -1138,11 +1315,16 @@
                         prefs.gender = document.getElementById("editGenderSelect").value;
                         prefs.avatarUrl = finalAvatarUrl; prefs.frameId = draftFrameId; prefs.frameUrl = draftFrameUrl;
 
+                        prefs = applySessionToMenuProfile(prefs);
                         savePrefs(!finalAvatarUrl.startsWith("data:") && finalAvatarUrl.length <= MAX_BASE64_BYTES);
                         syncRoomSeatFrame(activeUid, prefs.frameId, prefs);
                         emitSync("frame_equipped", { frameId: prefs.frameId });
                         applySettingsUI();
-                        await window.__onMenuProfileSave({ uid: activeUid, name: prefs.name, dob: prefs.dob, age: prefs.age, country: prefs.country, gender: prefs.gender, avatarUrl: prefs.avatarUrl, frameId: prefs.frameId, frameUrl: prefs.frameUrl });
+                        await window.__onMenuProfileSave({
+                            uid: activeUid, publicUid: activePublicUid, email: activeEmail, role: currentRole,
+                            name: prefs.name, dob: prefs.dob, age: prefs.age, country: prefs.country, gender: prefs.gender,
+                            avatarUrl: prefs.avatarUrl, frameId: prefs.frameId, frameUrl: prefs.frameUrl
+                        });
                         setModalOpen(actionModal, false);
                     } catch (err) { showWarn(err?.message || t("feedbackFailed")); }
                     finally { isSavingProfile = false; saveBtn.disabled = false; saveBtn.textContent = t("saveName"); }
@@ -1187,6 +1369,18 @@
     toggleLowDataMode.addEventListener("change", (e) => { prefs.lowDataMode = e.target.checked; savePrefs(true); applySettingsUI(); });
 
     window.addEventListener("storage", (e) => {
+        if (e.key === AUTH_SESSION_KEY) {
+            const s = readAuthSession();
+            activeUid = s?.uid || "";
+            activePublicUid = s?.publicUid || "";
+            activeEmail = s?.email || "";
+            currentRole = resolveEffectiveRole(s?.role || "host");
+            prefs = applySessionToMenuProfile(loadPrefsFromStorage(activeUid));
+            syncUidLabels();
+            applySettingsUI();
+            setLogoutLoginOpen(!s);
+            return;
+        }
         if (e.key === BD_BRIDGE_SIGNAL_KEY && e.newValue) { try { handleIncomingBdPayload(JSON.parse(e.newValue)); } catch {} return; }
         if (LANG_STORAGE_KEYS.includes(e.key) && e.newValue) {
             const norm = normalizeBdLang(e.newValue);
@@ -1195,7 +1389,11 @@
         }
         if (!activeUid) return;
         if (e.key === bdTabLockKeyFor(activeUid)) { loadBdTabLockState(activeUid); syncBdButtonVisibility(); updateNavigationLinks(); return; }
-        if (e.key === prefsKeyFor(activeUid) || e.key === benefitsKeyFor(activeUid)) { prefs = loadPrefsFromStorage(activeUid); syncWalletAndFrameFromVault(activeUid); applySettingsUI(); }
+        if (e.key === prefsKeyFor(activeUid) || e.key === benefitsKeyFor(activeUid)) {
+            prefs = applySessionToMenuProfile(loadPrefsFromStorage(activeUid));
+            syncWalletAndFrameFromVault(activeUid);
+            applySettingsUI();
+        }
     });
 
     bdBridgeChannel?.addEventListener("message", (event) => handleIncomingBdPayload(event.data || {}));
@@ -1204,6 +1402,11 @@
     if (syncChannel) {
         syncChannel.addEventListener("message", (event) => {
             const msg = event.data || {};
+            if (msg.type === "SESSION_CLEARED") {
+                window.__clearMenuSession(false);
+                setLogoutLoginOpen(true);
+                return;
+            }
             if (!activeUid || msg.uid !== activeUid) return;
             if (msg.type === "BENEFITS_CLAIM_REQUEST" && msg.payload) {
                 const res = window.__claimBenefitForUser(activeUid, msg.payload);
@@ -1215,29 +1418,183 @@
                 emitSync("BENEFITS_EQUIP_RESULT", { ok: res.ok, reason: res.reason || null, frameId: res.frameId || "none" }, activeUid);
                 return;
             }
-            prefs = loadPrefsFromStorage(activeUid); syncWalletAndFrameFromVault(activeUid); applySettingsUI();
+            prefs = applySessionToMenuProfile(loadPrefsFromStorage(activeUid));
+            syncWalletAndFrameFromVault(activeUid);
+            applySettingsUI();
         });
     }
 
     window.addEventListener("pagehide", () => { setModalOpen(actionModal, false); setModalOpen(settingsModal, false); setModalOpen(liveModal, false); toggleLangPopover(false); });
 
-    window.__clearMenuSession = () => {
-        try { localStorage.removeItem(prefsKeyFor(activeUid)); localStorage.removeItem(roomSeatKeyFor(activeUid)); } catch {}
-        activeUid = ""; prefs = {}; backendCoins = 0; backendLevel = 1; backendVip = false; currentRole = "host";
+    window.__clearMenuSession = (broadcast = true) => {
+        try {
+            localStorage.removeItem(prefsKeyFor(activeUid));
+            localStorage.removeItem(roomSeatKeyFor(activeUid));
+            localStorage.removeItem(AUTH_SESSION_KEY);
+            sessionStorage.removeItem(BD_BRIDGE_SNAPSHOT_KEY);
+        } catch {}
+        if (broadcast) emitSync("SESSION_CLEARED", { reason: "logout" }, activeUid);
+        activeUid = ""; activePublicUid = ""; activeEmail = "";
+        prefs = {}; backendCoins = 0; backendLevel = 1; backendVip = false; currentRole = "host";
         socialCounts = { follow: 0, following: 0, fans: 0 };
         bdMetaState = { bdId: "", hasBdBadge: false, adminBadgeApproved: false, bdTabUnlockedHistory: false, quotaStatus: "pending", activeCount: 0, targetActiveAgencies: 10, lastDashboardEvent: null };
-        document.getElementById("profile-uid").textContent = "-"; document.getElementById("settings-uid").textContent = "-";
+        syncUidLabels();
         syncBdButtonVisibility(); applySettingsUI();
     };
 
-    document.getElementById("resetLocalPrefsBtn").addEventListener("click", () => { try { localStorage.removeItem(prefsKeyFor(activeUid)); } catch {} prefs = {}; applySettingsUI(); });
+    document.getElementById("resetLocalPrefsBtn").addEventListener("click", () => {
+        try { localStorage.removeItem(prefsKeyFor(activeUid)); } catch {}
+        prefs = applySessionToMenuProfile({});
+        applySettingsUI();
+    });
 
     document.getElementById("logoutBtn").addEventListener("click", async () => {
         if (!confirm(t("confirmLogout"))) return;
         const btn = document.getElementById("logoutBtn"); btn.disabled = true;
-        try { await window.__onMenuLogout(activeUid); window.__clearMenuSession(); setModalOpen(settingsModal, false); }
+        try {
+            if (typeof window.__onFirebaseSignOut === "function") {
+                try { await window.__onFirebaseSignOut(); } catch {}
+            }
+            try { await window.__onMenuLogout(activeUid); } catch {}
+            window.__clearMenuSession(true);
+            setModalOpen(settingsModal, false);
+
+            const loginUrl = new URL("./login.html", location.href).href;
+            window.location.replace(loginUrl);
+
+            setTimeout(() => {
+                if (!/login\.html(?:\?|#|$)/i.test(location.href)) {
+                    setLogoutLoginOpen(true);
+                }
+            }, 1500);
+        }
         catch (err) { openActionModal(t("logout"), `<p class="modal-body-text">${escapeAttr(err?.message || t("logoutFailed"))}</p>`); }
         finally { btn.disabled = false; }
+    });
+
+    const inlineLoginForm = document.getElementById("inlineLoginForm");
+    const inlinePhone = document.getElementById("inlinePhone");
+    const inlinePassword = document.getElementById("inlinePassword");
+    const inlineSendOtpBtn = document.getElementById("inlineSendOtpBtn");
+    const inlineOtpBox = document.getElementById("inlineOtpBox");
+    const inlineOtpTarget = document.getElementById("inlineOtpTarget");
+    const inlineOtpCode = document.getElementById("inlineOtpCode");
+    const inlineVerifyOtpBtn = document.getElementById("inlineVerifyOtpBtn");
+    const inlineChangePhoneBtn = document.getElementById("inlineChangePhoneBtn");
+    const inlineAuthStatus = document.getElementById("inlineAuthStatus");
+    let inlinePendingPhone = "";
+    let inlineBusy = false;
+
+    function setInlineAuthStatus(msg, type = "") {
+        inlineAuthStatus.textContent = msg || "";
+        inlineAuthStatus.className = "auth-status" + (type ? ` ${type}` : "");
+    }
+
+    function applyInlineSession(session = {}) {
+        const email = String(session.email || "").trim().toLowerCase();
+        const role = email === OWNER_EMAIL ? "owner" : (session.role || "host");
+        const normalized = {
+            uid: String(session.uid || "").trim(),
+            publicUid: String(session.publicUid || "").trim(),
+            provider: session.provider || "phone",
+            role,
+            email,
+            phone: session.phone || inlinePendingPhone || "",
+            name: session.name || "",
+            avatar: session.avatar || ""
+        };
+        safeWriteJson(AUTH_SESSION_KEY, normalized);
+        activeUid = normalized.uid;
+        activePublicUid = normalized.publicUid;
+        activeEmail = normalized.email;
+        currentRole = resolveEffectiveRole(normalized.role);
+        prefs = applySessionToMenuProfile({
+            ...prefs,
+            name: normalized.name || prefs.name || "User",
+            avatarUrl: normalized.avatar || prefs.avatarUrl || ""
+        });
+        loadBdTabLockState(activeUid);
+        syncWalletAndFrameFromVault(activeUid);
+        savePrefs(false);
+        syncUidLabels();
+        applySettingsUI();
+        setLogoutLoginOpen(false);
+        setInlineAuthStatus("", "");
+        emitToBdDashboard("MENU_PROFILE_SYNC");
+    }
+
+    inlineLoginForm?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (inlineBusy) return;
+        const phone = String(inlinePhone.value || "").trim().replace(/[\s()-]/g, "");
+        const password = inlinePassword.value;
+        if (!phone || !password) return setInlineAuthStatus("Enter phone number and password.", "error");
+        inlineBusy = true; inlineSendOtpBtn.disabled = true;
+        setInlineAuthStatus("Sending verification code...");
+        try {
+            if (typeof window.__onPhoneSendOtp !== "function") {
+                throw new Error("Connect __onPhoneSendOtp or open full login.html.");
+            }
+            await window.__onPhoneSendOtp({ phone, password });
+            inlinePendingPhone = phone;
+            inlineOtpTarget.textContent = `OTP sent to ${phone}`;
+            inlineOtpBox.classList.add("open");
+            inlineOtpCode.focus();
+            setInlineAuthStatus("Enter the 6-digit OTP.", "success");
+        } catch (err) {
+            setInlineAuthStatus(err?.message || "Failed to send OTP.", "error");
+        } finally {
+            inlineBusy = false; inlineSendOtpBtn.disabled = false;
+        }
+    });
+
+    inlineVerifyOtpBtn?.addEventListener("click", async () => {
+        if (inlineBusy) return;
+        const code = String(inlineOtpCode.value || "").trim();
+        if (!inlinePendingPhone || !/^\d{4,8}$/.test(code)) {
+            return setInlineAuthStatus("Request OTP and enter a valid code.", "error");
+        }
+        inlineBusy = true; inlineVerifyOtpBtn.disabled = true;
+        setInlineAuthStatus("Verifying code...");
+        try {
+            if (typeof window.__onPhoneVerifyOtp !== "function") {
+                throw new Error("Connect __onPhoneVerifyOtp or open full login.html.");
+            }
+            const session = await window.__onPhoneVerifyOtp({ phone: inlinePendingPhone, code });
+            applyInlineSession({ provider: "phone", phone: inlinePendingPhone, ...(session || {}) });
+        } catch (err) {
+            setInlineAuthStatus(err?.message || "OTP verification failed.", "error");
+        } finally {
+            inlineBusy = false; inlineVerifyOtpBtn.disabled = false;
+        }
+    });
+
+    inlineChangePhoneBtn?.addEventListener("click", () => {
+        inlinePendingPhone = "";
+        inlineOtpCode.value = "";
+        inlineOtpBox.classList.remove("open");
+        setInlineAuthStatus("");
+        inlinePhone.focus();
+    });
+
+    document.querySelectorAll("[data-auth-provider]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+            if (inlineBusy) return;
+            const provider = btn.dataset.authProvider;
+            inlineBusy = true;
+            setInlineAuthStatus(`Signing in with ${provider}...`);
+            try {
+                if (typeof window.__onSocialLogin !== "function") {
+                    throw new Error(`Connect __onSocialLogin for ${provider} or open login.html.`);
+                }
+                const session = await window.__onSocialLogin(provider);
+                applyInlineSession({ provider: provider.toLowerCase(), ...(session || {}) });
+            } catch (err) {
+                setInlineAuthStatus(err?.message || `${provider} sign-in failed.`, "error");
+            } finally {
+                inlineBusy = false;
+            }
+        });
     });
 
     document.getElementById("closeActionModal").onclick = () => setModalOpen(actionModal, false);
@@ -1248,6 +1605,8 @@
 
     window.MenuSyncBridge = {
         getUid: () => activeUid,
+        getPublicUid: () => activePublicUid,
+        getRole: () => currentRole,
         getVault: (uid = activeUid) => getUserBenefitsVault(uid),
         canEquipFrame: (uid, frameId) => isFrameOwnedAndActive(uid, frameId),
         claim: (uid, payload) => window.__claimBenefitForUser(uid, payload),
@@ -1278,7 +1637,7 @@
         const targetUid = String(uid || activeUid || "").trim();
         if (!targetUid) return { ok: false, reason: "MISSING_UID" };
         if (!isFrameOwnedAndActive(targetUid, frameId)) return { ok: false, reason: "NOT_OWNED_OR_EXPIRED" };
-        const targetPrefs = loadPrefsFromStorage(targetUid);
+        const targetPrefs = applySessionToMenuProfile(loadPrefsFromStorage(targetUid));
         const match = storeFrames.find(f => f.id === frameId);
         targetPrefs.frameId = frameId || "none";
         targetPrefs.frameUrl = frameId === "none" ? "" : (match ? match.url : "");
@@ -1289,15 +1648,32 @@
         return { ok: true, frameId: targetPrefs.frameId };
     };
 
-    window.__setMenuRole = (role) => { applyRoleBadge(role); emitToBdDashboard("MENU_ROLE_SYNC"); };
-
-    window.__setMenuProfile = ({ name, uid, coins, level, vip, role, lang, dob, age, country, gender, avatarUrl, frameId, frameUrl, bdId, bdTabUnlockedHistory, adminBadgeApproved } = {}) => {
-        if (uid !== undefined) {
-            const nextUid = String(uid || "");
-            if (activeUid !== nextUid) { activeUid = nextUid; prefs = loadPrefsFromStorage(nextUid); loadBdTabLockState(nextUid); }
-            document.getElementById("profile-uid").textContent = nextUid || "-";
-            document.getElementById("settings-uid").textContent = nextUid || "-";
+    window.__setMenuRole = (role) => {
+        const locked = getLockedIdentity();
+        if (locked.role) {
+            applyRoleBadge(locked.role);
+            emitToBdDashboard("MENU_ROLE_SYNC");
+            return;
         }
+        applyRoleBadge(role);
+        emitToBdDashboard("MENU_ROLE_SYNC");
+    };
+
+    window.__setMenuProfile = ({ name, uid, publicUid, email, coins, level, vip, role, lang, dob, age, country, gender, avatarUrl, frameId, frameUrl, bdId, bdTabUnlockedHistory, adminBadgeApproved } = {}) => {
+        const locked = getLockedIdentity();
+        const effectiveUid = locked.uid || (uid !== undefined ? String(uid || "") : activeUid);
+        const effectivePublicUid = locked.publicUid || (publicUid !== undefined ? String(publicUid || "") : activePublicUid);
+        const effectiveEmail = locked.email || (email !== undefined ? String(email || "") : activeEmail);
+
+        if (effectiveUid !== activeUid) {
+            activeUid = effectiveUid;
+            prefs = loadPrefsFromStorage(effectiveUid);
+            loadBdTabLockState(effectiveUid);
+        }
+        activePublicUid = effectivePublicUid;
+        activeEmail = effectiveEmail;
+        syncUidLabels();
+
         if (bdId !== undefined) bdMetaState.bdId = String(bdId || "");
         if (adminBadgeApproved !== undefined) bdMetaState.adminBadgeApproved = Boolean(adminBadgeApproved);
         if (bdTabUnlockedHistory !== undefined) bdMetaState.bdTabUnlockedHistory = Boolean(bdTabUnlockedHistory);
@@ -1311,11 +1687,14 @@
         if (avatarUrl !== undefined) prefs.avatarUrl = avatarUrl;
         if (frameId !== undefined && isFrameOwnedAndActive(activeUid, frameId)) prefs.frameId = frameId;
         if (frameUrl !== undefined) prefs.frameUrl = frameUrl;
-        if (role !== undefined) currentRole = normalizeRole(role);
+
+        currentRole = resolveEffectiveRole(role);
         if (level !== undefined) backendLevel = level;
         if (vip !== undefined) backendVip = Boolean(vip);
         if (typeof coins === "number") backendCoins = coins;
+        prefs = applySessionToMenuProfile(prefs);
         syncWalletAndFrameFromVault(activeUid); savePrefs(false); applySettingsUI();
+        setLogoutLoginOpen(!readAuthSession());
         emitToBdDashboard("MENU_PROFILE_SYNC");
     };
 
@@ -1333,33 +1712,56 @@
     if (!prefs.lang) prefs.lang = "en";
     persistLangKeys(prefs.lang);
     loadBdTabLockState(activeUid);
-    if (activeUid) {
-        document.getElementById("profile-uid").textContent = activeUid;
-        document.getElementById("settings-uid").textContent = activeUid;
-        syncWalletAndFrameFromVault(activeUid);
+    if (activeUid || activePublicUid) {
+        syncUidLabels();
+        if (activeUid) syncWalletAndFrameFromVault(activeUid);
     }
     applySettingsUI();
     try { const lastSnap = sessionStorage.getItem(BD_BRIDGE_SNAPSHOT_KEY); if (lastSnap) handleIncomingBdPayload(JSON.parse(lastSnap)); } catch {}
     emitToBdDashboard("MENU_READY");
 
-    /* Firestore Rules Reference (deploy via Firebase Console / CLI, not inside HTML):
-       rules_version = '2';
-       service cloud.firestore {
-         match /databases/{database}/documents {
-           function isSignedIn() { return request.auth != null; }
-           function callerRole() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role; }
-           function isOwner() { return isSignedIn() && request.auth.token.email == "md.piysh20@gmail.com"; }
-           match /users/{uid} {
-             allow read: if isSignedIn() && (request.auth.uid == uid || callerRole() in ["admin", "bt"] || isOwner());
-             allow update: if isSignedIn() && (
-               (isOwner() && uid == request.auth.uid && request.resource.data.role == resource.data.role) ||
-               (isOwner() && uid != request.auth.uid) ||
-               (request.auth.uid == uid && !request.resource.data.diff(resource.data).affectedKeys().hasAny(["role", "coins", "bdTabUnlockedHistory"]))
-             );
-           }
-         }
-       }
-    */
+    window.__bindMenuFirebaseAuth = function bindMenuFirebaseAuth(auth, resolveProfileFn) {
+        if (!auth || typeof auth.onAuthStateChanged !== "function") return;
+        if (typeof auth.signOut === "function" && typeof window.__onFirebaseSignOut !== "function") {
+            window.__onFirebaseSignOut = () => auth.signOut();
+        }
+        auth.onAuthStateChanged(async (user) => {
+            if (!user) {
+                window.__clearMenuSession(true);
+                if (!/login\.html(?:\?|#|$)/i.test(location.href)) {
+                    window.location.replace(new URL("./login.html", location.href).href);
+                }
+                return;
+            }
+            const email = String(user.email || "").trim().toLowerCase();
+            const lockedRole = email === OWNER_EMAIL ? "owner" : "host";
+            const existing = readAuthSession() || {};
+            const nextSession = {
+                ...existing,
+                uid: user.uid,
+                email: email || existing.email || "",
+                role: email === OWNER_EMAIL ? "owner" : (existing.role || lockedRole),
+                name: existing.name || user.displayName || "",
+                avatar: existing.avatar || user.photoURL || ""
+            };
+            if (typeof resolveProfileFn === "function") {
+                try {
+                    const remote = await resolveProfileFn(user);
+                    if (remote?.publicUid) nextSession.publicUid = remote.publicUid;
+                    if (remote?.role && email !== OWNER_EMAIL) nextSession.role = remote.role;
+                } catch {}
+            }
+            safeWriteJson(AUTH_SESSION_KEY, nextSession);
+            window.__setMenuProfile({
+                uid: nextSession.uid,
+                publicUid: nextSession.publicUid,
+                email: nextSession.email,
+                role: nextSession.role,
+                name: nextSession.name,
+                avatarUrl: nextSession.avatar
+            });
+        });
+    };
 </script>
 </body>
 </html>

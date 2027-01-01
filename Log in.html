@@ -164,7 +164,6 @@
 
         <div class="divider">Or continue with</div>
 
-        <!-- সোশ্যাল আইকন বাটন (OTP ছাড়া সরাসরি লগইন) -->
         <div class="social-buttons">
             <button type="button" class="icon-btn" data-provider="Google" title="Google">
                 <svg viewBox="0 0 24 24" width="24px" height="24px">
@@ -192,6 +191,8 @@
     <script>
         const MENU_PREFS_KEY = "menu_prefs_v1";
         const AUTH_SESSION_KEY = "auth_session_v1";
+        const OWNER_EMAIL = "mdpiysh20@gmail.com";
+        const IMMUTABLE_PROFILE_FIELDS = Object.freeze(["publicUid", "role", "email", "createdAt"]);
 
         const loginForm = document.getElementById("loginForm");
         const phoneInput = document.getElementById("phone");
@@ -226,27 +227,59 @@
             return String(raw || "").trim().replace(/[\s()-]/g, "");
         }
 
-        // Backend hook: called when login succeeds (Phone+OTP or Social)
+        function guardImmutableFields(existingProfile = {}, incomingProfile = {}) {
+            const safe = { ...incomingProfile };
+
+            for (const field of IMMUTABLE_PROFILE_FIELDS) {
+                if (existingProfile[field] !== undefined && existingProfile[field] !== null && existingProfile[field] !== "") {
+                    safe[field] = existingProfile[field];
+                }
+            }
+
+            const normalizedEmail = String(safe.email || existingProfile.email || "").trim().toLowerCase();
+            if (normalizedEmail === OWNER_EMAIL) {
+                safe.role = "owner";
+            } else if (!safe.role) {
+                safe.role = "host";
+            }
+
+            return safe;
+        }
+        window.guardImmutableFields = guardImmutableFields;
+
         window.__onAuthLoginSuccess = (session = {}) => {
             clearPreviousSession();
+
+            const normalizedEmail = String(session.email || "").trim().toLowerCase();
+            const safeProfile = guardImmutableFields(
+                {
+                    publicUid: session.publicUid || "",
+                    role: session.role || (normalizedEmail === OWNER_EMAIL ? "owner" : "host"),
+                    email: normalizedEmail
+                },
+                session
+            );
+
             try {
                 localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({
                     uid: session.uid || "",
+                    publicUid: safeProfile.publicUid || "",
                     provider: session.provider || "phone",
-                    role: session.role || "host",
-                    email: session.email || "",
-                    phone: session.phone || pendingPhone || ""
+                    role: safeProfile.role || "host",
+                    email: normalizedEmail,
+                    phone: session.phone || pendingPhone || "",
+                    name: session.name || "",
+                    avatar: session.avatar || ""
                 }));
             } catch {}
 
             if (typeof window.__setMenuProfile === "function") {
-                window.__setMenuProfile(session);
+                window.__setMenuProfile({ ...session, ...safeProfile });
             }
-            const target = session.redirectTo || "favorite.html";
-            window.location.href = target;
+            const target = session.redirectTo || "./menu.html";
+            window.location.replace(new URL(target, location.href).href);
         };
 
-        // Step 1: Phone login -> request OTP
         loginForm.addEventListener("submit", async (e) => {
             e.preventDefault();
             if (isBusy) return;
@@ -281,7 +314,6 @@
             }
         });
 
-        // Step 2: Phone login -> verify OTP
         verifyOtpBtn.addEventListener("click", async () => {
             if (isBusy) return;
             const code = String(otpCodeInput.value || "").trim();
@@ -324,7 +356,6 @@
             phoneInput.focus();
         });
 
-        // Social login (OTP ছাড়া সরাসরি লগইন)
         document.querySelectorAll(".icon-btn[data-provider]").forEach((btn) => {
             btn.addEventListener("click", async () => {
                 if (isBusy) return;
@@ -350,6 +381,141 @@
         });
     </script>
 
-    <script type="module" src="your-script.js"></script>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import {
+            getAuth,
+            GoogleAuthProvider,
+            signInWithPopup,
+            signInWithRedirect,
+            getRedirectResult,
+            signOut
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import {
+            getFirestore,
+            doc,
+            runTransaction,
+            serverTimestamp
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "YOUR_API_KEY",
+            authDomain: "YOUR_PROJECT.firebaseapp.com",
+            projectId: "YOUR_PROJECT_ID",
+            storageBucket: "YOUR_PROJECT.appspot.com",
+            messagingSenderId: "YOUR_SENDER_ID",
+            appId: "YOUR_APP_ID"
+        };
+
+        const OWNER_EMAIL = "mdpiysh20@gmail.com";
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const googleProvider = new GoogleAuthProvider();
+
+        window.__onFirebaseSignOut = async () => {
+            await signOut(auth);
+        };
+
+        function sanitizeEmailKey(email = "") {
+            return String(email).trim().toLowerCase().replace(/[^a-z0-9._-]/g, "_");
+        }
+
+        async function resolveFixedUserProfile(user) {
+            const email = String(user.email || "").trim().toLowerCase();
+            const emailKey = sanitizeEmailKey(email);
+
+            const counterRef = doc(db, "counters", "users");
+            const emailMapRef = doc(db, "email_uid_map", emailKey);
+            const userRef = doc(db, "users", user.uid);
+
+            const profile = await runTransaction(db, async (tx) => {
+                const mapSnap = await tx.get(emailMapRef);
+                const userSnap = await tx.get(userRef);
+                const counterSnap = await tx.get(counterRef);
+
+                let publicUid = "";
+                if (mapSnap.exists() && mapSnap.data().publicUid) {
+                    publicUid = mapSnap.data().publicUid;
+                } else if (userSnap.exists() && userSnap.data().publicUid) {
+                    publicUid = userSnap.data().publicUid;
+                } else {
+                    const lastSeq = counterSnap.exists() ? Number(counterSnap.data().lastSeq || 1000) : 1000;
+                    const nextSeq = lastSeq + 1;
+                    publicUid = `U${nextSeq}`;
+                    tx.set(counterRef, { lastSeq: nextSeq }, { merge: true });
+                }
+
+                const existingData = userSnap.exists() ? userSnap.data() : {};
+                const role = email === OWNER_EMAIL ? "owner" : (existingData.role || "host");
+
+                tx.set(emailMapRef, {
+                    email,
+                    authUid: user.uid,
+                    publicUid,
+                    updatedAt: serverTimestamp()
+                }, { merge: true });
+
+                const rawPayload = {
+                    uid: user.uid,
+                    publicUid,
+                    email,
+                    role,
+                    displayName: existingData.displayName || user.displayName || email.split("@")[0] || "User",
+                    photoURL: existingData.photoURL || user.photoURL || "",
+                    updatedAt: serverTimestamp()
+                };
+
+                if (!userSnap.exists()) {
+                    rawPayload.createdAt = serverTimestamp();
+                }
+
+                const safePayload = window.guardImmutableFields
+                    ? window.guardImmutableFields(existingData, rawPayload)
+                    : rawPayload;
+
+                tx.set(userRef, safePayload, { merge: true });
+                return safePayload;
+            });
+
+            return {
+                uid: profile.uid,
+                publicUid: profile.publicUid,
+                email: profile.email,
+                role: profile.role,
+                name: profile.displayName,
+                avatar: profile.photoURL,
+                redirectTo: "./menu.html"
+            };
+        }
+
+        window.__onSocialLogin = async (providerName) => {
+            if (providerName !== "Google") {
+                throw new Error(`${providerName} login is not configured yet.`);
+            }
+
+            try {
+                const result = await signInWithPopup(auth, googleProvider);
+                return await resolveFixedUserProfile(result.user);
+            } catch (err) {
+                if (err && (err.code === "auth/popup-blocked" || err.code === "auth/operation-not-supported-in-this-environment")) {
+                    await signInWithRedirect(auth, googleProvider);
+                    return new Promise(() => {});
+                }
+                throw err;
+            }
+        };
+
+        getRedirectResult(auth)
+            .then(async (result) => {
+                if (result && result.user && typeof window.__onAuthLoginSuccess === "function") {
+                    const session = await resolveFixedUserProfile(result.user);
+                    window.__onAuthLoginSuccess({ provider: "google", ...session });
+                }
+            })
+            .catch((err) => {
+                console.error("Redirect auth error:", err);
+            });
+    </script>
 </body>
 </html>
