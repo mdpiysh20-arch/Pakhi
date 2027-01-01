@@ -636,7 +636,8 @@
     const SYNC_CHANNEL_NAME = "social_app_realtime_v1";
     const MAX_BASE64_BYTES = 350 * 1024;
     const DAY_MS = 24 * 60 * 60 * 1000;
-    const API_BASE = "/api";
+    const API_BASE = "https://YOUR_API_BASE_URL.example.com/api";
+    const API_BASE_PLACEHOLDER_PATTERN = /YOUR_API_BASE_URL|example\.com/i;
 
     const ROLE_BADGES = {
         owner:  { label: "Owner",  cls: "badge role-owner" },
@@ -819,8 +820,18 @@
         document.getElementById("settings-uid").textContent = label;
     }
 
+    function isApiBaseConfigured() {
+        const clean = String(API_BASE || "").trim();
+        return Boolean(clean) && !API_BASE_PLACEHOLDER_PATTERN.test(clean);
+    }
+
     async function postMenuApi(path, body) {
-        const res = await fetch(`${API_BASE}${path}`, {
+        if (!isApiBaseConfigured()) {
+            return { ok: true, localOnly: true, skippedApi: true };
+        }
+        const base = String(API_BASE).replace(/\/+$/, "");
+        const endpoint = String(path || "").startsWith("/") ? path : `/${path}`;
+        const res = await fetch(`${base}${endpoint}`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             credentials: "include",
@@ -1450,12 +1461,15 @@
 
     document.getElementById("logoutBtn").addEventListener("click", async () => {
         if (!confirm(t("confirmLogout"))) return;
-        const btn = document.getElementById("logoutBtn"); btn.disabled = true;
+        const btn = document.getElementById("logoutBtn");
+        btn.disabled = true;
+
         try {
             if (typeof window.__onFirebaseSignOut === "function") {
                 try { await window.__onFirebaseSignOut(); } catch {}
             }
             try { await window.__onMenuLogout(activeUid); } catch {}
+        } finally {
             window.__clearMenuSession(true);
             setModalOpen(settingsModal, false);
 
@@ -1466,10 +1480,9 @@
                 if (!/login\.html(?:\?|#|$)/i.test(location.href)) {
                     setLogoutLoginOpen(true);
                 }
-            }, 1500);
+                btn.disabled = false;
+            }, 1200);
         }
-        catch (err) { openActionModal(t("logout"), `<p class="modal-body-text">${escapeAttr(err?.message || t("logoutFailed"))}</p>`); }
-        finally { btn.disabled = false; }
     });
 
     const inlineLoginForm = document.getElementById("inlineLoginForm");
