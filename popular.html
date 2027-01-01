@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Popular — Live Hub</title>
+<style>
+  :root {
+    --bg: #f3f4f8;
+    --card: #ffffff;
+    --text: #111827;
+    --muted: #6b7280;
+    --accent: #ffd700;
+    --primary: #ff4757;
+    --live: #e11d48;
+    --live-2: #ff5722;
+    --border: #e5e7eb;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    padding-bottom: 92px;
+  }
+
+  /* Header Tabs */
+  .header-tabs {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    padding: 11px 8px;
+    background-color: var(--accent);
+    border-bottom: 1px solid #e5c100;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+  }
+  .header-tabs .tab-btn {
+    padding: 6px 13px;
+    border-radius: 999px;
+    border: none;
+    background: transparent;
+    font-weight: 700;
+    font-size: 13.5px;
+    cursor: pointer;
+    color: #1f2937;
+    text-decoration: none;
+    display: inline-block;
+    transition: background 0.2s ease;
+  }
+  .header-tabs .tab-btn.active {
+    background-color: rgba(255, 255, 255, 0.82);
+    color: #111827;
+  }
+
+  /* Banner */
+  .banner {
+    width: 100%;
+    height: 140px;
+    background: linear-gradient(135deg, #1f2937, #e11d48);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    color: #fff;
+    padding: 16px;
+    text-align: center;
+  }
+  .banner-title { font-size: 20px; font-weight: 800; }
+  .banner-sub {
+    font-size: 11.5px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.18);
+  }
+
+  /* Sub Tabs */
+  .sub-tabs {
+    display: flex;
+    overflow-x: auto;
+    padding: 12px 14px;
+    gap: 8px;
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    scrollbar-width: none;
+  }
+  .sub-tabs::-webkit-scrollbar { display: none; }
+  .sub-tabs .tab-btn {
+    padding: 7px 15px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: #f3f4f6;
+    font-weight: 700;
+    font-size: 12.5px;
+    cursor: pointer;
+    color: #374151;
+    white-space: nowrap;
+  }
+  .sub-tabs .tab-btn.active {
+    background-color: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+
+  /* Content List Container */
+  .list-container { padding: 12px 14px; }
+
+  /* Room List Styles */
+  .room-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px;
+    margin-bottom: 10px;
+    background: #fff;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  }
+  .room-rank { font-weight: 800; font-size: 16px; width: 28px; color: var(--primary); }
+  .room-info { flex-grow: 1; margin: 0 12px; min-width: 0; }
+  .room-name { font-weight: 700; font-size: 15px; }
+  .room-meta { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .room-points { color: var(--primary); font-weight: 800; font-size: 13px; white-space: nowrap; }
+
+  /* Family & Game List Styles */
+  .family-card, .game-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 14px;
+    margin-bottom: 10px;
+    background: #fff;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    gap: 10px;
+  }
+  .family-left { display: flex; align-items: center; gap: 12px; }
+  .family-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 17px;
+    flex-shrink: 0;
+  }
+  .family-name { font-weight: 700; font-size: 15px; }
+  .family-members { color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+  .join-btn {
+    padding: 8px 15px;
+    background-color: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 12px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .join-btn.joined { background-color: #16a34a; }
+
+  /* Friend Section Styles */
+  .friend-search {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .friend-search input {
+    flex-grow: 1;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    font-size: 13.5px;
+    background: #fff;
+  }
+  .friend-search button {
+    padding: 10px 15px;
+    background: #007bff;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .section-title { font-size: 14px; font-weight: 800; margin: 12px 0 8px; color: #1f2937; }
+  .user-card, .friend-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    background: #fff;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    font-size: 13.5px;
+  }
+  .action-btn {
+    padding: 6px 12px;
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 12px;
+    color: #fff;
+  }
+  .send-req { background: #16a34a; }
+  .pending-req { background: #f59e0b; color: #111827; }
+  .accepted-lbl { color: #16a34a; font-weight: 700; font-size: 12.5px; }
+
+  .empty-state {
+    text-align: center;
+    padding: 24px 14px;
+    color: var(--muted);
+    font-size: 13px;
+    background: #fff;
+    border-radius: 12px;
+    border: 1px dashed #cbd5e1;
+  }
+
+  /* Bottom Navigation */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    padding: 8px 6px 10px;
+    box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.08);
+    z-index: 50;
+  }
+  .nav-btn {
+    border: none;
+    background: none;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    color: #4b5563;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 4px 8px;
+    border-radius: 12px;
+  }
+  .nav-btn.active {
+    color: #111827;
+    background: #fef9c3;
+    transform: translateY(-2px);
+  }
+  .nav-btn.live-fab {
+    background: linear-gradient(135deg, var(--live), var(--live-2));
+    color: #fff;
+    padding: 9px 16px;
+    border-radius: 999px;
+    transform: translateY(-10px);
+    box-shadow: 0 8px 18px rgba(225, 29, 72, 0.35);
+  }
+
+  /* Go Live Modal */
+  .live-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .live-modal.open { display: flex; }
+  .live-modal-card {
+    width: 100%;
+    max-width: 360px;
+    background: #fff;
+    border-radius: 18px;
+    padding: 20px;
+  }
+  .live-modal-card h3 { font-size: 17px; margin-bottom: 6px; }
+  .live-modal-card p { font-size: 12.5px; color: var(--muted); margin-bottom: 14px; }
+  .mode-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .mode-link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 14px 10px;
+    border-radius: 14px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 13px;
+    border: 1px solid var(--border);
+    color: var(--text);
+    background: #f9fafb;
+  }
+  .mode-link.primary { background: #ffe4e6; border-color: #fda4af; color: #9f1239; }
+  .close-modal-btn {
+    width: 100%;
+    padding: 9px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: #fff;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  #toast {
+    position: fixed;
+    bottom: 84px;
+    left: 50%;
+    transform: translateX(-50%) translateY(10px);
+    background: #111827;
+    color: #fff;
+    padding: 9px 14px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.2s ease;
+    z-index: 120;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- Header Top Tabs -->
+<nav class="header-tabs" id="headerTabs">
+  <a href="favorite.html" class="tab-btn">Favorite</a>
+  <a href="popular.html" class="tab-btn active">Popular</a>
+  <a href="game.html" class="tab-btn">Game</a>
+  <a href="explore.html" class="tab-btn">Explore</a>
+</nav>
+
+<!-- Banner -->
+<div class="banner">
+  <div class="banner-title" id="bannerTitle">Trending & Events</div>
+  <div class="banner-sub" id="bannerSub">LIVE • Rooms, Families & Friends</div>
+</div>
+
+<!-- Sub Tabs -->
+<div class="sub-tabs" id="subTabs">
+  <button type="button" class="tab-btn active" onclick="selectSubTab(this, 'Hot')">Hot</button>
+  <button type="button" class="tab-btn" onclick="selectSubTab(this, 'Family')">Family</button>
+  <button type="button" class="tab-btn" onclick="selectSubTab(this, 'Game')">Game</button>
+  <button type="button" class="tab-btn" onclick="selectSubTab(this, 'Friend')">Friend</button>
+</div>
+
+<!-- Main Content Container -->
+<div class="list-container" id="contentList"></div>
+
+<!-- Bottom Navigation -->
+<nav class="bottom-nav">
+  <a href="favorite.html" class="nav-btn">Home</a>
+  <a href="moment.html" class="nav-btn">Moment</a>
+  <button type="button" class="nav-btn live-fab" id="open-live-modal">● Live</button>
+  <a href="social.html" class="nav-btn">Social</a>
+  <a href="menu.html" class="nav-btn">Menu</a>
+</nav>
+
+<!-- Go Live Modal -->
+<div class="live-modal" id="live-modal" aria-hidden="true">
+  <div class="live-modal-card">
+    <h3>লাইভ শুরু করুন</h3>
+    <p>কোন মোডে রুম খুলতে চান তা নির্বাচন করুন।</p>
+    <div class="mode-options">
+      <a href="room.html?mode=video" class="mode-link primary">
+        <span>📹</span>
+        <span>Video Live</span>
+      </a>
+      <a href="room.html?mode=audio" class="mode-link">
+        <span>🎙️</span>
+        <span>Audio Room</span>
+      </a>
+    </div>
+    <button type="button" class="close-modal-btn" id="close-live-modal">বাতিল</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+  const BACKEND_CONFIG = {
+    enabled: false,
+    stateUrl: '', // যেমন: '/api/popular/state'
+    wsUrl: '',    // যেমন: 'wss://example.com/ws/popular'
+    authToken: ''
+  };
+
+  let liveState = {
+    bannerTitle: 'Trending & Events',
+    bannerSub: 'LIVE • Rooms, Families & Friends',
+    platformUsers: [],
+    sentRequests: [],
+    acceptedFriends: [],
+    rooms: [],
+    families: [],
+    joinedFamilies: [],
+    miniGames: []
+  };
+
+  let activeSubTab = 'Hot';
+  let backendSocket = null;
+
+  function escapeHtml(value) {
+    return String(value ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.remove('show'), 2000);
+  }
+
+  function normalizePopularState(payload) {
+    const p = payload && typeof payload === 'object' ? payload : {};
+    return {
+      bannerTitle: String(p.bannerTitle || 'Trending & Events'),
+      bannerSub: String(p.bannerSub || 'LIVE • Rooms, Families & Friends'),
+      platformUsers: Array.isArray(p.platformUsers) ? p.platformUsers : [],
+      sentRequests: Array.isArray(p.sentRequests) ? p.sentRequests : [],
+      acceptedFriends: Array.isArray(p.acceptedFriends) ? p.acceptedFriends : [],
+      rooms: Array.isArray(p.rooms) ? p.rooms : [],
+      families: Array.isArray(p.families) ? p.families : [],
+      joinedFamilies: Array.isArray(p.joinedFamilies) ? p.joinedFamilies : [],
+      miniGames: Array.isArray(p.miniGames) ? p.miniGames : []
+    };
+  }
+
+  function renderBanner() {
+    document.getElementById('bannerTitle').textContent = liveState.bannerTitle;
+    document.getElementById('bannerSub').textContent = liveState.bannerSub;
+  }
+
+  function renderActiveTab() {
+    renderBanner();
+    if (activeSubTab === 'Hot') renderRooms();
+    else if (activeSubTab === 'Family') renderFamilies();
+    else if (activeSubTab === 'Game') renderGames();
+    else if (activeSubTab === 'Friend') renderFriendsTab();
+  }
+
+  window.__setPopularLiveState = (payload) => {
+    liveState = normalizePopularState(payload);
+    renderActiveTab();
+  };
+
+  async function fetchBackendState() {
+    if (!BACKEND_CONFIG.enabled || !BACKEND_CONFIG.stateUrl) return;
+    try {
+      const res = await fetch(BACKEND_CONFIG.stateUrl, {
+        headers: BACKEND_CONFIG.authToken ? { Authorization: `Bearer ${BACKEND_CONFIG.authToken}` } : {}
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      window.__setPopularLiveState(data.state || data);
+    } catch (e) {}
+  }
+
+  function connectBackendRealtime() {
+    if (!BACKEND_CONFIG.enabled || !BACKEND_CONFIG.wsUrl) return;
+    if (backendSocket) backendSocket.close();
+    backendSocket = new WebSocket(BACKEND_CONFIG.wsUrl);
+    backendSocket.onmessage = (event) => {
+      try {
+        const msg = JSON.parse(event.data);
+        if (msg && (msg.type === 'popular_sync' || msg.state)) {
+          window.__setPopularLiveState(msg.state || msg);
+        }
+      } catch (e) {}
+    };
+  }
+
+  async function postBackendAction(action, payload) {
+    if (!BACKEND_CONFIG.enabled || !BACKEND_CONFIG.stateUrl) return;
+    try {
+      await fetch(BACKEND_CONFIG.stateUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(BACKEND_CONFIG.authToken ? { Authorization: `Bearer ${BACKEND_CONFIG.authToken}` } : {})
+        },
+        body: JSON.stringify({ action, payload })
+      });
+    } catch (e) {}
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    renderActiveTab();
+    fetchBackendState();
+    connectBackendRealtime();
+  });
+
+  function selectSubTab(button, tabName) {
+    activeSubTab = tabName;
+    document.querySelectorAll('#subTabs .tab-btn').forEach(btn => btn.classList.remove('active'));
+    button.classList.add('active');
+    renderActiveTab();
+  }
+
+  function renderRooms() {
+    const container = document.getElementById('contentList');
+    if (!liveState.rooms.length) {
+      container.innerHTML = '<div class="empty-state">কোনো লাইভ রুম পাওয়া যায়নি।</div>';
+      return;
+    }
+
+    const sorted = [...liveState.rooms].sort((a, b) => (Number(b.points) || 0) - (Number(a.points) || 0));
+    container.innerHTML = sorted.map((room, index) => {
+      const id = encodeURIComponent(String(room.id ?? index));
+      const viewers = Number(room.viewers) || 0;
+      const points = Number(room.points) || 0;
+      return `
+        <div class="room-card" onclick="window.location.href='room.html?id=${id}'">
+          <span class="room-rank">${index + 1}</span>
+          <div class="room-info">
+            <div class="room-name">${escapeHtml(room.name || 'Live Room')}</div>
+            <div class="room-meta">👁️ ${viewers.toLocaleString()} watching</div>
+          </div>
+          <span class="room-points">🔥 ${points.toLocaleString()}</span>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderFamilies() {
+    const container = document.getElementById('contentList');
+    if (!liveState.families.length) {
+      container.innerHTML = '<div class="empty-state">কোনো ফ্যামিলি পাওয়া যায়নি।</div>';
+      return;
+    }
+
+    container.innerHTML = liveState.families.map((family, idx) => {
+      const id = String(family.id ?? idx);
+      const name = String(family.name || 'Family');
+      const avatar = escapeHtml(String(family.avatar || name.charAt(0) || 'F').toUpperCase());
+      const joined = liveState.joinedFamilies.includes(id);
+      const members = (Number(family.members) || 0) + (joined ? 1 : 0);
+      return `
+        <div class="family-card">
+          <div class="family-left">
+            <div class="family-avatar">${avatar}</div>
+            <div>
+              <div class="family-name">${escapeHtml(name)}</div>
+              <div class="family-members">Members: ${members}</div>
+            </div>
+          </div>
+          <button type="button" class="join-btn ${joined ? 'joined' : ''}" data-family-id="${escapeHtml(id)}" onclick="toggleJoinFamily(this)">
+            ${joined ? 'Joined' : 'Join'}
+          </button>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function toggleJoinFamily(btn) {
+    const id = String(btn.dataset.familyId || '');
+    const family = liveState.families.find((f, idx) => String(f.id ?? idx) === id);
+    const name = family?.name || 'Family';
+
+    if (liveState.joinedFamilies.includes(id)) {
+      liveState.joinedFamilies = liveState.joinedFamilies.filter(x => x !== id);
+      showToast(`${name} থেকে বের হয়েছেন`);
+      postBackendAction('leave_family', { familyId: id });
+    } else {
+      liveState.joinedFamilies.push(id);
+      showToast(`${name}-এ যুক্ত হয়েছেন`);
+      postBackendAction('join_family', { familyId: id });
+    }
+    renderFamilies();
+  }
+
+  function renderGames() {
+    const container = document.getElementById('contentList');
+    if (!liveState.miniGames.length) {
+      container.innerHTML = '<div class="empty-state">কোনো গেম বা ইভেন্ট নেই।</div>';
+      return;
+    }
+
+    container.innerHTML = liveState.miniGames.map((game, idx) => {
+      const mode = encodeURIComponent(String(game.id ?? idx));
+      return `
+        <div class="game-card">
+          <div>
+            <div class="family-name">${escapeHtml(game.name || 'Game')}</div>
+            <div class="family-members">${escapeHtml(game.desc || '')}</div>
+          </div>
+          <button type="button" class="join-btn" onclick="window.location.href='game.html?mode=${mode}'">Play</button>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderFriendsTab() {
+    const container = document.getElementById('contentList');
+    container.innerHTML = `
+      <div class="friend-search">
+        <input type="text" id="friendSearchInput" placeholder="Search by name or ID..." onkeydown="if(event.key==='Enter') searchFriends()">
+        <button type="button" onclick="searchFriends()">Search</button>
+      </div>
+      <div id="searchResult"></div>
+      <h3 class="section-title">My Friends</h3>
+      <div id="friendList"></div>
+    `;
+    updateFriendList();
+  }
+
+  function searchFriends() {
+    const query = document.getElementById('friendSearchInput').value.toLowerCase().trim();
+    const resultDiv = document.getElementById('searchResult');
+    if (!query) {
+      resultDiv.innerHTML = '';
+      return;
+    }
+
+    const found = liveState.platformUsers.filter(u =>
+      String(u.name || '').toLowerCase().includes(query) ||
+      String(u.id || '').toLowerCase().includes(query)
+    );
+
+    if (!found.length) {
+      resultDiv.innerHTML = '<p style="color:#777; font-size:13px; margin-bottom:10px;">No matching user found.</p>';
+      return;
+    }
+
+    resultDiv.innerHTML = '<h4 class="section-title">Search Results</h4>' + found.map(user => {
+      const uid = String(user.id || '');
+      let actionBtn = `<button type="button" class="action-btn send-req" data-user-id="${escapeHtml(uid)}" onclick="sendFriendRequest(this)">Add Friend</button>`;
+      if (liveState.acceptedFriends.includes(uid)) actionBtn = `<span class="accepted-lbl">✓ Friends</span>`;
+      else if (liveState.sentRequests.includes(uid)) actionBtn = `<span class="action-btn pending-req">Pending</span>`;
+      return `
+        <div class="user-card">
+          <span><strong>${escapeHtml(user.name || 'User')}</strong> (${escapeHtml(uid)})</span>
+          ${actionBtn}
+        </div>
+      `;
+    }).join('');
+  }
+
+  function sendFriendRequest(btn) {
+    const userId = String(btn.dataset.userId || '');
+    if (userId && !liveState.sentRequests.includes(userId)) {
+      liveState.sentRequests.push(userId);
+      showToast('Friend request sent');
+      postBackendAction('friend_request', { targetUid: userId });
+      searchFriends();
+    }
+  }
+
+  function updateFriendList() {
+    const listDiv = document.getElementById('friendList');
+    const friendObjects = liveState.platformUsers.filter(u => liveState.acceptedFriends.includes(String(u.id || '')));
+    if (!friendObjects.length) {
+      listDiv.innerHTML = '<p style="color:#777; font-size:13px;">No accepted friends yet.</p>';
+      return;
+    }
+    listDiv.innerHTML = friendObjects.map(user => `
+      <div class="friend-card">
+        <span><strong>${escapeHtml(user.name || 'User')}</strong> (${escapeHtml(user.id || '')})</span>
+        <span style="color:#666;">Status: ${escapeHtml(user.status || 'offline')}</span>
+      </div>
+    `).join('');
+  }
+
+  const liveModal = document.getElementById('live-modal');
+  document.getElementById('open-live-modal').addEventListener('click', () => liveModal.classList.add('open'));
+  document.getElementById('close-live-modal').addEventListener('click', () => liveModal.classList.remove('open'));
+  liveModal.addEventListener('click', (e) => {
+    if (e.target === liveModal) liveModal.classList.remove('open');
+  });
+</script>
+
+<script src="Firebase.js" onerror="void(0)"></script>
+</body>
+</html>

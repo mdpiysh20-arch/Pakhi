@@ -1,0 +1,1365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile Page</title>
+    <style>
+        :root {
+            --bg: #f3f4f8;
+            --card: #ffffff;
+            --surface: #f8fafc;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: #e5e7eb;
+            --gold: #facc15;
+            --gold-deep: #eab308;
+            --live: #e11d48;
+            --live-2: #ff5722;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at top, #fffbeb 0%, var(--bg) 48%);
+            color: var(--text);
+            padding: 18px 14px 96px;
+            min-height: 100vh;
+            transition: background 0.25s ease, color 0.25s ease;
+        }
+
+        body.dark-mode {
+            --bg: #0b1120;
+            --card: #111827;
+            --surface: #1e293b;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --border: #334155;
+            background: radial-gradient(circle at top, #172554 0%, var(--bg) 52%);
+        }
+
+        .profile-container {
+            position: relative;
+            max-width: 420px;
+            margin: 0 auto;
+            background: var(--card);
+            padding: 22px 18px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+        }
+
+        .top-bd-btn {
+            position: absolute;
+            top: 18px;
+            left: 18px;
+            text-decoration: none;
+            color: var(--text);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 6px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            z-index: 2;
+        }
+
+        .top-bd-btn:hover { border-color: var(--gold-deep); }
+
+        .top-edit-btn {
+            position: absolute;
+            top: 18px;
+            right: 18px;
+            text-decoration: none;
+            color: var(--text);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            z-index: 2;
+        }
+
+        .profile-header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding-top: 46px;
+        }
+
+        .avatar-stage {
+            position: relative;
+            width: 84px;
+            height: 84px;
+            margin: 0 auto 12px;
+        }
+
+        .profile-img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #fde047, #fb7185);
+            display: grid;
+            place-items: center;
+            font-size: 28px;
+            font-weight: 800;
+            color: #0f172a;
+            border: 3px solid var(--card);
+            box-shadow: 0 6px 18px rgba(251, 113, 133, 0.25);
+            overflow: hidden;
+        }
+
+        .profile-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+        .avatar-frame {
+            position: absolute;
+            inset: -8px;
+            width: calc(100% + 16px);
+            height: calc(100% + 16px);
+            border-radius: 50%;
+            pointer-events: none;
+            display: none;
+        }
+
+        .avatar-frame.active { display: block; }
+        .avatar-frame.preset-gold { border: 3px solid #facc15; box-shadow: 0 0 0 2px rgba(234, 179, 8, 0.45); }
+        .avatar-frame.preset-crown { border: 3px dashed #f59e0b; box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.35); }
+        .avatar-frame.preset-neon { border: 3px solid #38bdf8; box-shadow: 0 0 12px rgba(56, 189, 248, 0.75); }
+        .avatar-frame img { width: 100%; height: 100%; object-fit: contain; display: block; }
+
+        .profile-header h2 { font-size: 20px; font-weight: 800; letter-spacing: -0.01em; }
+        .profile-header p { margin-top: 6px; font-size: 13px; color: var(--muted); }
+
+        .follow-row { display: flex; justify-content: center; gap: 22px; margin-top: 10px; }
+        .follow-stat { text-decoration: none; color: var(--text); font-size: 12.5px; }
+        .follow-stat strong { font-weight: 800; margin-right: 3px; }
+        .follow-stat span { color: var(--muted); font-weight: 600; }
+
+        .status-text {
+            display: inline-block;
+            font-size: 12px;
+            color: #16a34a;
+            background: rgba(22, 163, 74, 0.12);
+            padding: 3px 10px;
+            border-radius: 999px;
+            margin-top: 8px;
+            font-weight: 700;
+        }
+
+        .badge { display: inline-block; padding: 2px 7px; font-size: 11px; border-radius: 999px; margin-left: 4px; font-weight: 700; }
+        .badge.level { background-color: #e2e8f0; color: #334155; }
+        .badge.vip { background-color: #fef08a; color: #854d0e; }
+        .badge.role-owner { background-color: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
+        .badge.role-admin { background-color: #ffe4e6; color: #be123c; }
+        .badge.role-bt { background-color: #dbeafe; color: #1d4ed8; }
+        .badge.role-agency { background-color: #ede9fe; color: #6d28d9; }
+        .badge.role-host { background-color: #d1fae5; color: #065f46; }
+
+        .middle-actions { display: flex; gap: 10px; margin-bottom: 18px; }
+
+        .action-btn {
+            flex: 1;
+            padding: 14px 12px;
+            text-align: center;
+            background: linear-gradient(135deg, var(--gold), var(--gold-deep));
+            color: #0f172a;
+            text-decoration: none;
+            border-radius: 14px;
+            font-weight: 800;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 6px 14px rgba(234, 179, 8, 0.25);
+        }
+
+        .action-btn.vip {
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            color: var(--gold);
+            border: 1px solid rgba(250, 204, 21, 0.35);
+            box-shadow: 0 6px 14px rgba(15, 23, 42, 0.22);
+        }
+
+        .menu-box { margin-bottom: 16px; }
+        .menu-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+
+        .menu-item {
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 13px 6px;
+            text-align: center;
+            text-decoration: none;
+            color: var(--text);
+            font-size: 12.5px;
+            font-weight: 700;
+            transition: transform 0.15s ease, border-color 0.15s ease;
+        }
+
+        .menu-item:hover { transform: translateY(-2px); border-color: var(--gold-deep); }
+        .menu-item i { display: block; font-size: 20px; margin-bottom: 5px; font-style: normal; }
+
+        .menu-list {
+            list-style: none;
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: visible;
+        }
+
+        .menu-list li { border-bottom: 1px solid var(--border); }
+        .menu-list li:first-child a { border-top-left-radius: 16px; border-top-right-radius: 16px; }
+        .menu-list li:last-child { border-bottom: none; }
+        .menu-list li:last-child a { border-bottom-left-radius: 16px; border-bottom-right-radius: 16px; }
+
+        .menu-list a {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 16px;
+            text-decoration: none;
+            color: var(--text);
+            font-size: 14.5px;
+            font-weight: 600;
+        }
+
+        .menu-list a:hover { background: rgba(250, 204, 21, 0.12); }
+        .menu-list a span { display: flex; align-items: center; gap: 15px; }
+        .menu-list a span i { font-style: normal; font-size: 18px; }
+        .arrow { color: var(--muted); font-size: 18px; line-height: 1; }
+
+        .lang-row-wrap { position: relative; }
+
+        .lang-popover {
+            display: none;
+            position: absolute;
+            top: calc(100% + 6px);
+            right: 12px;
+            min-width: 196px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 6px;
+            box-shadow: 0 14px 32px rgba(15, 23, 42, 0.18);
+            z-index: 120;
+        }
+
+        .lang-popover.open { display: flex; flex-direction: column; gap: 4px; }
+
+        .lang-option-btn {
+            width: 100%;
+            border: none;
+            background: transparent;
+            color: var(--text);
+            padding: 10px 12px;
+            border-radius: 10px;
+            font-size: 13.5px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            text-align: left;
+        }
+
+        .lang-option-btn:hover { background: rgba(250, 204, 21, 0.14); }
+        .lang-option-btn.active { background: rgba(250, 204, 21, 0.22); color: #854d0e; }
+        body.dark-mode .lang-option-btn.active { color: var(--gold); }
+
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            inset: 0;
+            background-color: rgba(2, 6, 23, 0.6);
+            backdrop-filter: blur(4px);
+            padding: 16px;
+        }
+
+        .modal-backdrop.open { display: flex; align-items: center; justify-content: center; }
+
+        .modal-content {
+            background-color: var(--card);
+            color: var(--text);
+            padding: 20px;
+            border-radius: 18px;
+            border: 1px solid var(--border);
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 20px 45px rgba(2, 6, 23, 0.35);
+            max-height: 88vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 12px;
+            margin-bottom: 14px;
+        }
+
+        .modal-header h3 { font-size: 17px; font-weight: 800; }
+
+        .modal-close {
+            cursor: pointer;
+            font-size: 22px;
+            font-weight: bold;
+            color: var(--muted);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            width: 32px;
+            height: 32px;
+            border-radius: 999px;
+            line-height: 1;
+        }
+
+        .settings-options { list-style: none; }
+        .settings-options li {
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .settings-options li:last-child { border-bottom: none; }
+
+        .modal-body-text { font-size: 14px; line-height: 1.55; color: var(--muted); margin-bottom: 14px; }
+        .vip-status-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; margin-bottom: 14px; font-size: 13.5px; }
+        .modal-warn { font-size: 12px; color: #be123c; background: #fff1f2; border: 1px solid #fecdd3; padding: 8px 10px; border-radius: 10px; margin-bottom: 10px; display: none; }
+        .modal-warn.show { display: block; }
+        .field-label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+        .edit-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+        .dp-picker-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+        .dp-mini-preview { width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, #fde047, #fb7185); color: #0f172a; font-weight: 800; display: grid; place-items: center; overflow: hidden; flex-shrink: 0; }
+        .dp-mini-preview img { width: 100%; height: 100%; object-fit: cover; }
+        .dp-picker-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+        .mini-btn { border: 1px solid var(--border); background: var(--card); color: var(--text); padding: 6px 10px; border-radius: 9px; font-size: 12px; font-weight: 700; cursor: pointer; }
+
+        .modal-input, .modal-select {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            border-radius: 10px;
+            margin-bottom: 12px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .btn-primary { width: 100%; padding: 12px; border: none; border-radius: 12px; background: linear-gradient(135deg, var(--gold), var(--gold-deep)); color: #0f172a; font-weight: 800; font-size: 14px; cursor: pointer; }
+        .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+        .btn-secondary { width: 100%; margin-top: 10px; padding: 11px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text); font-weight: 700; font-size: 13.5px; cursor: pointer; }
+        .logout-btn { width: 100%; margin-top: 12px; padding: 12px; border: 1px solid #fecdd3; border-radius: 12px; background: #fff1f2; color: #be123c; font-weight: 800; font-size: 14px; cursor: pointer; }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.96);
+            border-top: 1px solid var(--border);
+            padding: 8px 6px 10px;
+            z-index: 50;
+        }
+
+        body.dark-mode .bottom-nav { background: rgba(17, 24, 39, 0.96); }
+        .nav-btn { border: none; background: none; font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: none; color: #4b5563; display: inline-flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px 8px; border-radius: 12px; }
+        body.dark-mode .nav-btn { color: #cbd5e1; }
+        .nav-btn.active { color: #111827; background: #fef9c3; }
+        body.dark-mode .nav-btn.active { color: #facc15; background: rgba(250, 204, 21, 0.14); }
+        .nav-btn.live-fab { background: linear-gradient(135deg, var(--live), var(--live-2)); color: #fff; padding: 9px 16px; border-radius: 999px; transform: translateY(-10px); }
+
+        .live-modal { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); z-index: 100; align-items: center; justify-content: center; padding: 16px; }
+        .live-modal.open { display: flex; }
+        .live-modal-card { width: 100%; max-width: 360px; background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 18px; padding: 20px; }
+        .live-modal-card h3 { font-size: 17px; margin-bottom: 6px; }
+        .live-modal-card p { font-size: 12.5px; color: var(--muted); margin-bottom: 14px; }
+        .mode-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+        .mode-link { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 10px; border-radius: 14px; text-decoration: none; font-weight: 700; font-size: 13px; border: 1px solid var(--border); color: var(--text); background: var(--surface); }
+        .mode-link.primary { background: #ffe4e6; border-color: #fda4af; color: #9f1239; }
+        .close-modal-btn { width: 100%; padding: 9px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-weight: 700; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div class="profile-container">
+    <a href="index.html" id="bd-dashboard-link" class="top-bd-btn" data-nav="bd-dashboard" style="display:none;">
+        <span>📊</span> <span data-i18n="bdDashboard">BD Dashboard</span>
+    </a>
+
+    <a href="#edit" class="top-edit-btn" data-action="edit">
+        <span>✏️</span> <span data-i18n="edit">Edit</span>
+    </a>
+
+    <div class="profile-header">
+        <div class="avatar-stage">
+            <div class="profile-img" id="profile-avatar">U</div>
+            <div class="avatar-frame" id="profile-frame" aria-hidden="true"></div>
+        </div>
+        <h2 id="profile-name">User</h2>
+        <p id="profile-meta">
+            <span data-i18n="idLabel">ID</span>: <span id="profile-uid">-</span>
+            <span class="badge level" id="level-badge">Lv.1</span>
+            <span class="badge vip" id="vip-badge" style="display:none;">VIP</span>
+            <span class="badge role-host" id="role-badge" data-role="host">Host</span>
+        </p>
+        <div class="follow-row">
+            <a href="social.html?tab=follow" class="follow-stat"><strong id="count-follow">0</strong><span data-i18n="follow">Follow</span></a>
+            <a href="social.html?tab=following" class="follow-stat"><strong id="count-following">0</strong><span data-i18n="following">Following</span></a>
+            <a href="social.html?tab=fans" class="follow-stat"><strong id="count-fans">0</strong><span data-i18n="fans">Fans</span></a>
+        </div>
+        <div class="status-text" id="online-status-label">● Online</div>
+    </div>
+
+    <div class="middle-actions">
+        <a href="#coins" class="action-btn" data-action="coins"><span>🪙</span> <span data-i18n="coins">Coins</span>: <span id="coin-count">0</span></a>
+        <a href="#vip" class="action-btn vip" data-action="vip"><span>👑</span> <span data-i18n="vipUnlock">VIP Unlock</span></a>
+    </div>
+
+    <div class="menu-box">
+        <div class="menu-row">
+            <a href="shop.html" class="menu-item" data-nav="shop"><i>🛍️</i> <span data-i18n="shop">Shop</span></a>
+            <a href="invite.html" class="menu-item" data-nav="invite"><i>👥</i> <span data-i18n="invite">Invite</span></a>
+            <a href="family.html" class="menu-item" data-nav="family"><i>🏠</i> <span data-i18n="family">Family</span></a>
+            <a href="ranking.html" class="menu-item" data-nav="ranking"><i>🏆</i> <span data-i18n="ranking">Ranking</span></a>
+        </div>
+    </div>
+
+    <div class="menu-box">
+        <ul class="menu-list">
+            <li><a href="cp.html" data-nav="cp"><span><i>💞</i> <span data-i18n="cp">CP</span></span><span class="arrow">&rsaquo;</span></a></li>
+            <li><a href="benefits.html" data-nav="benefits"><span><i>✨</i> <span data-i18n="benefits">Exciting Benefits</span></span><span class="arrow">&rsaquo;</span></a></li>
+            <li><a href="affiliate.html" data-nav="affiliate"><span><i>💼</i> <span data-i18n="affiliate">OneR Affiliate</span></span><span class="arrow">&rsaquo;</span></a></li>
+            <li><a href="joinus.html" data-nav="join"><span><i>🤝</i> <span data-i18n="join">Join Us</span></span><span class="arrow">&rsaquo;</span></a></li>
+        </ul>
+    </div>
+
+    <div class="menu-box">
+        <ul class="menu-list">
+            <li class="lang-row-wrap" id="language-row-wrap">
+                <a href="#lang" id="language-link" data-action="language" aria-expanded="false">
+                    <span><i>🌐</i> <span data-i18n="language">Language</span></span>
+                    <span class="arrow">&rsaquo;</span>
+                </a>
+                <div class="lang-popover" id="langPopover" role="menu" aria-label="Language selector">
+                    <button type="button" class="lang-option-btn" data-lang-choice="en">
+                        <span>🇺🇸 English</span>
+                        <span class="lang-check"></span>
+                    </button>
+                    <button type="button" class="lang-option-btn" data-lang-choice="bn">
+                        <span>🇧🇩 বাংলা (Bengali)</span>
+                        <span class="lang-check"></span>
+                    </button>
+                </div>
+            </li>
+            <li><a href="#feedback" data-action="feedback"><span><i>💬</i> <span data-i18n="feedback">Feedback</span></span><span class="arrow">&rsaquo;</span></a></li>
+            <li><a href="#settings" id="settings-link" data-action="settings"><span><i>⚙️</i> <span data-i18n="settings">Settings</span></span><span class="arrow">&rsaquo;</span></a></li>
+        </ul>
+    </div>
+</div>
+
+<div id="actionModal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="actionModalTitle">Details</h3>
+            <button type="button" class="modal-close" id="closeActionModal">&times;</button>
+        </div>
+        <div id="actionModalBody"></div>
+    </div>
+</div>
+
+<div id="settingsModal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 data-i18n="settingsTitle">App Settings</h3>
+            <button type="button" class="modal-close" id="closeSettingsModal">&times;</button>
+        </div>
+        <ul class="settings-options">
+            <li><span data-i18n="darkMode">Dark Mode</span><input type="checkbox" id="toggleDarkMode"></li>
+            <li><span data-i18n="onlineStatus">Show Online Status</span><input type="checkbox" id="toggleOnlineStatus" checked></li>
+            <li><span data-i18n="lowDataMode">Low-Data Mode</span><input type="checkbox" id="toggleLowDataMode"></li>
+            <li><span data-i18n="accountUid">Account UID</span><strong id="settings-uid">-</strong></li>
+        </ul>
+        <button type="button" class="btn-secondary" id="resetLocalPrefsBtn" data-i18n="resetPrefs">Reset Local Preferences</button>
+        <button type="button" class="logout-btn" id="logoutBtn" data-i18n="logout">Log Out</button>
+    </div>
+</div>
+
+<nav class="bottom-nav">
+    <a href="favorite.html" class="nav-btn" data-i18n="navHome">Home</a>
+    <a href="moment.html" class="nav-btn" data-i18n="navMoment">Moment</a>
+    <button type="button" class="nav-btn live-fab" id="open-live-modal">● Live</button>
+    <a href="social.html" class="nav-btn" data-i18n="navSocial">Social</a>
+    <a href="menu.html" class="nav-btn active" data-i18n="navMenu">Menu</a>
+</nav>
+
+<div class="live-modal" id="live-modal" aria-hidden="true">
+    <div class="live-modal-card">
+        <h3 data-i18n="liveTitle">Start Live</h3>
+        <p data-i18n="liveSubtitle">Choose which room mode you want to open.</p>
+        <div class="mode-options">
+            <a href="room.html?mode=video" class="mode-link primary"><span>📹</span><span data-i18n="videoLive">Video Live</span></a>
+            <a href="room.html?mode=audio" class="mode-link"><span>🎙️</span><span data-i18n="audioRoom">Audio Room</span></a>
+        </div>
+        <button type="button" class="close-modal-btn" id="close-live-modal" data-i18n="cancel">Cancel</button>
+    </div>
+</div>
+
+<script>
+    const PREFS_BASE_KEY = "menu_prefs_v1";
+    const BENEFITS_BASE_KEY = "benefits_state_v1";
+    const ROOM_SEAT_BASE_KEY = "room_seat_frame";
+    const BD_TAB_LOCK_BASE_KEY = "bd_tab_unlocked_history_v1";
+    const BD_BRIDGE_CHANNEL = "bd_menu_bridge_v1";
+    const BD_BRIDGE_SIGNAL_KEY = "bd_menu_signal_v1";
+    const BD_BRIDGE_SNAPSHOT_KEY = "bd_menu_last_snapshot_v1";
+    const BD_DASHBOARD_PAGE = "index.html";
+    const LANG_STORAGE_KEYS = ["app_lang", "site_lang", "lang"];
+    const SYNC_CHANNEL_NAME = "social_app_realtime_v1";
+    const MAX_BASE64_BYTES = 350 * 1024;
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    const API_BASE = "/api";
+
+    const ROLE_BADGES = {
+        owner:  { label: "Owner",  cls: "badge role-owner" },
+        admin:  { label: "Admin",  cls: "badge role-admin" },
+        bt:     { label: "BT",     cls: "badge role-bt" },
+        agency: { label: "Agency", cls: "badge role-agency" },
+        host:   { label: "Host",   cls: "badge role-host" }
+    };
+
+    let storeFrames = [
+        { id: "none", label: "None", preset: "", url: "" },
+        { id: "gold", label: "Gold Ring", preset: "preset-gold", url: "" },
+        { id: "crown", label: "Crown Dash", preset: "preset-crown", url: "" },
+        { id: "neon", label: "Neon Glow", preset: "preset-neon", url: "" }
+    ];
+
+    const COUNTRIES = [
+        ["BD", "Bangladesh"], ["IN", "India"], ["PK", "Pakistan"], ["AE", "United Arab Emirates"],
+        ["SA", "Saudi Arabia"], ["MY", "Malaysia"], ["SG", "Singapore"], ["GB", "United Kingdom"], ["US", "United States"]
+    ];
+
+    const urlParams = new URLSearchParams(location.search);
+    let activeUid = (urlParams.get("uid") || "").trim();
+    let backendCoins = 0;
+    let backendLevel = 1;
+    let backendVip = false;
+    let currentRole = "host";
+    let socialCounts = { follow: 0, following: 0, fans: 0 };
+    let prefs = loadPrefsFromStorage("");
+    let bdBridgeSeq = 0;
+    let bdMetaState = {
+        bdId: (urlParams.get("bdId") || "").trim(),
+        hasBdBadge: false,
+        adminBadgeApproved: false,
+        bdTabUnlockedHistory: false,
+        quotaStatus: "pending",
+        activeCount: 0,
+        targetActiveAgencies: 10,
+        lastDashboardEvent: null
+    };
+
+    const syncChannel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel(SYNC_CHANNEL_NAME) : null;
+    const bdBridgeChannel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel(BD_BRIDGE_CHANNEL) : null;
+
+    const I18N = {
+        en: {
+            edit: "Edit", idLabel: "ID", coins: "Coins", vipUnlock: "VIP Unlock", shop: "Shop",
+            invite: "Invite", family: "Family", ranking: "Ranking", benefits: "Exciting Benefits",
+            affiliate: "OneR Affiliate", join: "Join Us", cp: "CP", language: "Language", feedback: "Feedback",
+            settings: "Settings", settingsTitle: "App Settings", darkMode: "Dark Mode",
+            onlineStatus: "Show Online Status", lowDataMode: "Low-Data Mode", accountUid: "Account UID",
+            resetPrefs: "Reset Local Preferences", logout: "Log Out", online: "● Online",
+            offline: "○ Offline Hidden", navHome: "Home", navMoment: "Moment", navSocial: "Social",
+            navMenu: "Menu", applyLang: "Apply Language", saveName: "Save Profile", saving: "Saving...",
+            submitFeedback: "Submit Feedback", sending: "Sending...", feedbackSent: "Feedback sent.",
+            feedbackFailed: "Failed to send feedback. Please try again.",
+            logoutFailed: "Could not log out. Please try again.",
+            confirmLogout: "Log out of your account?", follow: "Follow", following: "Following", fans: "Fans",
+            nameLabel: "Name", dobLabel: "DOB", ageLabel: "Age", countryLabel: "Country", genderLabel: "Gender",
+            dpLabel: "DP Photo", changeDp: "Change DP", removeDp: "Remove", frameLabel: "Frame",
+            walletBalance: "Wallet Balance", topupRequest: "Request Coin Top-up",
+            vipTitle: "VIP Membership", vipStatusLabel: "Status", vipActive: "Active", vipLocked: "Not Active",
+            vipNote: "VIP activation and renewal are verified by your backend/server.",
+            vipRequestBtn: "Request VIP Unlock", vipGoBenefits: "Open Benefits & Shop",
+            syncPending: "Saved locally; backend sync pending.",
+            dpTooLarge: "Image is large for local cache. Connect storage upload or pick a smaller photo.",
+            ageRangeErr: "Age must be between 1 and 120.", dobAgeMismatch: "Age does not match DOB.",
+            frameNotOwned: "You have not claimed this frame or its validity expired.",
+            liveTitle: "Start Live", liveSubtitle: "Choose which room mode you want to open.",
+            videoLive: "Video Live", audioRoom: "Audio Room", cancel: "Cancel", bdDashboard: "BD Dashboard"
+        },
+        bn: {
+            edit: "এডিট", idLabel: "আইডি", coins: "কয়েন", vipUnlock: "ভিআইপি আনলক", shop: "শপ",
+            invite: "ইনভাইট", family: "ফ্যামিলি", ranking: "র‍্যাঙ্কিং", benefits: "আকর্ষণীয় সুবিধা",
+            affiliate: "ওয়ানআর অ্যাফিলিয়েট", join: "জয়েন আস", cp: "সিপি", language: "ভাষা", feedback: "ফিডব্যাক",
+            settings: "সেটিংস", settingsTitle: "অ্যাপ সেটিংস", darkMode: "ডার্ক মোড",
+            onlineStatus: "অনলাইন স্ট্যাটাস দেখান", lowDataMode: "লো-ডেটা মোড", accountUid: "অ্যাকাউন্ট UID",
+            resetPrefs: "লোকাল প্রেফারেন্স রিসেট", logout: "লগ আউট", online: "● অনলাইন",
+            offline: "○ অফলাইন লুকানো", navHome: "হোম", navMoment: "মোমেন্ট", navSocial: "সোশ্যাল",
+            navMenu: "মেনু", applyLang: "ভাষা প্রয়োগ করুন", saveName: "প্রোফাইল সংরক্ষণ", saving: "সেভ হচ্ছে...",
+            submitFeedback: "ফিডব্যাক পাঠান", sending: "পাঠানো হচ্ছে...", feedbackSent: "ফিডব্যাক পাঠানো হয়েছে।",
+            feedbackFailed: "ফিডব্যাক পাঠানো যায়নি। আবার চেষ্টা করুন।",
+            logoutFailed: "লগ আউট করা যায়নি। আবার চেষ্টা করুন।",
+            confirmLogout: "অ্যাকাউন্ট থেকে লগ আউট করবেন?", follow: "ফলো", following: "ফলোয়িং", fans: "ফ্যানস",
+            nameLabel: "নাম", dobLabel: "জন্মতারিখ (DOB)", ageLabel: "বয়স", countryLabel: "দেশ", genderLabel: "লিঙ্গ",
+            dpLabel: "ডিপি ছবি", changeDp: "ডিপি বদলান", removeDp: "রিমুভ", frameLabel: "ফ্রেম",
+            walletBalance: "ওয়ালেট ব্যালেন্স", topupRequest: "কয়েন রিচার্জ রিকোয়েস্ট",
+            vipTitle: "ভিআইপি মেম্বারশিপ", vipStatusLabel: "স্ট্যাটাস", vipActive: "সক্রিয়", vipLocked: "সক্রিয় নয়",
+            vipNote: "ভিআইপি আনলক ও রিনিউয়াল সার্ভার/ব্যাকএন্ড থেকে যাচাই করা হয়।",
+            vipRequestBtn: "ভিআইপি আনলক রিকোয়েস্ট", vipGoBenefits: "বেনিফিটস ও শপ দেখুন",
+            syncPending: "লোকালি সেভ হয়েছে; ব্যাকএন্ড সিঙ্ক অপেক্ষমাণ।",
+            dpTooLarge: "ছবিটি লোকাল ক্যাশের জন্য বড়। স্টোরেজ আপলোড যুক্ত করুন বা ছোট ছবি নিন।",
+            ageRangeErr: "বয়স ১ থেকে ১২০-এর মধ্যে হতে হবে।", dobAgeMismatch: "জন্মতারিখের সাথে বয়স মিলছে না।",
+            frameNotOwned: "এই ফ্রেমটি আপনার ক্লেইম করা নেই অথবা মেয়াদ শেষ হয়ে গেছে।",
+            liveTitle: "লাইভ শুরু করুন", liveSubtitle: "কোন মোডে রুম খুলতে চান তা নির্বাচন করুন।",
+            videoLive: "ভিডিও লাইভ", audioRoom: "অডিও রুম", cancel: "বাতিল", bdDashboard: "বিডি ড্যাশবোর্ড"
+        }
+    };
+
+    const actionModal = document.getElementById("actionModal");
+    const actionTitle = document.getElementById("actionModalTitle");
+    const actionBody = document.getElementById("actionModalBody");
+    const settingsModal = document.getElementById("settingsModal");
+    const liveModal = document.getElementById("live-modal");
+    const toggleLowDataMode = document.getElementById("toggleLowDataMode");
+    const bdDashboardLink = document.getElementById("bd-dashboard-link");
+    const langRowWrap = document.getElementById("language-row-wrap");
+    const langPopover = document.getElementById("langPopover");
+    const languageLink = document.getElementById("language-link");
+
+    async function postMenuApi(path, body) {
+        const res = await fetch(`${API_BASE}${path}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+            body: JSON.stringify(body)
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || data.ok === false) throw new Error(data.message || `API ${res.status}`);
+        return data;
+    }
+
+    if (typeof window.__onMenuProfileSave !== "function") {
+        window.__onMenuProfileSave = async (profile) => {
+            try { return await postMenuApi("/profile/update", profile); }
+            catch { return { ok: true, queued: true }; }
+        };
+    }
+    if (typeof window.__onMenuVipUnlock !== "function") {
+        window.__onMenuVipUnlock = async (uid) => {
+            try { return await postMenuApi("/vip/request", { uid }); }
+            catch { return { ok: true, queued: true }; }
+        };
+    }
+    if (typeof window.__onMenuFeedback !== "function") {
+        window.__onMenuFeedback = async (message, uid) => {
+            try { return await postMenuApi("/feedback", { uid, message }); }
+            catch {
+                const q = safeReadJson("menu_pending_feedback_v1", []);
+                q.push({ uid, message, at: Date.now() });
+                safeWriteJson("menu_pending_feedback_v1", q.slice(-50));
+                return { ok: true, queued: true };
+            }
+        };
+    }
+    if (typeof window.__onMenuCoinTopupRequest !== "function") {
+        window.__onMenuCoinTopupRequest = async (uid) => {
+            try { return await postMenuApi("/wallet/topup-request", { uid }); }
+            catch { return { ok: true, queued: true }; }
+        };
+    }
+    if (typeof window.__onMenuLogout !== "function") {
+        window.__onMenuLogout = async (uid) => {
+            try { return await postMenuApi("/auth/logout", { uid }); }
+            catch { return { ok: true, localOnly: true }; }
+        };
+    }
+
+    function prefsKeyFor(uid = activeUid) { return uid ? `${PREFS_BASE_KEY}_${uid}` : PREFS_BASE_KEY; }
+    function benefitsKeyFor(uid = activeUid) { return uid ? `${BENEFITS_BASE_KEY}_${uid}` : BENEFITS_BASE_KEY; }
+    function roomSeatKeyFor(uid = activeUid) { return uid ? `${ROOM_SEAT_BASE_KEY}_${uid}` : ROOM_SEAT_BASE_KEY; }
+    function bdTabLockKeyFor(uid = activeUid) { return uid ? `${BD_TAB_LOCK_BASE_KEY}_${uid}` : BD_TAB_LOCK_BASE_KEY; }
+
+    function safeReadJson(key, fallback = {}) {
+        try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
+        catch { return fallback; }
+    }
+    function safeWriteJson(key, value) {
+        try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
+    }
+
+    function normalizeBdLang(raw) {
+        if (!raw) return "en";
+        return String(raw).toLowerCase().trim().startsWith("bn") ? "bn" : "en";
+    }
+    function persistLangKeys(lang) {
+        const norm = normalizeBdLang(lang);
+        LANG_STORAGE_KEYS.forEach((key) => { try { localStorage.setItem(key, norm); } catch {} });
+        return norm;
+    }
+
+    function syncLangPopoverState() {
+        if (!langPopover) return;
+        const activeLang = normalizeBdLang(prefs.lang);
+        langPopover.querySelectorAll("[data-lang-choice]").forEach((btn) => {
+            const isActive = btn.dataset.langChoice === activeLang;
+            btn.classList.toggle("active", isActive);
+            const check = btn.querySelector(".lang-check");
+            if (check) check.textContent = isActive ? "✓" : "";
+        });
+    }
+
+    function toggleLangPopover(forceOpen) {
+        if (!langPopover) return;
+        const nextOpen = typeof forceOpen === "boolean" ? forceOpen : !langPopover.classList.contains("open");
+        syncLangPopoverState();
+        langPopover.classList.toggle("open", nextOpen);
+        languageLink?.setAttribute("aria-expanded", nextOpen ? "true" : "false");
+    }
+
+    function loadBdTabLockState(uid = activeUid) {
+        bdMetaState.bdTabUnlockedHistory = false;
+        bdMetaState.adminBadgeApproved = false;
+        const saved = safeReadJson(bdTabLockKeyFor(uid), null);
+        if (saved && typeof saved === "object") {
+            bdMetaState.bdTabUnlockedHistory = Boolean(saved.unlocked);
+            bdMetaState.adminBadgeApproved = Boolean(saved.adminBadgeApproved);
+            if (saved.bdId) bdMetaState.bdId = saved.bdId;
+        }
+    }
+
+    function persistBdTabLockState(uid = activeUid) {
+        if (bdMetaState.adminBadgeApproved) bdMetaState.bdTabUnlockedHistory = true;
+        safeWriteJson(bdTabLockKeyFor(uid), {
+            unlocked: Boolean(bdMetaState.bdTabUnlockedHistory),
+            adminBadgeApproved: Boolean(bdMetaState.adminBadgeApproved),
+            bdId: bdMetaState.bdId || "",
+            updatedAt: Date.now()
+        });
+    }
+
+    function syncBdButtonVisibility() {
+        if (!bdDashboardLink) return;
+        const canShowBd = Boolean(bdMetaState.hasBdBadge || bdMetaState.bdTabUnlockedHistory);
+        bdDashboardLink.style.display = canShowBd ? "inline-flex" : "none";
+    }
+
+    function emitToBdDashboard(type, extra = {}) {
+        bdBridgeSeq += 1;
+        const payload = {
+            source: "menu_html", type, seq: bdBridgeSeq,
+            uid: activeUid || "", bdId: bdMetaState.bdId || (activeUid ? `bd_${activeUid}` : ""),
+            backUrl: "menu.html", lang: normalizeBdLang(prefs.lang),
+            flags: {
+                hasBdBadge: Boolean(bdMetaState.hasBdBadge),
+                adminBadgeApproved: Boolean(bdMetaState.adminBadgeApproved),
+                bdTabUnlockedHistory: Boolean(bdMetaState.bdTabUnlockedHistory),
+                quotaStatus: bdMetaState.quotaStatus
+            },
+            quota: { activeCount: Number(bdMetaState.activeCount || 0), targetActiveAgencies: Number(bdMetaState.targetActiveAgencies || 10) },
+            ts: Date.now(), ...extra
+        };
+        const serialized = JSON.stringify(payload);
+        try { sessionStorage.setItem(BD_BRIDGE_SNAPSHOT_KEY, serialized); } catch {}
+        try { bdBridgeChannel?.postMessage(payload); } catch {}
+        try { localStorage.setItem(BD_BRIDGE_SIGNAL_KEY, serialized); } catch {}
+        try { if (window.opener && !window.opener.closed) window.opener.postMessage(payload, "*"); } catch {}
+    }
+
+    function handleIncomingBdPayload(msg = {}) {
+        if (!msg || msg.source !== "bd_dashboard") return;
+        bdMetaState.lastDashboardEvent = msg;
+        if (msg.bdId) bdMetaState.bdId = msg.bdId;
+        if (msg.flags) {
+            bdMetaState.hasBdBadge = Boolean(msg.flags.hasBdBadge);
+            bdMetaState.adminBadgeApproved = Boolean(msg.flags.adminBadgeApproved);
+            if (msg.flags.bdTabUnlockedHistory) bdMetaState.bdTabUnlockedHistory = true;
+            if (msg.flags.quotaStatus) bdMetaState.quotaStatus = msg.flags.quotaStatus;
+            persistBdTabLockState(activeUid);
+        }
+        if (msg.quota) {
+            if (typeof msg.quota.activeCount === "number") bdMetaState.activeCount = msg.quota.activeCount;
+            if (typeof msg.quota.targetActiveAgencies === "number") bdMetaState.targetActiveAgencies = msg.quota.targetActiveAgencies;
+        }
+        if (msg.type === "BD_LANG_CHANGED" && msg.lang) {
+            const norm = persistLangKeys(msg.lang);
+            if (prefs.lang !== norm) { prefs.lang = norm; savePrefs(true); applySettingsUI(); }
+        }
+        if (msg.type === "BD_READY") emitToBdDashboard("MENU_SYNC_RESPONSE");
+        syncBdButtonVisibility();
+        updateNavigationLinks();
+    }
+
+    function buildBdDashboardHref() {
+        const params = new URLSearchParams();
+        if (activeUid) params.set("uid", activeUid);
+        if (bdMetaState.bdId) params.set("bdId", bdMetaState.bdId);
+        params.set("lang", normalizeBdLang(prefs.lang));
+        params.set("back", "menu.html");
+        return `${BD_DASHBOARD_PAGE}?${params.toString()}`;
+    }
+
+    function emitSync(type, payload = {}, uid = activeUid) {
+        if (!syncChannel || !uid) return;
+        try { syncChannel.postMessage({ type, uid, payload, at: Date.now() }); } catch {}
+    }
+
+    function loadPrefsFromStorage(uid = activeUid) { return safeReadJson(prefsKeyFor(uid), {}); }
+
+    function normalizeClaimEntry(entry) {
+        if (!entry) return null;
+        if (typeof entry === "number") return { claimedAt: entry, expiresAt: null };
+        if (typeof entry === "object") return { claimedAt: Number(entry.claimedAt || Date.now()), expiresAt: entry.expiresAt ? Number(entry.expiresAt) : null };
+        return null;
+    }
+
+    function getUserBenefitsVault(uid = activeUid) {
+        const vault = safeReadJson(benefitsKeyFor(uid), null);
+        if (vault && typeof vault === "object") {
+            const rawClaimed = vault.claimed && typeof vault.claimed === "object" ? vault.claimed : {};
+            const normalizedClaimed = {};
+            const ownedSet = new Set(Array.isArray(vault.ownedFrames) ? vault.ownedFrames : []);
+            Object.entries(rawClaimed).forEach(([k, v]) => { const norm = normalizeClaimEntry(v); if (norm) normalizedClaimed[k] = norm; });
+            return { coins: Math.max(0, Number(vault.coins ?? 0)), ownedFrames: Array.from(ownedSet), claimed: normalizedClaimed, history: Array.isArray(vault.history) ? vault.history : [] };
+        }
+        return { coins: 0, ownedFrames: [], claimed: {}, history: [] };
+    }
+
+    function isFrameOwnedAndActive(uid, frameId) {
+        if (!frameId || frameId === "none") return true;
+        if (!uid) return false;
+        const vault = getUserBenefitsVault(uid);
+        const entry = vault.claimed?.[frameId];
+        const expired = entry && entry.expiresAt && Date.now() > Number(entry.expiresAt);
+        return vault.ownedFrames.includes(frameId) && !expired;
+    }
+
+    function syncRoomSeatFrame(uid, frameId, sourcePrefs = prefs) {
+        if (!uid) return;
+        const safeFrameId = frameId || "none";
+        const match = storeFrames.find(f => f.id === safeFrameId);
+        safeWriteJson(roomSeatKeyFor(uid), {
+            uid, frameId: safeFrameId,
+            frameUrl: safeFrameId === "none" ? "" : (sourcePrefs.frameUrl || (match ? match.url : "")),
+            preset: safeFrameId === "none" ? "" : (match ? match.preset : ""),
+            updatedAt: Date.now()
+        });
+    }
+
+    function syncWalletAndFrameFromVault(uid = activeUid) {
+        if (!uid) return;
+        const vault = getUserBenefitsVault(uid);
+        backendCoins = vault.coins;
+        if (prefs.frameId && !isFrameOwnedAndActive(uid, prefs.frameId)) { prefs.frameId = "none"; prefs.frameUrl = ""; savePrefs(true); }
+        syncRoomSeatFrame(uid, prefs.frameId || "none", prefs);
+    }
+
+    function setModalOpen(el, open) { el.classList.toggle("open", open); el.setAttribute("aria-hidden", open ? "false" : "true"); }
+    function t(key) { const lang = prefs.lang === "bn" ? "bn" : "en"; return (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key; }
+    function escapeAttr(v) { return String(v ?? "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;"); }
+
+    function calcAge(dobStr) {
+        if (!dobStr) return "";
+        const dob = new Date(dobStr + "T00:00:00");
+        if (Number.isNaN(dob.getTime())) return "";
+        const now = new Date();
+        let age = now.getFullYear() - dob.getFullYear();
+        const m = now.getMonth() - dob.getMonth();
+        if (m < 0 || (m === 0 && now.getDate() < dob.getDate())) age--;
+        return age >= 0 ? String(age) : "";
+    }
+
+    function openActionModal(title, html) { actionTitle.textContent = title; actionBody.innerHTML = html; setModalOpen(actionModal, true); }
+
+    function savePrefs(persistAvatar = true) {
+        try {
+            const payload = { ...prefs };
+            if (!persistAvatar || (payload.avatarUrl && payload.avatarUrl.startsWith("data:"))) delete payload.avatarUrl;
+            safeWriteJson(prefsKeyFor(activeUid), payload);
+            persistLangKeys(prefs.lang);
+        } catch {}
+        if (typeof window.__onMenuPrefsChange === "function") window.__onMenuPrefsChange({ ...prefs });
+    }
+
+    function updateNavigationLinks() {
+        const uid = encodeURIComponent(activeUid || "");
+        const role = encodeURIComponent(normalizeRole(currentRole));
+        const lang = encodeURIComponent(normalizeBdLang(prefs.lang));
+        const theme = encodeURIComponent(prefs.darkMode === false ? "light" : "dark");
+        const benefitsHref = activeUid ? `benefits.html?uid=${uid}&role=${role}&lang=${lang}&theme=${theme}` : "benefits.html";
+        document.querySelectorAll('a[data-nav="benefits"]').forEach(a => a.setAttribute("href", benefitsHref));
+        const bdHref = buildBdDashboardHref();
+        document.querySelectorAll('a[data-nav="bd-dashboard"], #bd-dashboard-link').forEach(a => a.setAttribute("href", bdHref));
+    }
+
+    function normalizeRole(role) {
+        const raw = String(role || "").trim().toLowerCase().replace(/[\s-]+/g, "_");
+        if (raw === "super_admin" || raw === "superadmin") return "admin";
+        if (raw === "bd") return "bt";
+        return Object.prototype.hasOwnProperty.call(ROLE_BADGES, raw) ? raw : "host";
+    }
+
+    function applyRoleBadge(role) {
+        const key = normalizeRole(role);
+        currentRole = key;
+        if (key === "bt" || key === "admin" || key === "owner") {
+            bdMetaState.adminBadgeApproved = true;
+            bdMetaState.bdTabUnlockedHistory = true;
+            persistBdTabLockState(activeUid);
+        }
+        const meta = ROLE_BADGES[key] || ROLE_BADGES.host;
+        const badge = document.getElementById("role-badge");
+        badge.className = meta.cls;
+        badge.dataset.role = key;
+        badge.textContent = meta.label;
+        document.getElementById("profile-avatar").title = key;
+        syncBdButtonVisibility();
+        updateNavigationLinks();
+    }
+
+    function applySocialCounts() {
+        document.getElementById("count-follow").textContent = Number(socialCounts.follow) || 0;
+        document.getElementById("count-following").textContent = Number(socialCounts.following) || 0;
+        document.getElementById("count-fans").textContent = Number(socialCounts.fans) || 0;
+    }
+
+    function applyAvatarAndFrame(name, lowData) {
+        const avatarEl = document.getElementById("profile-avatar");
+        const frameEl = document.getElementById("profile-frame");
+        const initial = name.trim().charAt(0).toUpperCase() || "U";
+        if (prefs.avatarUrl) avatarEl.innerHTML = `<img src="${escapeAttr(prefs.avatarUrl)}" alt="DP">`;
+        else avatarEl.textContent = initial;
+
+        frameEl.className = "avatar-frame";
+        frameEl.innerHTML = "";
+        if (lowData) return;
+
+        const requestedFrameId = prefs.frameId || "none";
+        const frameId = isFrameOwnedAndActive(activeUid, requestedFrameId) ? requestedFrameId : "none";
+        if (frameId !== requestedFrameId) { prefs.frameId = "none"; prefs.frameUrl = ""; savePrefs(true); }
+
+        const match = storeFrames.find(f => f.id === frameId);
+        const frameUrl = frameId === "none" ? "" : (prefs.frameUrl || (match ? match.url : ""));
+        if (frameUrl) { frameEl.innerHTML = `<img src="${escapeAttr(frameUrl)}" alt="Frame">`; frameEl.classList.add("active"); }
+        else if (match && match.preset) frameEl.classList.add("active", match.preset);
+        syncRoomSeatFrame(activeUid, frameId, prefs);
+    }
+
+    function applySettingsUI() {
+        const isDark = Boolean(prefs.darkMode);
+        const showOnline = prefs.showOnlineStatus !== false;
+        const lowData = Boolean(prefs.lowDataMode);
+        const lang = normalizeBdLang(prefs.lang);
+        prefs.lang = lang;
+
+        document.body.classList.toggle("dark-mode", isDark);
+        document.getElementById("toggleDarkMode").checked = isDark;
+        document.getElementById("toggleOnlineStatus").checked = showOnline;
+        toggleLowDataMode.checked = lowData;
+
+        const statusLabel = document.getElementById("online-status-label");
+        statusLabel.textContent = showOnline ? t("online") : t("offline");
+        statusLabel.style.color = showOnline ? "#16a34a" : "#64748b";
+        statusLabel.style.background = showOnline ? "rgba(22, 163, 74, 0.12)" : "rgba(100, 116, 139, 0.14)";
+
+        const name = prefs.name || "User";
+        document.getElementById("profile-name").textContent = name;
+        applyAvatarAndFrame(name, lowData);
+
+        document.getElementById("coin-count").textContent = Number(backendCoins) || 0;
+        document.getElementById("level-badge").textContent = `Lv.${Number(backendLevel) || 1}`;
+        document.getElementById("vip-badge").style.display = backendVip ? "inline-block" : "none";
+        document.documentElement.lang = lang;
+
+        applyRoleBadge(currentRole);
+        applySocialCounts();
+        syncBdButtonVisibility();
+        syncLangPopoverState();
+        document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+    }
+
+    langPopover?.querySelectorAll("[data-lang-choice]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            prefs.lang = normalizeBdLang(btn.dataset.langChoice);
+            savePrefs(true);
+            applySettingsUI();
+            emitToBdDashboard("MENU_LANG_CHANGED", { lang: prefs.lang });
+            toggleLangPopover(false);
+        });
+    });
+
+    document.addEventListener("click", (e) => {
+        if (langRowWrap && !langRowWrap.contains(e.target)) toggleLangPopover(false);
+    });
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") toggleLangPopover(false);
+    });
+
+    document.querySelectorAll("[data-nav]").forEach(el => {
+        el.addEventListener("click", (e) => {
+            const navKey = el.dataset.nav;
+            const href = el.getAttribute("href");
+            if (navKey === "bd-dashboard") emitToBdDashboard("MENU_OPEN_BD");
+            if (typeof window.__onMenuNavigate === "function" && window.__onMenuNavigate(navKey, href, activeUid) === true) e.preventDefault();
+        });
+    });
+
+    document.querySelectorAll("[data-action]").forEach(el => {
+        el.addEventListener("click", async (e) => {
+            e.preventDefault();
+            const action = el.dataset.action;
+            if (typeof window.__onMenuAction === "function" && window.__onMenuAction(action) === true) return;
+
+            if (action === "language") { e.stopPropagation(); toggleLangPopover(); return; }
+            toggleLangPopover(false);
+            if (action === "settings") { applySettingsUI(); setModalOpen(settingsModal, true); return; }
+            if (action === "vip") {
+                openActionModal(t("vipTitle"), `
+                    <div class="vip-status-card">
+                        <div>${t("vipStatusLabel")}: <strong>${escapeAttr(backendVip ? t("vipActive") : t("vipLocked"))}</strong></div>
+                        <div style="margin-top:4px;color:var(--muted);">Lv.${Number(backendLevel) || 1} · ${t("coins")}: <strong>${Number(backendCoins) || 0}</strong></div>
+                    </div>
+                    <p class="modal-body-text">${t("vipNote")}</p>
+                    <button class="btn-primary" id="requestVipBtn" type="button">${t("vipRequestBtn")}</button>
+                    <a class="btn-secondary" style="display:block;text-align:center;text-decoration:none;" href="benefits.html">${t("vipGoBenefits")}</a>
+                `);
+                document.getElementById("requestVipBtn").onclick = async () => {
+                    const btn = document.getElementById("requestVipBtn");
+                    btn.disabled = true;
+                    try { await window.__onMenuVipUnlock(activeUid); actionBody.innerHTML = `<p class="modal-body-text">${t("feedbackSent")}</p>`; }
+                    catch (err) { actionBody.innerHTML = `<p class="modal-body-text">${escapeAttr(err?.message || t("feedbackFailed"))}</p>`; }
+                };
+                return;
+            }
+            if (action === "edit") {
+                const curName = prefs.name || "", curDob = prefs.dob || "", curAge = prefs.age ?? calcAge(curDob);
+                const curCountry = prefs.country || "BD", curGender = prefs.gender || "Male";
+                let draftAvatarUrl = prefs.avatarUrl || "", draftAvatarFile = null;
+                let draftFrameId = isFrameOwnedAndActive(activeUid, prefs.frameId || "none") ? (prefs.frameId || "none") : "none";
+                let draftFrameUrl = draftFrameId === "none" ? "" : (prefs.frameUrl || "");
+                let isSavingProfile = false;
+                const vault = getUserBenefitsVault(activeUid);
+                const selectableFrames = storeFrames.filter(f => f.id === "none" || isFrameOwnedAndActive(activeUid, f.id));
+                const countryOpts = COUNTRIES.map(([code, label]) => `<option value="${code}" ${curCountry === code ? "selected" : ""}>${label}</option>`).join("");
+                const frameOpts = selectableFrames.map(f => `<option value="${escapeAttr(f.id)}" ${draftFrameId === f.id ? "selected" : ""}>${escapeAttr(f.label)}</option>`).join("");
+
+                openActionModal(t("edit"), `
+                    <div class="modal-warn" id="editWarn"></div>
+                    <label class="field-label">${t("dpLabel")}</label>
+                    <div class="dp-picker-row">
+                        <div class="dp-mini-preview" id="editDpPreview">${draftAvatarUrl ? `<img src="${escapeAttr(draftAvatarUrl)}" alt="DP">` : escapeAttr((curName || "U").trim().charAt(0).toUpperCase() || "U")}</div>
+                        <div class="dp-picker-actions">
+                            <button type="button" class="mini-btn" id="pickDpBtn">${t("changeDp")}</button>
+                            <button type="button" class="mini-btn" id="clearDpBtn">${t("removeDp")}</button>
+                            <input type="file" id="dpFileInput" accept="image/*" style="display:none;">
+                        </div>
+                    </div>
+                    <label class="field-label" for="editNameInput">${t("nameLabel")}</label>
+                    <input class="modal-input" id="editNameInput" value="${escapeAttr(curName)}">
+                    <div class="edit-grid-2">
+                        <div><label class="field-label" for="editDobInput">${t("dobLabel")}</label><input type="date" class="modal-input" id="editDobInput" value="${escapeAttr(curDob)}"></div>
+                        <div><label class="field-label" for="editAgeInput">${t("ageLabel")}</label><input type="number" min="1" max="120" class="modal-input" id="editAgeInput" value="${escapeAttr(curAge)}"></div>
+                    </div>
+                    <label class="field-label" for="editCountrySelect">${t("countryLabel")}</label>
+                    <select class="modal-select" id="editCountrySelect">${countryOpts}</select>
+                    <div class="edit-grid-2">
+                        <div><label class="field-label" for="editGenderSelect">${t("genderLabel")}</label><select class="modal-select" id="editGenderSelect"><option value="Male" ${curGender === "Male" ? "selected" : ""}>Male</option><option value="Female" ${curGender === "Female" ? "selected" : ""}>Female</option></select></div>
+                        <div><label class="field-label" for="editFrameSelect">${t("frameLabel")} (${vault.ownedFrames.length})</label><select class="modal-select" id="editFrameSelect">${frameOpts}</select></div>
+                    </div>
+                    <button class="btn-primary" id="saveNameBtn" type="button">${t("saveName")}</button>
+                `);
+
+                const warnEl = document.getElementById("editWarn"), dpFileInput = document.getElementById("dpFileInput"), dpPreview = document.getElementById("editDpPreview");
+                const nameInput = document.getElementById("editNameInput"), dobEl = document.getElementById("editDobInput"), ageEl = document.getElementById("editAgeInput");
+                const frameSelect = document.getElementById("editFrameSelect"), saveBtn = document.getElementById("saveNameBtn");
+                const showWarn = (msg) => { warnEl.textContent = msg; warnEl.classList.toggle("show", Boolean(msg)); };
+
+                document.getElementById("pickDpBtn").onclick = () => dpFileInput.click();
+                document.getElementById("clearDpBtn").onclick = () => { draftAvatarUrl = ""; draftAvatarFile = null; showWarn(""); dpPreview.textContent = (nameInput.value.trim().charAt(0) || "U").toUpperCase(); };
+                dpFileInput.addEventListener("change", () => {
+                    const file = dpFileInput.files?.[0]; if (!file) return; draftAvatarFile = file;
+                    const reader = new FileReader();
+                    reader.onload = () => {
+                        const dataUrl = String(reader.result || ""); draftAvatarUrl = dataUrl;
+                        dpPreview.innerHTML = `<img src="${escapeAttr(dataUrl)}" alt="DP">`;
+                        showWarn(dataUrl.length > MAX_BASE64_BYTES && typeof window.__onMenuAvatarUpload !== "function" ? t("dpTooLarge") : "");
+                    };
+                    reader.readAsDataURL(file);
+                });
+                frameSelect.addEventListener("change", () => {
+                    const nextId = frameSelect.value;
+                    if (!isFrameOwnedAndActive(activeUid, nextId)) { showWarn(t("frameNotOwned")); frameSelect.value = draftFrameId; return; }
+                    showWarn(""); draftFrameId = nextId; draftFrameUrl = storeFrames.find(f => f.id === nextId)?.url || "";
+                });
+                dobEl.addEventListener("change", () => { const c = calcAge(dobEl.value); if (c) ageEl.value = c; showWarn(""); });
+
+                saveBtn.onclick = async () => {
+                    if (isSavingProfile) return;
+                    const ageNum = ageEl.value ? Number(ageEl.value) : "";
+                    if (ageNum !== "" && (Number.isNaN(ageNum) || ageNum < 1 || ageNum > 120)) return showWarn(t("ageRangeErr"));
+                    const expectedAge = calcAge(dobEl.value);
+                    if (expectedAge && ageNum !== "" && String(ageNum) !== expectedAge) return showWarn(t("dobAgeMismatch"));
+                    if (!isFrameOwnedAndActive(activeUid, draftFrameId)) return showWarn(t("frameNotOwned"));
+
+                    isSavingProfile = true; saveBtn.disabled = true; saveBtn.textContent = t("saving");
+                    try {
+                        let finalAvatarUrl = draftAvatarUrl;
+                        if (draftAvatarFile && typeof window.__onMenuAvatarUpload === "function") {
+                            const uploadedUrl = await window.__onMenuAvatarUpload(draftAvatarFile, activeUid);
+                            if (uploadedUrl) finalAvatarUrl = String(uploadedUrl);
+                        }
+                        prefs.name = nameInput.value.trim() || prefs.name || "User";
+                        prefs.dob = dobEl.value; prefs.age = ageNum;
+                        prefs.country = document.getElementById("editCountrySelect").value;
+                        prefs.gender = document.getElementById("editGenderSelect").value;
+                        prefs.avatarUrl = finalAvatarUrl; prefs.frameId = draftFrameId; prefs.frameUrl = draftFrameUrl;
+
+                        savePrefs(!finalAvatarUrl.startsWith("data:") && finalAvatarUrl.length <= MAX_BASE64_BYTES);
+                        syncRoomSeatFrame(activeUid, prefs.frameId, prefs);
+                        emitSync("frame_equipped", { frameId: prefs.frameId });
+                        applySettingsUI();
+                        await window.__onMenuProfileSave({ uid: activeUid, name: prefs.name, dob: prefs.dob, age: prefs.age, country: prefs.country, gender: prefs.gender, avatarUrl: prefs.avatarUrl, frameId: prefs.frameId, frameUrl: prefs.frameUrl });
+                        setModalOpen(actionModal, false);
+                    } catch (err) { showWarn(err?.message || t("feedbackFailed")); }
+                    finally { isSavingProfile = false; saveBtn.disabled = false; saveBtn.textContent = t("saveName"); }
+                };
+                return;
+            }
+            if (action === "feedback") {
+                let isSending = false;
+                openActionModal(t("feedback"), `
+                    <div class="modal-warn" id="feedbackWarn"></div>
+                    <textarea class="modal-input" rows="3" id="feedbackText" placeholder="Write feedback..."></textarea>
+                    <button class="btn-primary" id="sendFeedbackBtn" type="button">${t("submitFeedback")}</button>
+                `);
+                const warnEl = document.getElementById("feedbackWarn"), sendBtn = document.getElementById("sendFeedbackBtn");
+                sendBtn.onclick = async () => {
+                    if (isSending) return;
+                    const msg = document.getElementById("feedbackText").value.trim(); if (!msg) return;
+                    isSending = true; sendBtn.disabled = true; sendBtn.textContent = t("sending");
+                    try { await window.__onMenuFeedback(msg, activeUid); actionBody.innerHTML = `<p class="modal-body-text">${t("feedbackSent")}</p>`; }
+                    catch (err) { warnEl.textContent = err?.message || t("feedbackFailed"); warnEl.classList.add("show"); }
+                    finally { isSending = false; sendBtn.disabled = false; sendBtn.textContent = t("submitFeedback"); }
+                };
+                return;
+            }
+            if (action === "coins") {
+                openActionModal(t("coins"), `
+                    <p class="modal-body-text">${t("walletBalance")}: <strong>${Number(backendCoins) || 0}</strong></p>
+                    <button class="btn-primary" id="requestTopupBtn" type="button">${t("topupRequest")}</button>
+                `);
+                document.getElementById("requestTopupBtn").onclick = async () => {
+                    await window.__onMenuCoinTopupRequest(activeUid);
+                    actionBody.innerHTML = `<p class="modal-body-text">${t("feedbackSent")}</p>`;
+                };
+                return;
+            }
+            openActionModal(action.toUpperCase(), `<p class="modal-body-text">${t("syncPending")}</p>`);
+        });
+    });
+
+    document.getElementById("toggleDarkMode").addEventListener("change", (e) => { prefs.darkMode = e.target.checked; savePrefs(true); applySettingsUI(); });
+    document.getElementById("toggleOnlineStatus").addEventListener("change", (e) => { prefs.showOnlineStatus = e.target.checked; savePrefs(true); applySettingsUI(); });
+    toggleLowDataMode.addEventListener("change", (e) => { prefs.lowDataMode = e.target.checked; savePrefs(true); applySettingsUI(); });
+
+    window.addEventListener("storage", (e) => {
+        if (e.key === BD_BRIDGE_SIGNAL_KEY && e.newValue) { try { handleIncomingBdPayload(JSON.parse(e.newValue)); } catch {} return; }
+        if (LANG_STORAGE_KEYS.includes(e.key) && e.newValue) {
+            const norm = normalizeBdLang(e.newValue);
+            if (prefs.lang !== norm) { prefs.lang = norm; savePrefs(true); applySettingsUI(); }
+            return;
+        }
+        if (!activeUid) return;
+        if (e.key === bdTabLockKeyFor(activeUid)) { loadBdTabLockState(activeUid); syncBdButtonVisibility(); updateNavigationLinks(); return; }
+        if (e.key === prefsKeyFor(activeUid) || e.key === benefitsKeyFor(activeUid)) { prefs = loadPrefsFromStorage(activeUid); syncWalletAndFrameFromVault(activeUid); applySettingsUI(); }
+    });
+
+    bdBridgeChannel?.addEventListener("message", (event) => handleIncomingBdPayload(event.data || {}));
+    window.addEventListener("message", (event) => handleIncomingBdPayload(event.data || {}));
+
+    if (syncChannel) {
+        syncChannel.addEventListener("message", (event) => {
+            const msg = event.data || {};
+            if (!activeUid || msg.uid !== activeUid) return;
+            if (msg.type === "BENEFITS_CLAIM_REQUEST" && msg.payload) {
+                const res = window.__claimBenefitForUser(activeUid, msg.payload);
+                emitSync("BENEFITS_CLAIM_RESULT", { ok: res.ok, reason: res.reason || null, vault: res.vault }, activeUid);
+                return;
+            }
+            if (msg.type === "BENEFITS_EQUIP_REQUEST" && msg.payload) {
+                const res = window.__equipUserFrame(activeUid, msg.payload.frameId || "none");
+                emitSync("BENEFITS_EQUIP_RESULT", { ok: res.ok, reason: res.reason || null, frameId: res.frameId || "none" }, activeUid);
+                return;
+            }
+            prefs = loadPrefsFromStorage(activeUid); syncWalletAndFrameFromVault(activeUid); applySettingsUI();
+        });
+    }
+
+    window.addEventListener("pagehide", () => { setModalOpen(actionModal, false); setModalOpen(settingsModal, false); setModalOpen(liveModal, false); toggleLangPopover(false); });
+
+    window.__clearMenuSession = () => {
+        try { localStorage.removeItem(prefsKeyFor(activeUid)); localStorage.removeItem(roomSeatKeyFor(activeUid)); } catch {}
+        activeUid = ""; prefs = {}; backendCoins = 0; backendLevel = 1; backendVip = false; currentRole = "host";
+        socialCounts = { follow: 0, following: 0, fans: 0 };
+        bdMetaState = { bdId: "", hasBdBadge: false, adminBadgeApproved: false, bdTabUnlockedHistory: false, quotaStatus: "pending", activeCount: 0, targetActiveAgencies: 10, lastDashboardEvent: null };
+        document.getElementById("profile-uid").textContent = "-"; document.getElementById("settings-uid").textContent = "-";
+        syncBdButtonVisibility(); applySettingsUI();
+    };
+
+    document.getElementById("resetLocalPrefsBtn").addEventListener("click", () => { try { localStorage.removeItem(prefsKeyFor(activeUid)); } catch {} prefs = {}; applySettingsUI(); });
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+        if (!confirm(t("confirmLogout"))) return;
+        const btn = document.getElementById("logoutBtn"); btn.disabled = true;
+        try { await window.__onMenuLogout(activeUid); window.__clearMenuSession(); setModalOpen(settingsModal, false); }
+        catch (err) { openActionModal(t("logout"), `<p class="modal-body-text">${escapeAttr(err?.message || t("logoutFailed"))}</p>`); }
+        finally { btn.disabled = false; }
+    });
+
+    document.getElementById("closeActionModal").onclick = () => setModalOpen(actionModal, false);
+    document.getElementById("closeSettingsModal").onclick = () => setModalOpen(settingsModal, false);
+    document.getElementById("open-live-modal").addEventListener("click", () => setModalOpen(liveModal, true));
+    document.getElementById("close-live-modal").addEventListener("click", () => setModalOpen(liveModal, false));
+    window.addEventListener("click", (e) => { if (e.target === actionModal) setModalOpen(actionModal, false); if (e.target === settingsModal) setModalOpen(settingsModal, false); if (e.target === liveModal) setModalOpen(liveModal, false); });
+
+    window.MenuSyncBridge = {
+        getUid: () => activeUid,
+        getVault: (uid = activeUid) => getUserBenefitsVault(uid),
+        canEquipFrame: (uid, frameId) => isFrameOwnedAndActive(uid, frameId),
+        claim: (uid, payload) => window.__claimBenefitForUser(uid, payload),
+        equip: (uid, frameId) => window.__equipUserFrame(uid, frameId),
+        getBdState: () => ({ ...bdMetaState, href: buildBdDashboardHref() }),
+        syncBd: () => emitToBdDashboard("MENU_SYNC_RESPONSE")
+    };
+
+    window.__claimBenefitForUser = (uid, { claimId, coinsDelta = 0, frameId = "", ttlDays = 0, title = "" } = {}) => {
+        const targetUid = String(uid || activeUid || "").trim();
+        if (!targetUid) return { ok: false, reason: "MISSING_UID" };
+        const vault = getUserBenefitsVault(targetUid);
+        const key = String(claimId || frameId || "").trim();
+        if (!key) return { ok: false, reason: "MISSING_CLAIM_ID" };
+        if (vault.claimed[key]) return { ok: false, reason: "ALREADY_CLAIMED", vault };
+        const now = Date.now();
+        vault.claimed[key] = { claimedAt: now, expiresAt: ttlDays > 0 ? now + Number(ttlDays) * DAY_MS : null };
+        vault.coins = Math.max(0, Number(vault.coins || 0) + Number(coinsDelta || 0));
+        if (frameId && !vault.ownedFrames.includes(frameId)) vault.ownedFrames.push(frameId);
+        vault.history = [{ id: key, title, coinsDelta, frameId, at: now }, ...vault.history].slice(0, 40);
+        safeWriteJson(benefitsKeyFor(targetUid), vault);
+        if (targetUid === activeUid) { backendCoins = vault.coins; applySettingsUI(); }
+        emitSync("BENEFITS_STATE_SYNC", { claimId: key, coins: vault.coins, ownedFrames: vault.ownedFrames }, targetUid);
+        return { ok: true, vault };
+    };
+
+    window.__equipUserFrame = (uid, frameId) => {
+        const targetUid = String(uid || activeUid || "").trim();
+        if (!targetUid) return { ok: false, reason: "MISSING_UID" };
+        if (!isFrameOwnedAndActive(targetUid, frameId)) return { ok: false, reason: "NOT_OWNED_OR_EXPIRED" };
+        const targetPrefs = loadPrefsFromStorage(targetUid);
+        const match = storeFrames.find(f => f.id === frameId);
+        targetPrefs.frameId = frameId || "none";
+        targetPrefs.frameUrl = frameId === "none" ? "" : (match ? match.url : "");
+        safeWriteJson(prefsKeyFor(targetUid), targetPrefs);
+        syncRoomSeatFrame(targetUid, targetPrefs.frameId, targetPrefs);
+        if (targetUid === activeUid) { prefs = targetPrefs; applySettingsUI(); }
+        emitSync("frame_equipped", { frameId: targetPrefs.frameId }, targetUid);
+        return { ok: true, frameId: targetPrefs.frameId };
+    };
+
+    window.__setMenuRole = (role) => { applyRoleBadge(role); emitToBdDashboard("MENU_ROLE_SYNC"); };
+
+    window.__setMenuProfile = ({ name, uid, coins, level, vip, role, lang, dob, age, country, gender, avatarUrl, frameId, frameUrl, bdId, bdTabUnlockedHistory, adminBadgeApproved } = {}) => {
+        if (uid !== undefined) {
+            const nextUid = String(uid || "");
+            if (activeUid !== nextUid) { activeUid = nextUid; prefs = loadPrefsFromStorage(nextUid); loadBdTabLockState(nextUid); }
+            document.getElementById("profile-uid").textContent = nextUid || "-";
+            document.getElementById("settings-uid").textContent = nextUid || "-";
+        }
+        if (bdId !== undefined) bdMetaState.bdId = String(bdId || "");
+        if (adminBadgeApproved !== undefined) bdMetaState.adminBadgeApproved = Boolean(adminBadgeApproved);
+        if (bdTabUnlockedHistory !== undefined) bdMetaState.bdTabUnlockedHistory = Boolean(bdTabUnlockedHistory);
+        if (bdId !== undefined || adminBadgeApproved !== undefined || bdTabUnlockedHistory !== undefined) persistBdTabLockState(activeUid);
+        if (name !== undefined) prefs.name = name;
+        if (lang !== undefined) prefs.lang = normalizeBdLang(lang);
+        if (dob !== undefined) prefs.dob = dob;
+        if (age !== undefined) prefs.age = age;
+        if (country !== undefined) prefs.country = country;
+        if (gender !== undefined) prefs.gender = gender;
+        if (avatarUrl !== undefined) prefs.avatarUrl = avatarUrl;
+        if (frameId !== undefined && isFrameOwnedAndActive(activeUid, frameId)) prefs.frameId = frameId;
+        if (frameUrl !== undefined) prefs.frameUrl = frameUrl;
+        if (role !== undefined) currentRole = normalizeRole(role);
+        if (level !== undefined) backendLevel = level;
+        if (vip !== undefined) backendVip = Boolean(vip);
+        if (typeof coins === "number") backendCoins = coins;
+        syncWalletAndFrameFromVault(activeUid); savePrefs(false); applySettingsUI();
+        emitToBdDashboard("MENU_PROFILE_SYNC");
+    };
+
+    window.__setMenuFrame = (frame) => {
+        const requestedId = typeof frame === "string" ? (frame ? "custom" : "none") : (frame?.frameId || frame?.id || "none");
+        if (!isFrameOwnedAndActive(activeUid, requestedId)) return;
+        if (typeof frame === "string") { prefs.frameUrl = frame; prefs.frameId = frame ? "custom" : "none"; }
+        else if (frame && typeof frame === "object") { prefs.frameId = frame.frameId || frame.id || "none"; prefs.frameUrl = frame.frameUrl || frame.url || ""; }
+        syncRoomSeatFrame(activeUid, prefs.frameId, prefs); savePrefs(true); applySettingsUI();
+    };
+
+    window.__setMenuFramesCatalog = (items) => { if (Array.isArray(items) && items.length) storeFrames = items; applySettingsUI(); };
+    window.__setMenuSocialCounts = ({ follow, following, fans } = {}) => { socialCounts = { follow: follow ?? socialCounts.follow, following: following ?? socialCounts.following, fans: fans ?? socialCounts.fans }; applySocialCounts(); };
+
+    if (!prefs.lang) prefs.lang = "en";
+    persistLangKeys(prefs.lang);
+    loadBdTabLockState(activeUid);
+    if (activeUid) {
+        document.getElementById("profile-uid").textContent = activeUid;
+        document.getElementById("settings-uid").textContent = activeUid;
+        syncWalletAndFrameFromVault(activeUid);
+    }
+    applySettingsUI();
+    try { const lastSnap = sessionStorage.getItem(BD_BRIDGE_SNAPSHOT_KEY); if (lastSnap) handleIncomingBdPayload(JSON.parse(lastSnap)); } catch {}
+    emitToBdDashboard("MENU_READY");
+
+    /* Firestore Rules Reference (deploy via Firebase Console / CLI, not inside HTML):
+       rules_version = '2';
+       service cloud.firestore {
+         match /databases/{database}/documents {
+           function isSignedIn() { return request.auth != null; }
+           function callerRole() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role; }
+           function isOwner() { return isSignedIn() && request.auth.token.email == "md.piysh20@gmail.com"; }
+           match /users/{uid} {
+             allow read: if isSignedIn() && (request.auth.uid == uid || callerRole() in ["admin", "bt"] || isOwner());
+             allow update: if isSignedIn() && (
+               (isOwner() && uid == request.auth.uid && request.resource.data.role == resource.data.role) ||
+               (isOwner() && uid != request.auth.uid) ||
+               (request.auth.uid == uid && !request.resource.data.diff(resource.data).affectedKeys().hasAny(["role", "coins", "bdTabUnlockedHistory"]))
+             );
+           }
+         }
+       }
+    */
+</script>
+</body>
+</html>

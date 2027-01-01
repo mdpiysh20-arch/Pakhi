@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Moment — Live Community</title>
+<style>
+  :root {
+    --bg: #f3f4f8;
+    --card: #ffffff;
+    --surface: #f8fafc;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e5e7eb;
+    --gold: #facc15;
+    --gold-deep: #eab308;
+    --live: #e11d48;
+    --live-2: #ff5722;
+    --accent-soft: #fffbeb;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+
+  body {
+    min-height: 100vh;
+    background: radial-gradient(circle at top, var(--accent-soft) 0%, var(--bg) 45%);
+    color: var(--text);
+    padding-bottom: 96px;
+  }
+
+  body.dark-mode {
+    --bg: #0b1120;
+    --card: #111827;
+    --surface: #1e293b;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --border: #334155;
+    --accent-soft: #172554;
+    background: radial-gradient(circle at top, var(--accent-soft) 0%, var(--bg) 52%);
+  }
+
+  .top-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(8px);
+  }
+
+  .header-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 18px;
+    font-weight: 800;
+  }
+
+  .pulse-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--live);
+    box-shadow: 0 0 0 4px rgba(225, 29, 72, 0.18);
+  }
+
+  .post-cta {
+    border: none;
+    background: linear-gradient(135deg, var(--gold), var(--gold-deep));
+    color: #0f172a;
+    font-weight: 800;
+    font-size: 12.5px;
+    padding: 8px 13px;
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(234, 179, 8, 0.28);
+  }
+
+  .wrap { max-width: 460px; margin: 0 auto; padding: 12px 14px; }
+
+  .streak-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #0f172a, #1e293b);
+    color: #f8fafc;
+    margin-bottom: 12px;
+  }
+
+  .streak-card strong { color: var(--gold); font-size: 13.5px; display: block; }
+  .streak-card span { font-size: 11.5px; color: #cbd5e1; }
+
+  .streak-pill {
+    background: rgba(250, 204, 21, 0.18);
+    color: var(--gold);
+    border: 1px solid rgba(250, 204, 21, 0.4);
+    padding: 6px 10px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  .filter-bar {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    margin-bottom: 12px;
+    scrollbar-width: none;
+  }
+  .filter-bar::-webkit-scrollbar { display: none; }
+
+  .chip {
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    padding: 7px 13px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .chip.active {
+    background: #0f172a;
+    color: var(--gold);
+    border-color: #0f172a;
+  }
+
+  .feed { display: flex; flex-direction: column; gap: 12px; }
+
+  .moment-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 14px;
+    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.05);
+  }
+
+  .empty-card {
+    background: var(--card);
+    border: 1px dashed var(--border);
+    border-radius: 18px;
+    padding: 28px 18px;
+    text-align: center;
+  }
+
+  .empty-card strong { display: block; font-size: 15px; margin-bottom: 6px; }
+  .empty-card p { font-size: 13px; color: var(--muted); }
+
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .author { display: flex; align-items: center; gap: 10px; }
+
+  .avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #fde047, #fb7185);
+    color: #0f172a;
+    font-weight: 800;
+    display: grid;
+    place-items: center;
+  }
+
+  .author-name { font-size: 14px; font-weight: 800; }
+  .author-sub { font-size: 11.5px; color: var(--muted); display: flex; gap: 6px; align-items: center; }
+
+  .tag-pill {
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+
+  .tag-pill.live {
+    background: #ffe4e6;
+    color: #be123c;
+    border-color: #fda4af;
+  }
+
+  .moment-text {
+    font-size: 14px;
+    line-height: 1.55;
+    margin-bottom: 10px;
+    word-break: break-word;
+  }
+
+  .media-box {
+    border-radius: 14px;
+    padding: 16px 14px;
+    margin-bottom: 12px;
+    background: linear-gradient(135deg, rgba(250, 204, 21, 0.16), rgba(225, 29, 72, 0.12));
+    border: 1px dashed var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .media-label { font-size: 13px; font-weight: 800; }
+  .media-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+  .room-btn {
+    text-decoration: none;
+    background: var(--live);
+    color: #fff;
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 7px 11px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .card-actions {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    border-top: 1px solid var(--border);
+    padding-top: 10px;
+  }
+
+  .act-btn {
+    border: none;
+    background: var(--surface);
+    color: var(--text);
+    padding: 8px 6px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+
+  .act-btn.active {
+    background: #ffe4e6;
+    color: #be123c;
+  }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 84px;
+    transform: translateX(-50%) translateY(16px);
+    opacity: 0;
+    background: #0f172a;
+    color: #fff;
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    z-index: 200;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.6);
+    backdrop-filter: blur(4px);
+    z-index: 120;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+
+  .modal-card {
+    width: 100%;
+    max-width: 400px;
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 18px;
+  }
+
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+  }
+
+  .close-btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    width: 30px;
+    height: 30px;
+    border-radius: 999px;
+    font-size: 18px;
+    cursor: pointer;
+  }
+
+  .input, .select {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 13.5px;
+    margin-bottom: 10px;
+    outline: none;
+  }
+
+  .primary-btn {
+    width: 100%;
+    padding: 11px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--gold), var(--gold-deep));
+    color: #0f172a;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .comment-list {
+    max-height: 200px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .comment-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-size: 12.5px;
+  }
+
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.96);
+    border-top: 1px solid var(--border);
+    padding: 8px 6px 10px;
+    z-index: 50;
+  }
+  body.dark-mode .bottom-nav { background: rgba(17, 24, 39, 0.96); }
+
+  .nav-btn {
+    border: none;
+    background: none;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    color: #4b5563;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 4px 8px;
+    border-radius: 12px;
+  }
+  body.dark-mode .nav-btn { color: #cbd5e1; }
+  .nav-btn.active { color: #111827; background: #fef9c3; }
+  body.dark-mode .nav-btn.active { color: #facc15; background: rgba(250, 204, 21, 0.14); }
+
+  .nav-btn.live-fab {
+    background: linear-gradient(135deg, var(--live), var(--live-2));
+    color: #fff;
+    padding: 9px 16px;
+    border-radius: 999px;
+    transform: translateY(-10px);
+  }
+
+  .live-modal-card p { font-size: 12.5px; color: var(--muted); margin-bottom: 12px; }
+  .mode-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .mode-link {
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    padding: 13px 10px; border-radius: 14px; text-decoration: none;
+    font-weight: 700; font-size: 13px; border: 1px solid var(--border);
+    color: var(--text); background: var(--surface);
+  }
+  .mode-link.primary { background: #ffe4e6; border-color: #fda4af; color: #9f1239; }
+  .close-modal-btn {
+    width: 100%; padding: 9px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--surface);
+    color: var(--text); font-weight: 700; cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<header class="top-header">
+  <div class="header-title">
+    <span class="pulse-dot"></span>
+    <span>Moment</span>
+  </div>
+  <button type="button" class="post-cta" id="openComposerBtn">+ Post</button>
+</header>
+
+<main class="wrap">
+  <section class="streak-card">
+    <div>
+      <strong>লাইভ কমিউনিটি ফিড</strong>
+      <span id="syncStatusText">Firebase/RTDB সিঙ্কের অপেক্ষায়...</span>
+    </div>
+    <div class="streak-pill" id="savedCountPill">Saved: 0</div>
+  </section>
+
+  <div class="filter-bar" id="filterBar">
+    <button type="button" class="chip active" data-filter="all">সব মোমেন্ট</button>
+    <button type="button" class="chip" data-filter="trending">ট্রেন্ডিং</button>
+    <button type="button" class="chip" data-filter="live">লাইভ রুম</button>
+    <button type="button" class="chip" data-filter="photos">ফটো</button>
+    <button type="button" class="chip" data-filter="clips">ক্লিপ</button>
+  </div>
+
+  <section class="feed" id="momentFeed"></section>
+</main>
+
+<!-- Composer Modal -->
+<div class="modal-backdrop" id="composerModal" aria-hidden="true">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3>নতুন মোমেন্ট পোস্ট</h3>
+      <button type="button" class="close-btn" id="closeComposerBtn">&times;</button>
+    </div>
+    <select class="select" id="postCategory">
+      <option value="trending">ট্রেন্ডিং</option>
+      <option value="photos">ফটো</option>
+      <option value="clips">ক্লিপ</option>
+      <option value="live">লাইভ রুম</option>
+    </select>
+    <textarea class="input" id="postText" rows="3" placeholder="আজকের লাইভ বা গল্পটা লিখুন..."></textarea>
+    <input class="input" id="postMediaUrl" placeholder="মিডিয়া/থাম্বনেইল URL (ঐচ্ছিক)">
+    <input class="input" id="postRoomId" placeholder="লাইভ রুম ID (ঐচ্ছিক, যেমন R101)">
+    <button type="button" class="primary-btn" id="publishPostBtn">পাবলিশ করুন</button>
+  </div>
+</div>
+
+<!-- Comment Modal -->
+<div class="modal-backdrop" id="commentModal" aria-hidden="true">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="commentModalTitle">কমেন্টস</h3>
+      <button type="button" class="close-btn" id="closeCommentBtn">&times;</button>
+    </div>
+    <div class="comment-list" id="commentList"></div>
+    <input class="input" id="commentInput" placeholder="একটা রিপ্লাই লিখুন...">
+    <button type="button" class="primary-btn" id="sendCommentBtn">পাঠান</button>
+  </div>
+</div>
+
+<!-- Live Modal (Matched with favorite.html) -->
+<div class="modal-backdrop" id="live-modal" aria-hidden="true">
+  <div class="modal-card live-modal-card">
+    <div class="modal-head">
+      <h3>লাইভ শুরু করুন</h3>
+      <button type="button" class="close-btn" id="close-live-modal">&times;</button>
+    </div>
+    <p>কোন মোডে রুম খুলতে চান তা নির্বাচন করুন।</p>
+    <div class="mode-options">
+      <a href="room.html?mode=video" class="mode-link primary"><span>📹</span><span>Video Live</span></a>
+      <a href="room.html?mode=audio" class="mode-link"><span>🎙️</span><span>Audio Room</span></a>
+    </div>
+    <button type="button" class="close-modal-btn" id="cancel-live-modal">বাতিল</button>
+  </div>
+</div>
+
+<!-- Bottom Navigation Bar (Matched with favorite.html & menu.html) -->
+<nav class="bottom-nav">
+  <a href="favorite.html" class="nav-btn">Home</a>
+  <a href="moment.html" class="nav-btn active">Moment</a>
+  <button type="button" class="nav-btn live-fab" id="open-live-modal">● Live</button>
+  <a href="social.html" class="nav-btn">Social</a>
+  <a href="menu.html" class="nav-btn">Menu</a>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const PREFS_KEY = "menu_user_prefs_v1";
+  const prefs = JSON.parse(localStorage.getItem(PREFS_KEY) || "{}");
+  if (prefs.darkMode) document.body.classList.add("dark-mode");
+
+  let currentUser = { uid: "", name: prefs.name || "", role: "user" };
+  let posts = [];
+  let activeFilter = "all";
+  let activeCommentPostId = null;
+
+  const feedEl = document.getElementById("momentFeed");
+  const toastEl = document.getElementById("toast");
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => toastEl.classList.remove("show"), 1800);
+  }
+
+  function escapeText(v) {
+    const div = document.createElement("div");
+    div.textContent = String(v ?? "");
+    return div.innerHTML;
+  }
+
+  function updateSavedPill() {
+    const count = posts.filter(p => Boolean(p.saved)).length;
+    document.getElementById("savedCountPill").textContent = `Saved: ${count}`;
+  }
+
+  function renderPosts() {
+    const list = activeFilter === "all"
+      ? posts
+      : posts.filter(p => String(p.category || "").toLowerCase() === activeFilter);
+
+    feedEl.innerHTML = "";
+    if (!list.length) {
+      feedEl.innerHTML = `
+        <div class="empty-card">
+          <strong>এখনো কোনো মোমেন্ট নেই</strong>
+          <p>Firebase/RTDB থেকে লাইভ পোস্ট এলে এখানে দেখাবে অথবা + Post দিয়ে নতুন পোস্ট পাঠান।</p>
+        </div>
+      `;
+      updateSavedPill();
+      return;
+    }
+
+    list.forEach(post => {
+      const card = document.createElement("article");
+      card.className = "moment-card";
+
+      const category = String(post.category || "trending").toLowerCase();
+      const isLive = category === "live" || Boolean(post.roomId);
+      const comments = Array.isArray(post.comments) ? post.comments : [];
+      const likes = Number(post.likes) || 0;
+      const authorName = post.author || "Member";
+
+      const roomHtml = post.roomId
+        ? `<a class="room-btn" href="room.html?id=${encodeURIComponent(post.roomId)}">Join Room</a>`
+        : "";
+
+      const mediaHtml = (!prefs.lowDataMode && (post.mediaTitle || post.mediaUrl || post.roomId))
+        ? `
+          <div class="media-box">
+            <div>
+              <div class="media-label">${escapeText(post.mediaTitle || "Live Moment")}</div>
+              <div class="media-sub">${post.roomId ? "Room: " + escapeText(post.roomId) : "Shared media"}</div>
+            </div>
+            ${roomHtml}
+          </div>
+        `
+        : "";
+
+      card.innerHTML = `
+        <div class="card-head">
+          <div class="author">
+            <div class="avatar">${escapeText(authorName.trim().charAt(0).toUpperCase() || "U")}</div>
+            <div>
+              <div class="author-name">${escapeText(authorName)}</div>
+              <div class="author-sub"><span>${escapeText(post.time || "")}</span></div>
+            </div>
+          </div>
+          <span class="tag-pill ${isLive ? "live" : ""}">${isLive ? "LIVE" : escapeText(category.toUpperCase())}</span>
+        </div>
+        <p class="moment-text">${escapeText(post.text || "")}</p>
+        ${mediaHtml}
+        <div class="card-actions">
+          <button type="button" class="act-btn ${post.liked ? "active" : ""}" data-like="${escapeText(post.id)}">♥ ${likes}</button>
+          <button type="button" class="act-btn" data-comment="${escapeText(post.id)}">💬 ${comments.length}</button>
+          <button type="button" class="act-btn ${post.saved ? "active" : ""}" data-save="${escapeText(post.id)}">${post.saved ? "Saved" : "Save"}</button>
+          <button type="button" class="act-btn" data-share="${escapeText(post.id)}">Share</button>
+        </div>
+      `;
+      feedEl.appendChild(card);
+    });
+
+    updateSavedPill();
+  }
+
+  feedEl.addEventListener("click", async (e) => {
+    const likeId = e.target.closest("[data-like]")?.dataset.like;
+    const commentId = e.target.closest("[data-comment]")?.dataset.comment;
+    const saveId = e.target.closest("[data-save]")?.dataset.save;
+    const shareId = e.target.closest("[data-share]")?.dataset.share;
+
+    if (likeId) {
+      const p = posts.find(x => String(x.id) === String(likeId));
+      if (!p) return;
+      const prevLiked = Boolean(p.liked);
+      const prevLikes = Number(p.likes) || 0;
+      p.liked = !prevLiked;
+      p.likes = Math.max(0, prevLikes + (p.liked ? 1 : -1));
+      renderPosts();
+
+      if (typeof window.__onMomentLike === "function") {
+        try {
+          await window.__onMomentLike({ postId: p.id, liked: p.liked, uid: currentUser.uid });
+        } catch {
+          p.liked = prevLiked;
+          p.likes = prevLikes;
+          renderPosts();
+          showToast("Like sync failed");
+        }
+      }
+    } else if (commentId) {
+      activeCommentPostId = commentId;
+      const p = posts.find(x => String(x.id) === String(commentId));
+      if (!p) return;
+      document.getElementById("commentModalTitle").textContent = `${p.author || "Moment"} — কমেন্টস`;
+      renderComments(p);
+      document.getElementById("commentModal").classList.add("open");
+    } else if (saveId) {
+      const p = posts.find(x => String(x.id) === String(saveId));
+      if (!p) return;
+      const prevSaved = Boolean(p.saved);
+      p.saved = !prevSaved;
+      renderPosts();
+
+      if (typeof window.__onMomentSave === "function") {
+        try {
+          await window.__onMomentSave({ postId: p.id, saved: p.saved, uid: currentUser.uid });
+        } catch {
+          p.saved = prevSaved;
+          renderPosts();
+          showToast("Save sync failed");
+        }
+      }
+    } else if (shareId) {
+      const shareUrl = `${location.origin}${location.pathname}?post=${encodeURIComponent(shareId)}`;
+      navigator.clipboard?.writeText(shareUrl).catch(() => {});
+      showToast("Link copied");
+    }
+  });
+
+  function renderComments(post) {
+    const box = document.getElementById("commentList");
+    const list = Array.isArray(post.comments) ? post.comments : [];
+    box.innerHTML = list.length
+      ? list.map(c => `<div class="comment-item"><strong>${escapeText(c.author || "User")}:</strong> ${escapeText(c.text || "")}</div>`).join("")
+      : '<div class="comment-item">এখনো কোনো কমেন্ট নেই।</div>';
+  }
+
+  document.getElementById("sendCommentBtn").addEventListener("click", async () => {
+    const input = document.getElementById("commentInput");
+    const text = input.value.trim();
+    if (!text || !activeCommentPostId) return;
+    const p = posts.find(x => String(x.id) === String(activeCommentPostId));
+    if (!p) return;
+
+    p.comments = Array.isArray(p.comments) ? p.comments : [];
+    const entry = {
+      uid: currentUser.uid || "",
+      author: currentUser.name || prefs.name || "User",
+      text,
+      createdAt: Date.now()
+    };
+    p.comments.push(entry);
+    input.value = "";
+    renderComments(p);
+    renderPosts();
+
+    if (typeof window.__onMomentComment === "function") {
+      try {
+        await window.__onMomentComment({ postId: p.id, comment: entry });
+      } catch {
+        p.comments = p.comments.filter(c => c !== entry);
+        renderComments(p);
+        renderPosts();
+        showToast("Comment sync failed");
+      }
+    }
+  });
+
+  // Composer
+  const composerModal = document.getElementById("composerModal");
+  document.getElementById("openComposerBtn").addEventListener("click", () => composerModal.classList.add("open"));
+  document.getElementById("closeComposerBtn").addEventListener("click", () => composerModal.classList.remove("open"));
+
+  document.getElementById("publishPostBtn").addEventListener("click", async () => {
+    const text = document.getElementById("postText").value.trim();
+    if (!text) return;
+    const category = document.getElementById("postCategory").value;
+    const mediaUrl = document.getElementById("postMediaUrl").value.trim();
+    const roomId = document.getElementById("postRoomId").value.trim();
+
+    const draft = {
+      uid: currentUser.uid || "",
+      author: currentUser.name || prefs.name || "User",
+      category,
+      text,
+      mediaUrl,
+      mediaTitle: mediaUrl ? "Media Attachment" : (category === "live" ? "Live Room" : ""),
+      roomId,
+      likes: 0,
+      liked: false,
+      saved: false,
+      comments: [],
+      createdAt: Date.now()
+    };
+
+    const publishBtn = document.getElementById("publishPostBtn");
+    publishBtn.disabled = true;
+
+    try {
+      if (typeof window.__onMomentCreate === "function") {
+        const savedPost = await window.__onMomentCreate(draft);
+        if (savedPost && !posts.some(x => x.id === savedPost.id)) {
+          posts.unshift(savedPost);
+        }
+      } else {
+        posts.unshift({ ...draft, id: "local_" + Date.now(), time: "Just now" });
+      }
+      document.getElementById("postText").value = "";
+      document.getElementById("postMediaUrl").value = "";
+      document.getElementById("postRoomId").value = "";
+      composerModal.classList.remove("open");
+      renderPosts();
+      showToast("Submitted");
+    } catch {
+      showToast("Post failed");
+    } finally {
+      publishBtn.disabled = false;
+    }
+  });
+
+  // Filters
+  document.querySelectorAll("#filterBar .chip").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#filterBar .chip").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeFilter = btn.dataset.filter;
+      renderPosts();
+    });
+  });
+
+  // Comment & Live modals
+  const commentModal = document.getElementById("commentModal");
+  const liveModal = document.getElementById("live-modal");
+  document.getElementById("closeCommentBtn").addEventListener("click", () => commentModal.classList.remove("open"));
+  document.getElementById("open-live-modal").addEventListener("click", () => liveModal.classList.add("open"));
+  document.getElementById("close-live-modal").addEventListener("click", () => liveModal.classList.remove("open"));
+  document.getElementById("cancel-live-modal").addEventListener("click", () => liveModal.classList.remove("open"));
+
+  window.addEventListener("click", (e) => {
+    if (e.target === composerModal) composerModal.classList.remove("open");
+    if (e.target === commentModal) commentModal.classList.remove("open");
+    if (e.target === liveModal) liveModal.classList.remove("open");
+  });
+
+  // Backend integration hooks
+  window.__setMomentUser = (user) => {
+    currentUser = { ...currentUser, ...(user || {}) };
+    if (currentUser.uid) {
+      document.getElementById("syncStatusText").textContent = `Connected · ${currentUser.uid}`;
+    }
+  };
+
+  window.__setMomentPosts = (items) => {
+    posts = Array.isArray(items) ? items.map(x => ({ ...x })) : [];
+    document.getElementById("syncStatusText").textContent = `Live feed · ${posts.length} posts`;
+    renderPosts();
+  };
+
+  window.__setMomentPostState = (postId, patch) => {
+    const p = posts.find(x => String(x.id) === String(postId));
+    if (!p || !patch) return;
+    Object.assign(p, patch);
+    renderPosts();
+    if (activeCommentPostId === postId) renderComments(p);
+  };
+
+  renderPosts();
+</script>
+</body>
+</html>

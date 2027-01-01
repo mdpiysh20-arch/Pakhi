@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Family & Create Family</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --surface: #0b1120;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --border: #334155;
+            --gold: #facc15;
+            --gold-deep: #eab308;
+            --accent: #38bdf8;
+            --danger: #fb7185;
+            --success: #4ade80;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at top, #1e293b 0%, var(--bg) 55%);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 20px 14px 48px;
+        }
+
+        .family-wrap {
+            max-width: 520px;
+            margin: 0 auto;
+        }
+
+        .family-topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .family-topbar h2 {
+            font-size: 18px;
+            font-weight: 800;
+        }
+
+        .create-fab {
+            background: linear-gradient(135deg, var(--gold), var(--gold-deep));
+            color: #0f172a;
+            border: none;
+            padding: 11px 16px;
+            border-radius: 12px;
+            font-size: 13.5px;
+            font-weight: 800;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .list-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 14px;
+        }
+
+        .list-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .list-head h4 { font-size: 14px; }
+        .list-head span { font-size: 11.5px; color: var(--muted); }
+
+        .list-empty {
+            text-align: center;
+            color: var(--muted);
+            font-size: 13px;
+            padding: 22px 10px;
+        }
+
+        .fam-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+        }
+        .fam-item:last-child { margin-bottom: 0; }
+
+        .fam-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .fam-logo {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #facc15, #fb7185);
+            color: #0f172a;
+            font-weight: 800;
+            display: grid;
+            place-items: center;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+        .fam-logo img { width: 100%; height: 100%; object-fit: cover; }
+
+        .fam-name { font-size: 13.5px; font-weight: 800; }
+        .fam-meta { font-size: 11.5px; color: var(--muted); }
+
+        .fam-right {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .fam-tag {
+            background: rgba(250, 204, 21, 0.14);
+            color: var(--gold);
+            border: 1px solid rgba(250, 204, 21, 0.35);
+            padding: 3px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .fam-join-btn {
+            border: 1px solid rgba(250, 204, 21, 0.45);
+            background: linear-gradient(135deg, var(--gold), var(--gold-deep));
+            color: #0f172a;
+            padding: 5px 10px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .fam-join-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+        .fam-join-btn.apply {
+            background: rgba(56, 189, 248, 0.16);
+            color: #bae6fd;
+            border-color: rgba(56, 189, 248, 0.45);
+        }
+        .fam-join-btn.pending {
+            background: rgba(251, 113, 133, 0.16);
+            color: #fecdd3;
+            border-color: rgba(244, 63, 94, 0.45);
+        }
+        .fam-join-btn.joined, .fam-join-btn.owner {
+            background: rgba(74, 222, 128, 0.16);
+            color: var(--success);
+            border-color: rgba(74, 222, 128, 0.45);
+            cursor: default;
+        }
+
+        /* Modal */
+        .cf-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.78);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            align-items: flex-end;
+            justify-content: center;
+            padding: 12px;
+        }
+        .cf-backdrop.open { display: flex; }
+
+        @media (min-width: 480px) {
+            .cf-backdrop { align-items: center; }
+        }
+
+        .cf-card {
+            width: 100%;
+            max-width: 430px;
+            max-height: 92vh;
+            overflow-y: auto;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            padding: 20px 18px 22px;
+            box-shadow: 0 24px 50px rgba(0, 0, 0, 0.55);
+        }
+
+        .cf-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 12px;
+        }
+        .cf-header h3 { font-size: 18px; font-weight: 800; }
+
+        .cf-close {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--muted);
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .cf-note {
+            font-size: 12px;
+            color: #fde047;
+            background: rgba(250, 204, 21, 0.1);
+            border: 1px solid rgba(250, 204, 21, 0.28);
+            padding: 9px 11px;
+            border-radius: 12px;
+            margin-bottom: 14px;
+            line-height: 1.45;
+        }
+
+        .cf-error {
+            display: none;
+            font-size: 12px;
+            color: #fecdd3;
+            background: rgba(225, 29, 72, 0.18);
+            border: 1px solid rgba(244, 63, 94, 0.45);
+            padding: 9px 11px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+        }
+        .cf-error.show { display: block; }
+
+        .cf-avatar-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 10px 12px;
+            border-radius: 14px;
+            margin-bottom: 14px;
+        }
+        .cf-avatar-preview {
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #facc15, #fb7185);
+            color: #0f172a;
+            display: grid;
+            place-items: center;
+            font-size: 22px;
+            font-weight: 800;
+            overflow: hidden;
+            flex-shrink: 0;
+            border: 2px solid var(--gold);
+        }
+        .cf-avatar-preview img { width: 100%; height: 100%; object-fit: cover; }
+
+        .cf-mini-btns { display: flex; gap: 8px; margin-bottom: 4px; }
+        .cf-mini-btn {
+            background: var(--card);
+            color: var(--text);
+            border: 1px solid var(--border);
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .cf-hint { font-size: 11px; color: var(--muted); }
+
+        .cf-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--muted);
+            margin-bottom: 5px;
+        }
+        .cf-grid-2 { display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px; }
+        .cf-input, .cf-select, .cf-textarea {
+            width: 100%;
+            background: var(--surface);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 11px 12px;
+            font-size: 13.5px;
+            margin-bottom: 12px;
+            outline: none;
+        }
+        .cf-textarea { resize: none; }
+
+        .cf-policy-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+        .cf-policy-opt {
+            border: 1px solid var(--border);
+            background: var(--surface);
+            border-radius: 12px;
+            padding: 10px;
+            cursor: pointer;
+        }
+        .cf-policy-opt input { display: none; }
+        .cf-policy-opt strong { display: block; font-size: 12.5px; margin-bottom: 3px; }
+        .cf-policy-opt span { display: block; font-size: 11px; color: var(--muted); }
+        .cf-policy-opt.selected { border-color: var(--gold); background: rgba(250, 204, 21, 0.1); }
+
+        .cf-cost-box {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 10px 12px;
+            margin-bottom: 14px;
+            font-size: 12.5px;
+        }
+        .cf-cost-badge {
+            font-weight: 800;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            background: rgba(250, 204, 21, 0.15);
+            color: var(--gold);
+        }
+
+        .cf-submit-btn {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 13px;
+            background: linear-gradient(135deg, var(--gold), var(--gold-deep));
+            color: #0f172a;
+            font-size: 14.5px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .cf-submit-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+    <div class="family-wrap">
+        <div class="family-topbar">
+            <h2>🏠 Family</h2>
+            <button type="button" class="create-fab" id="openCreateFamilyBtn">+ Create Family</button>
+        </div>
+
+        <div class="list-card">
+            <div class="list-head">
+                <h4>Family List</h4>
+                <span id="famCountLabel">0 families</span>
+            </div>
+            <div id="familyCatalogList"></div>
+        </div>
+    </div>
+
+    <!-- Create Family Modal -->
+    <div class="cf-backdrop" id="createFamilyModal" aria-hidden="true">
+        <div class="cf-card">
+            <div class="cf-header">
+                <h3>🏠 Create New Family</h3>
+                <button type="button" class="cf-close" id="closeCreateFamilyBtn">&times;</button>
+            </div>
+
+            <div class="cf-note">
+                ℹ️ Creating a family costs <strong>1000 Coins</strong> regardless of role. Each user can be the <strong>Owner of only 1 family</strong>, and duplicate names or tags are not allowed.
+            </div>
+
+            <div class="cf-error" id="cfErrorBox"></div>
+
+            <form id="createFamilyForm" novalidate>
+                <div class="cf-avatar-row">
+                    <div class="cf-avatar-preview" id="cfAvatarPreview">F</div>
+                    <div>
+                        <div class="cf-mini-btns">
+                            <button type="button" class="cf-mini-btn" id="cfPickLogoBtn">Upload Logo</button>
+                            <button type="button" class="cf-mini-btn" id="cfClearLogoBtn">Remove</button>
+                        </div>
+                        <span class="cf-hint">JPG, PNG, or WEBP (max 2 MB)</span>
+                        <input type="file" id="cfLogoInput" accept="image/jpeg,image/png,image/webp" style="display:none;">
+                    </div>
+                </div>
+
+                <div class="cf-grid-2">
+                    <div>
+                        <label class="cf-label" for="cfName"><span>Family Name *</span><span id="cfNameCount">0/20</span></label>
+                        <input type="text" id="cfName" class="cf-input" maxlength="20" placeholder="e.g. Royal Tigers" required>
+                    </div>
+                    <div>
+                        <label class="cf-label" for="cfTag"><span>Short Tag *</span><span>2–5 chars</span></label>
+                        <input type="text" id="cfTag" class="cf-input" maxlength="5" placeholder="VIP / BD" style="text-transform:uppercase;" required>
+                    </div>
+                </div>
+
+                <label class="cf-label" for="cfBio"><span>Bio / Rules</span><span id="cfBioCount">0/120</span></label>
+                <textarea id="cfBio" class="cf-textarea" rows="2" maxlength="120" placeholder="Family goals or member rules..."></textarea>
+
+                <label class="cf-label"><span>Join Policy</span></label>
+                <div class="cf-policy-grid">
+                    <label class="cf-policy-opt selected" data-policy="approval">
+                        <input type="radio" name="joinPolicy" value="approval" checked>
+                        <strong>🔒 Approval Only</strong>
+                        <span>Requires owner approval to join.</span>
+                    </label>
+                    <label class="cf-policy-opt" data-policy="open">
+                        <input type="radio" name="joinPolicy" value="open">
+                        <strong>🔓 Open Join</strong>
+                        <span>Users can join immediately.</span>
+                    </label>
+                </div>
+
+                <label class="cf-label" for="cfRegion"><span>Country / Region</span></label>
+                <select id="cfRegion" class="cf-select">
+                    <option value="BD">Bangladesh (BD)</option>
+                    <option value="IN">India (IN)</option>
+                    <option value="PK">Pakistan (PK)</option>
+                    <option value="GLOBAL">Global</option>
+                </select>
+
+                <div class="cf-cost-box">
+                    <span>Creation Fee (<span id="cfRoleLabel">Role: USER (Equal for all)</span>)</span>
+                    <span class="cf-cost-badge" id="cfCostBadge">1000 Coins</span>
+                </div>
+
+                <button type="submit" class="cf-submit-btn" id="cfSubmitBtn">Create Family</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const CREATE_FAMILY_FEE_COINS = 1000;
+        const MAX_LOGO_BYTES = 2 * 1024 * 1024;
+
+        const userState = {
+            uid: "",
+            role: "user",
+            coins: 0,
+            hasFamily: false,
+            ownedFamilyId: "",
+            joinedFamilyId: ""
+        };
+
+        let existingFamilies = [];
+        let pendingFamilyIds = new Set();
+        let busyFamilyIds = new Set();
+        let isSubmitting = false;
+        let selectedLogoFile = null;
+        let selectedLogoDataUrl = "";
+
+        const modal = document.getElementById("createFamilyModal");
+        const errorBox = document.getElementById("cfErrorBox");
+        const form = document.getElementById("createFamilyForm");
+        const avatarPreview = document.getElementById("cfAvatarPreview");
+        const logoInput = document.getElementById("cfLogoInput");
+        const nameInput = document.getElementById("cfName");
+        const tagInput = document.getElementById("cfTag");
+        const bioInput = document.getElementById("cfBio");
+        const submitBtn = document.getElementById("cfSubmitBtn");
+
+        function normalizeNameKey(name) {
+            return String(name || "").trim().toLowerCase().replace(/\s+/g, " ");
+        }
+
+        function normalizeTagKey(tag) {
+            return String(tag || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+        }
+
+        function isSafeImageSrc(src) {
+            if (!src) return false;
+            return src.startsWith("https://") || src.startsWith("data:image/jpeg") || src.startsWith("data:image/png") || src.startsWith("data:image/webp");
+        }
+
+        function showError(msg) {
+            errorBox.textContent = msg;
+            errorBox.classList.toggle("show", Boolean(msg));
+        }
+
+        function updateCostUI() {
+            document.getElementById("cfRoleLabel").textContent = `Role: ${String(userState.role || "user").toUpperCase()} (Equal for all)`;
+            document.getElementById("cfCostBadge").textContent = `${CREATE_FAMILY_FEE_COINS} Coins`;
+        }
+
+        async function handleFamilyJoinAction(fam) {
+            if (!userState.uid || busyFamilyIds.has(fam.id)) return;
+
+            const isOwner = userState.ownedFamilyId === fam.id;
+            const isJoined = userState.joinedFamilyId === fam.id;
+            if (isOwner || isJoined) return;
+
+            const isPending = pendingFamilyIds.has(fam.id);
+            const intent = isPending
+                ? "cancel"
+                : (fam.joinPolicy === "open" ? "join" : "apply");
+
+            if (intent !== "cancel" && (userState.hasFamily || userState.ownedFamilyId || userState.joinedFamilyId)) {
+                return;
+            }
+
+            busyFamilyIds.add(fam.id);
+            renderCatalog();
+
+            try {
+                if (typeof window.__onFamilyJoinAction === "function") {
+                    const res = await window.__onFamilyJoinAction({
+                        uid: userState.uid,
+                        familyId: fam.id,
+                        intent
+                    });
+                    if (res && typeof res === "object") {
+                        if (res.joinedFamilyId !== undefined) userState.joinedFamilyId = res.joinedFamilyId;
+                        if (res.hasFamily !== undefined) userState.hasFamily = Boolean(res.hasFamily);
+                        if (Array.isArray(res.pendingFamilyIds)) pendingFamilyIds = new Set(res.pendingFamilyIds);
+                    }
+                } else if (intent === "cancel") {
+                    pendingFamilyIds.delete(fam.id);
+                } else if (intent === "join") {
+                    userState.joinedFamilyId = fam.id;
+                    userState.hasFamily = true;
+                    pendingFamilyIds.clear();
+                } else {
+                    pendingFamilyIds.add(fam.id);
+                }
+            } finally {
+                busyFamilyIds.delete(fam.id);
+                renderCatalog();
+            }
+        }
+
+        function renderCatalog() {
+            const listEl = document.getElementById("familyCatalogList");
+            document.getElementById("famCountLabel").textContent = `${existingFamilies.length} families`;
+            listEl.innerHTML = "";
+
+            if (!existingFamilies.length) {
+                const empty = document.createElement("div");
+                empty.className = "list-empty";
+                empty.textContent = "No families found.";
+                listEl.appendChild(empty);
+                return;
+            }
+
+            existingFamilies.forEach((f) => {
+                const row = document.createElement("div");
+                row.className = "fam-item";
+
+                const left = document.createElement("div");
+                left.className = "fam-left";
+
+                const logo = document.createElement("div");
+                logo.className = "fam-logo";
+                if (isSafeImageSrc(f.logoUrl)) {
+                    const img = document.createElement("img");
+                    img.src = f.logoUrl;
+                    img.alt = f.name || "Family";
+                    logo.appendChild(img);
+                } else {
+                    logo.textContent = (f.name || "F").trim().charAt(0).toUpperCase();
+                }
+
+                const metaWrap = document.createElement("div");
+                const title = document.createElement("div");
+                title.className = "fam-name";
+                title.textContent = f.name || "Family";
+
+                const sub = document.createElement("div");
+                sub.className = "fam-meta";
+                sub.textContent = `${f.id || "-"} • ${f.region || "GLOBAL"} • ${f.joinPolicy || "approval"}`;
+
+                metaWrap.append(title, sub);
+                left.append(logo, metaWrap);
+
+                const right = document.createElement("div");
+                right.className = "fam-right";
+
+                const tag = document.createElement("span");
+                tag.className = "fam-tag";
+                tag.textContent = f.tag || "FAM";
+
+                const joinBtn = document.createElement("button");
+                joinBtn.type = "button";
+                joinBtn.disabled = busyFamilyIds.has(f.id);
+
+                if (userState.ownedFamilyId === f.id) {
+                    joinBtn.className = "fam-join-btn owner";
+                    joinBtn.textContent = "Owner";
+                    joinBtn.disabled = true;
+                } else if (userState.joinedFamilyId === f.id) {
+                    joinBtn.className = "fam-join-btn joined";
+                    joinBtn.textContent = "Joined";
+                    joinBtn.disabled = true;
+                } else if (pendingFamilyIds.has(f.id)) {
+                    joinBtn.className = "fam-join-btn pending";
+                    joinBtn.textContent = "Cancel";
+                } else if (f.joinPolicy === "open") {
+                    joinBtn.className = "fam-join-btn";
+                    joinBtn.textContent = "Join";
+                } else {
+                    joinBtn.className = "fam-join-btn apply";
+                    joinBtn.textContent = "Apply";
+                }
+
+                joinBtn.addEventListener("click", () => handleFamilyJoinAction(f));
+
+                right.append(tag, joinBtn);
+                row.append(left, right);
+                listEl.appendChild(row);
+            });
+        }
+
+        function resetFormState() {
+            form.reset();
+            selectedLogoFile = null;
+            selectedLogoDataUrl = "";
+            avatarPreview.textContent = "F";
+            document.getElementById("cfNameCount").textContent = "0/20";
+            document.getElementById("cfBioCount").textContent = "0/120";
+            document.querySelectorAll(".cf-policy-opt").forEach((el) => {
+                const isApproval = el.dataset.policy === "approval";
+                el.classList.toggle("selected", isApproval);
+                el.querySelector("input").checked = isApproval;
+            });
+        }
+
+        function openModal() {
+            showError("");
+            updateCostUI();
+            if (!userState.uid) {
+                showError("Session not found. Please sign in again.");
+                submitBtn.disabled = true;
+            } else if (userState.hasFamily || userState.ownedFamilyId || userState.joinedFamilyId) {
+                showError("You are already a member or Owner of a family.");
+                submitBtn.disabled = true;
+            } else {
+                submitBtn.disabled = false;
+            }
+            modal.classList.add("open");
+            modal.setAttribute("aria-hidden", "false");
+        }
+
+        function closeModal() {
+            modal.classList.remove("open");
+            modal.setAttribute("aria-hidden", "true");
+        }
+
+        document.getElementById("openCreateFamilyBtn").addEventListener("click", openModal);
+        document.getElementById("closeCreateFamilyBtn").addEventListener("click", closeModal);
+        modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
+
+        nameInput.addEventListener("input", () => {
+            document.getElementById("cfNameCount").textContent = `${nameInput.value.length}/20`;
+            if (!selectedLogoDataUrl) avatarPreview.textContent = (nameInput.value.trim().charAt(0) || "F").toUpperCase();
+        });
+        bioInput.addEventListener("input", () => {
+            document.getElementById("cfBioCount").textContent = `${bioInput.value.length}/120`;
+        });
+
+        document.getElementById("cfPickLogoBtn").addEventListener("click", () => logoInput.click());
+        document.getElementById("cfClearLogoBtn").addEventListener("click", () => {
+            selectedLogoFile = null;
+            selectedLogoDataUrl = "";
+            logoInput.value = "";
+            avatarPreview.textContent = (nameInput.value.trim().charAt(0) || "F").toUpperCase();
+        });
+
+        logoInput.addEventListener("change", () => {
+            const file = logoInput.files && logoInput.files[0];
+            if (!file) return;
+            if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) return showError("Please select a JPG, PNG, or WEBP image.");
+            if (file.size > MAX_LOGO_BYTES) return showError("Image size must be under 2 MB.");
+            selectedLogoFile = file;
+            const reader = new FileReader();
+            reader.onload = () => {
+                const url = String(reader.result || "");
+                if (!isSafeImageSrc(url)) return showError("Invalid image format.");
+                selectedLogoDataUrl = url;
+                const img = document.createElement("img");
+                img.src = url;
+                img.alt = "Logo";
+                avatarPreview.replaceChildren(img);
+                showError("");
+            };
+            reader.readAsDataURL(file);
+        });
+
+        document.querySelectorAll(".cf-policy-opt").forEach((label) => {
+            label.addEventListener("click", () => {
+                document.querySelectorAll(".cf-policy-opt").forEach((el) => el.classList.remove("selected"));
+                label.classList.add("selected");
+                label.querySelector("input").checked = true;
+            });
+        });
+
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            if (isSubmitting) return;
+            showError("");
+
+            const name = nameInput.value.trim().replace(/\s+/g, " ");
+            const nameKey = normalizeNameKey(name);
+            const tagKey = normalizeTagKey(tagInput.value);
+            const bio = bioInput.value.trim();
+            const joinPolicy = form.joinPolicy.value === "open" ? "open" : "approval";
+            const region = document.getElementById("cfRegion").value;
+            const currentCoins = Number(userState.coins) || 0;
+
+            if (!userState.uid) return showError("User session not found.");
+            if (userState.hasFamily || userState.ownedFamilyId || userState.joinedFamilyId) {
+                return showError("You are already a member or Owner of a family.");
+            }
+            if (name.length < 3 || name.length > 20) return showError("Family name must be between 3 and 20 characters.");
+            if (tagKey.length < 2 || tagKey.length > 5) return showError("Short tag must be 2 to 5 alphanumeric characters.");
+            if (existingFamilies.some((f) => normalizeNameKey(f.name) === nameKey)) {
+                return showError(`A family named "${name}" already exists.`);
+            }
+            if (existingFamilies.some((f) => normalizeTagKey(f.tag) === tagKey)) {
+                return showError(`Tag [${tagKey}] is already in use.`);
+            }
+            if (currentCoins < CREATE_FAMILY_FEE_COINS) {
+                return showError(`You need ${CREATE_FAMILY_FEE_COINS} coins to create a family. Current balance: ${currentCoins}`);
+            }
+
+            const idempotencyKey = `fam_${userState.uid}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+
+            const payload = {
+                ownerUid: userState.uid,
+                name,
+                nameNormalized: nameKey,
+                tag: tagKey,
+                bio,
+                joinPolicy,
+                region,
+                costCoins: CREATE_FAMILY_FEE_COINS,
+                idempotencyKey,
+                logoFile: selectedLogoFile,
+                createdAt: new Date().toISOString()
+            };
+
+            isSubmitting = true;
+            submitBtn.disabled = true;
+            submitBtn.textContent = "Creating...";
+
+            try {
+                if (typeof window.__onCreateFamilySubmit !== "function") {
+                    throw new Error("Backend handler (__onCreateFamilySubmit) is not connected.");
+                }
+                const created = await window.__onCreateFamilySubmit(payload);
+                userState.coins = Math.max(0, currentCoins - CREATE_FAMILY_FEE_COINS);
+                userState.hasFamily = true;
+                userState.ownedFamilyId = created?.id || created?.familyId || "";
+                pendingFamilyIds.clear();
+                closeModal();
+                resetFormState();
+                renderCatalog();
+            } catch (err) {
+                showError((err && err.message) || "Failed to create family. Please try again.");
+            } finally {
+                isSubmitting = false;
+                submitBtn.disabled = false;
+                submitBtn.textContent = "Create Family";
+            }
+        });
+
+        // Backend / Firebase Integration Hooks
+        window.__setFamilyUserState = (data = {}) => {
+            Object.assign(userState, data);
+            updateCostUI();
+            renderCatalog();
+        };
+
+        window.__setExistingFamiliesCatalog = (list = []) => {
+            existingFamilies = Array.isArray(list) ? list : [];
+            renderCatalog();
+        };
+
+        window.__setPendingFamilyIds = (ids = []) => {
+            pendingFamilyIds = new Set(Array.isArray(ids) ? ids : []);
+            renderCatalog();
+        };
+
+        updateCostUI();
+        renderCatalog();
+    </script>
+</body>
+</html>

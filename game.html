@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Game Hub — Live Hub</title>
+<style>
+  :root {
+    --bg: #0b0f19;
+    --card: #161f33;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #ffd700;
+    --live: #e11d48;
+    --live-2: #ff5722;
+    --border: rgba(148, 163, 184, 0.16);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    min-height: 100vh;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding-bottom: 96px;
+  }
+
+  /* Header Tabs */
+  .header-tabs {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    padding: 11px 8px;
+    background: var(--accent);
+    border-bottom: 1px solid #e5c100;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+  }
+  .header-tabs .tab-btn {
+    padding: 6px 13px;
+    border-radius: 999px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 13.5px;
+    color: #1f2937;
+  }
+  .header-tabs .tab-btn.active {
+    background: rgba(255, 255, 255, 0.88);
+    color: #111827;
+  }
+
+  .wrap { padding: 14px; }
+  .sec-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 6px 0 12px;
+  }
+  .sec-title { font-size: 15px; font-weight: 800; }
+  .sec-tag {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    color: #cbd5e1;
+  }
+
+  .game-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .game-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px;
+    border-radius: 18px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    text-decoration: none;
+    color: var(--text);
+    transition: transform 0.16s ease, border-color 0.16s ease;
+  }
+  .game-card:active { transform: scale(0.98); }
+  .game-card:hover { border-color: rgba(255, 215, 0, 0.55); }
+
+  .logo-box {
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+  }
+  .logo-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .logo-fallback { font-size: 28px; line-height: 1; }
+
+  .game-name { font-size: 14.5px; font-weight: 800; }
+  .game-sub { font-size: 11.5px; color: var(--muted); }
+  .pill-row { display: flex; justify-content: space-between; align-items: center; margin-top: auto; }
+  .badge-free {
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(34, 197, 94, 0.16);
+    color: #4ade80;
+  }
+  .badge-partner {
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.16);
+    color: #38bdf8;
+  }
+  .go-txt { font-size: 12px; font-weight: 800; color: var(--accent); }
+  .empty-state {
+    grid-column: 1 / -1;
+    padding: 18px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--muted);
+    font-size: 13px;
+    text-align: center;
+  }
+
+  /* Bottom Nav */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.96);
+    border-top: 1px solid #e5e7eb;
+    padding: 8px 6px 10px;
+    z-index: 50;
+  }
+  .nav-btn {
+    text-decoration: none;
+    border: none;
+    background: none;
+    font-size: 12px;
+    font-weight: 700;
+    color: #4b5563;
+    padding: 4px 8px;
+    border-radius: 12px;
+    cursor: pointer;
+  }
+  .nav-btn.live-fab {
+    background: linear-gradient(135deg, var(--live), var(--live-2));
+    color: #fff;
+    padding: 9px 16px;
+    border-radius: 999px;
+    transform: translateY(-10px);
+  }
+
+  /* Go Live Modal */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.72);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    width: 100%;
+    max-width: 360px;
+    background: #fff;
+    color: #111827;
+    border-radius: 20px;
+    padding: 18px;
+  }
+  .modal-card h3 { font-size: 17px; margin-bottom: 6px; }
+  .modal-card p { font-size: 12.5px; color: #6b7280; margin-bottom: 12px; }
+  .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .mode-btn {
+    text-decoration: none;
+    padding: 13px 10px;
+    border-radius: 14px;
+    border: 1px solid #e5e7eb;
+    background: #f9fafb;
+    color: #111827;
+    font-weight: 800;
+    font-size: 12.5px;
+    text-align: center;
+  }
+  .close-btn {
+    width: 100%;
+    padding: 9px;
+    border-radius: 10px;
+    border: 1px solid #e5e7eb;
+    background: #fff;
+    font-weight: 700;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<nav class="header-tabs">
+  <a href="favorite.html" class="tab-btn">Favorite</a>
+  <a href="popular.html" class="tab-btn">Popular</a>
+  <a href="game.html" class="tab-btn active">Game</a>
+  <a href="explore.html" class="tab-btn">Explore</a>
+</nav>
+
+<main class="wrap">
+  <div class="sec-head">
+    <h1 class="sec-title">🎮 Free Games</h1>
+    <span class="sec-tag" id="freeCount">0</span>
+  </div>
+  <div class="game-grid" id="freeGamesGrid"></div>
+
+  <div class="sec-head">
+    <h2 class="sec-title">🔗 Partner Games</h2>
+    <span class="sec-tag" id="partnerCount">0</span>
+  </div>
+  <div class="game-grid" id="partnerGamesGrid"></div>
+</main>
+
+<nav class="bottom-nav">
+  <a href="favorite.html" class="nav-btn">Home</a>
+  <a href="moment.html" class="nav-btn">Moment</a>
+  <button type="button" class="nav-btn live-fab" id="open-live-modal">● Live</button>
+  <a href="social.html" class="nav-btn">Social</a>
+  <a href="menu.html" class="nav-btn">Menu</a>
+</nav>
+
+<div class="modal-backdrop" id="live-modal" aria-hidden="true">
+  <div class="modal-card">
+    <h3>লাইভ শুরু করুন</h3>
+    <p>কোন মোডে রুম খুলতে চান তা নির্বাচন করুন।</p>
+    <div class="mode-grid">
+      <a href="room.html?mode=video" class="mode-btn">📹 Video Live</a>
+      <a href="room.html?mode=audio" class="mode-btn">🎙️ Audio Room</a>
+    </div>
+    <button type="button" class="close-btn" id="close-live-modal">বাতিল</button>
+  </div>
+</div>
+
+<script>
+  // ব্যাকএন্ড/Firebase কানেক্ট না হলে প্রাথমিক কাঠামো (প্রয়োজনে Config/DB থেকে ওভাররাইড হবে)
+  const initialState = {
+    freeGames: [
+      { id: "ludo", name: "Ludo", sub: "Board Game", logo: "assets/games/ludo.png", emoji: "🎲", href: "games/ludo.html" },
+      { id: "carrom", name: "Carrom Clash", sub: "Striker Game", logo: "assets/games/carrom.png", emoji: "🎯", href: "games/carrom.html" },
+      { id: "snake", name: "Snake & Ladder", sub: "Classic Race", logo: "assets/games/snake-ladder.png", emoji: "🐍", href: "games/snake-ladder.html" },
+      { id: "ttt", name: "Tic Tac Toe", sub: "1v1 Match", logo: "assets/games/tic-tac-toe.png", emoji: "❌", href: "games/tic-tac-toe.html" }
+    ],
+    partnerGames: []
+  };
+
+  function safeUrl(url) {
+    if (!url || typeof url !== "string") return "";
+    const trimmed = url.trim();
+    if (trimmed.startsWith("https://") || trimmed.startsWith("http://") || trimmed.startsWith("games/") || trimmed.startsWith("./") || trimmed.startsWith("/")) {
+      return trimmed;
+    }
+    return "";
+  }
+
+  function renderGrid(containerId, countId, items, isPartner) {
+    const container = document.getElementById(containerId);
+    const countEl = document.getElementById(countId);
+    const list = Array.isArray(items) ? items : [];
+    countEl.textContent = String(list.length);
+
+    if (!list.length) {
+      container.innerHTML = `<div class="empty-state">${isPartner ? "কোনো পার্টনার গেম লিংক যুক্ত নেই।" : "কোনো গেম পাওয়া যায়নি।"}</div>`;
+      return;
+    }
+
+    container.innerHTML = list.map(g => {
+      const href = safeUrl(g.href || g.url);
+      const extAttr = isPartner ? 'target="_blank" rel="noopener noreferrer"' : "";
+      const logoSrc = safeUrl(g.logo);
+      return `
+        <a href="${href || "#"}" class="game-card" ${extAttr} ${href ? "" : 'aria-disabled="true" onclick="return false;"'}>
+          <div class="logo-box">
+            <img
+              src="${logoSrc}"
+              alt="${g.name || "Game"}"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+            >
+            <span class="logo-fallback" style="display:${logoSrc ? "none" : "block"};">${g.emoji || "🎮"}</span>
+          </div>
+          <div>
+            <div class="game-name">${g.name || "Untitled Game"}</div>
+            <div class="game-sub">${g.sub || ""}</div>
+          </div>
+          <div class="pill-row">
+            <span class="${isPartner ? "badge-partner" : "badge-free"}">${isPartner ? "PARTNER" : "FREE"}</span>
+            <span class="go-txt">Play →</span>
+          </div>
+        </a>
+      `;
+    }).join("");
+  }
+
+  // ব্যাকএন্ড/Firebase থেকে ডেটা পুশ বা সিঙ্ক করার স্ট্যান্ডার্ড ব্রিজ
+  window.GameHubBridge = {
+    setGames(payload = {}) {
+      if (Array.isArray(payload.freeGames)) {
+        renderGrid("freeGamesGrid", "freeCount", payload.freeGames, false);
+      }
+      if (Array.isArray(payload.partnerGames)) {
+        renderGrid("partnerGamesGrid", "partnerCount", payload.partnerGames, true);
+      }
+    }
+  };
+
+  // পেজ লোডে প্রাথমিকভাবে যা আছে তা রেন্ডার (Firebase.js থাকলে নিচে সিঙ্ক করতে পারবে)
+  renderGrid("freeGamesGrid", "freeCount", initialState.freeGames, false);
+  renderGrid("partnerGamesGrid", "partnerCount", initialState.partnerGames, true);
+
+  document.dispatchEvent(new CustomEvent("gamehub:ready", { detail: window.GameHubBridge }));
+
+  const liveModal = document.getElementById("live-modal");
+  document.getElementById("open-live-modal").addEventListener("click", () => liveModal.classList.add("open"));
+  document.getElementById("close-live-modal").addEventListener("click", () => liveModal.classList.remove("open"));
+  liveModal.addEventListener("click", (e) => {
+    if (e.target === liveModal) liveModal.classList.remove("open");
+  });
+</script>
+<script src="Firebase.js" onerror="void(0)"></script>
+</body>
+</html>

@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Join Us — Recruitment</title>
+    <style>
+        :root {
+            --bg: #0b1120;
+            --card: #ffffff;
+            --text: #0f172a;
+            --muted: #64748b;
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --border: #e2e8f0;
+        }
+        * { box-sizing: border-box; }
+        html, body {
+            margin: 0;
+            padding: 0;
+            min-height: 100%;
+            background: radial-gradient(circle at top, #1e293b 0%, var(--bg) 68%);
+            color: var(--text);
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        }
+        .page {
+            max-width: 480px;
+            min-height: 100dvh;
+            margin: 0 auto;
+            background: var(--card);
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+            overflow: hidden;
+        }
+
+        /* Stylish Top Half Banner */
+        .banner {
+            position: relative;
+            flex: 0 0 47dvh;
+            min-height: 270px;
+            background:
+                radial-gradient(circle at 82% 20%, rgba(56, 189, 248, 0.45), transparent 45%),
+                radial-gradient(circle at 15% 85%, rgba(168, 85, 247, 0.35), transparent 50%),
+                linear-gradient(140deg, #090d16 0%, #172554 52%, #0284c7 100%);
+            color: #fff;
+            padding: 20px 20px 38px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
+        }
+        .banner::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image: radial-gradient(rgba(255,255,255,0.14) 1px, transparent 1px);
+            background-size: 22px 22px;
+            opacity: 0.45;
+            pointer-events: none;
+        }
+        .banner::after {
+            content: "";
+            position: absolute;
+            left: -8%;
+            right: -8%;
+            bottom: -24px;
+            height: 48px;
+            background: var(--card);
+            border-radius: 50% 50% 0 0;
+            pointer-events: none;
+        }
+        .banner-top {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            height: 40px;
+            padding: 0 14px 0 11px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.18), rgba(2, 6, 23, 0.62));
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            color: #fff;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.01em;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 8px 22px rgba(2, 6, 23, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+            transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+        }
+        .back-btn:hover {
+            transform: translateX(-2px);
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.26), rgba(15, 23, 42, 0.72));
+            border-color: rgba(186, 230, 253, 0.65);
+        }
+        .back-btn:active { transform: scale(0.96); }
+        .back-btn svg { width: 17px; height: 17px; flex-shrink: 0; }
+        .view-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(2, 6, 23, 0.52);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            backdrop-filter: blur(8px);
+            padding: 7px 13px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .banner-body { position: relative; z-index: 2; padding-bottom: 6px; }
+        .banner-kicker {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            font-weight: 800;
+            color: #bae6fd;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            padding: 5px 10px;
+            border-radius: 999px;
+        }
+        .banner h1 {
+            margin: 10px 0 8px;
+            font-size: 38px;
+            line-height: 1;
+            letter-spacing: -0.02em;
+            text-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+        }
+        .banner p {
+            margin: 0;
+            font-size: 14px;
+            line-height: 1.5;
+            color: rgba(241, 245, 249, 0.92);
+            max-width: 34ch;
+        }
+
+        /* 3 Stylish Role Cards */
+        .options-wrap {
+            flex: 1 1 auto;
+            padding: 14px 16px 28px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background: var(--card);
+        }
+        .option-card {
+            position: relative;
+            width: 100%;
+            border: 1px solid var(--border);
+            background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+            border-radius: 18px;
+            padding: 14px 15px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            cursor: pointer;
+            text-align: left;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+            transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+        }
+        .option-card:hover,
+        .option-card.active {
+            transform: translateY(-2px);
+            border-color: var(--primary);
+            box-shadow: 0 12px 26px rgba(37, 99, 235, 0.14);
+        }
+        .logo-badge {
+            width: 54px;
+            height: 54px;
+            border-radius: 16px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), 0 8px 18px rgba(15,23,42,0.14);
+        }
+        .logo-bd { background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%); color: #fff; }
+        .logo-agency { background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%); color: #fff; }
+        .logo-sa { background: linear-gradient(135deg, #059669 0%, #0f766e 100%); color: #fff; }
+        .logo-badge svg { width: 28px; height: 28px; }
+        .option-text { flex: 1 1 auto; min-width: 0; }
+        .option-title-row { display: flex; align-items: center; gap: 8px; }
+        .option-title { font-size: 16px; font-weight: 800; color: var(--text); }
+        .option-tag {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: #eff6ff;
+            color: #1d4ed8;
+        }
+        .option-tag.amber { background: #fff7ed; color: #c2410c; }
+        .option-tag.emerald { background: #ecfdf5; color: #047857; }
+        .option-sub { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+        .option-arrow {
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            background: #f1f5f9;
+            color: #334155;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+        .option-card:hover .option-arrow { background: var(--primary); color: #fff; }
+
+        /* Bottom Sheet Form */
+        .sheet-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.65);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            align-items: flex-end;
+            justify-content: center;
+        }
+        .sheet-backdrop.open { display: flex; }
+        .sheet {
+            width: 100%;
+            max-width: 480px;
+            max-height: 92dvh;
+            overflow-y: auto;
+            background: var(--card);
+            border-radius: 24px 24px 0 0;
+            padding: 22px 18px 28px;
+            box-shadow: 0 -14px 40px rgba(0, 0, 0, 0.28);
+            animation: slideUp 0.2s ease;
+        }
+        @keyframes slideUp {
+            from { transform: translateY(32px); opacity: 0.6; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .sheet-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        .sheet-title { margin: 0; font-size: 19px; font-weight: 800; }
+        .close-btn {
+            border: none;
+            background: #f1f5f9;
+            color: var(--text);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            font-size: 20px;
+            cursor: pointer;
+            line-height: 1;
+        }
+        .role-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: #eff6ff;
+            color: #1d4ed8;
+            margin-bottom: 12px;
+        }
+        .rule-banner {
+            border: 1px solid #dbeafe;
+            background: #eff6ff;
+            color: #1e3a8a;
+            border-radius: 12px;
+            padding: 10px 12px;
+            font-size: 12px;
+            line-height: 1.45;
+            margin-bottom: 13px;
+        }
+        .field { margin-bottom: 12px; }
+        label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; }
+        input, textarea {
+            width: 100%;
+            padding: 11px 13px;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            font-size: 14px;
+            background: #fff;
+            font-family: inherit;
+        }
+        textarea { min-height: 68px; resize: vertical; }
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+        }
+        .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
+        .submit-btn {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #2563eb 0%, #0284c7 100%);
+            color: #fff;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 6px;
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.25);
+        }
+        .status-box {
+            margin-top: 12px;
+            padding: 11px 13px;
+            border-radius: 12px;
+            font-size: 13px;
+            display: none;
+        }
+        .status-box.ok {
+            display: block;
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #86efac;
+        }
+        .status-box.err {
+            display: block;
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <section class="banner">
+            <div class="banner-top">
+                <a class="back-btn" href="live_app.html" onclick="handleBackClick(event)" title="Back" aria-label="Back">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M15 18l-6-6 6-6"/>
+                    </svg>
+                    <span>Back</span>
+                </a>
+                <div class="view-pill">👁️ <span id="viewCounter">12.8K</span></div>
+            </div>
+            <div class="banner-body">
+                <div class="banner-kicker">✦ Official Recruitment</div>
+                <h1>JOIN US!</h1>
+                <p>অন্তত ২টি সাপোর্টিং ID দিয়ে আবেদন করুন—অনুমোদনের পর ৬০ দিনের Active কোটা প্রোবেশন চালু হবে।</p>
+            </div>
+        </section>
+
+        <main class="options-wrap">
+            <button type="button" class="option-card" data-role="bd" onclick="openRoleForm('bd')">
+                <span class="logo-badge logo-bd" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="5" r="2.5"/>
+                        <circle cx="5.5" cy="17.5" r="2.5"/>
+                        <circle cx="18.5" cy="17.5" r="2.5"/>
+                        <path d="M10.4 7.2L7 15.2M13.6 7.2L17 15.2M8 17.5h8"/>
+                    </svg>
+                </span>
+                <span class="option-text">
+                    <span class="option-title-row">
+                        <span class="option-title">BD (BT)</span>
+                        <span class="option-tag">2+ Agency ID</span>
+                    </span>
+                    <span class="option-sub">৬০ দিনে ১০ Active Agency কোটা • Admin Queue</span>
+                </span>
+                <span class="option-arrow">›</span>
+            </button>
+
+            <button type="button" class="option-card" data-role="agency" onclick="openRoleForm('agency')">
+                <span class="logo-badge logo-agency" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 21h18"/>
+                        <path d="M5 21V7l7-4 7 4v14"/>
+                        <path d="M9 10h2M13 10h2M9 14h2M13 14h2"/>
+                    </svg>
+                </span>
+                <span class="option-text">
+                    <span class="option-title-row">
+                        <span class="option-title">Agency</span>
+                        <span class="option-tag amber">BD Routed</span>
+                    </span>
+                    <span class="option-sub">নির্ধারিত BD ID-এর অধীনে এজেন্সি আবেদন</span>
+                </span>
+                <span class="option-arrow">›</span>
+            </button>
+
+            <button type="button" class="option-card" data-role="super_admin" onclick="openRoleForm('super_admin')">
+                <span class="logo-badge logo-sa" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 3l7 3v6c0 5-3.2 8.2-7 9.5-3.8-1.3-7-4.5-7-9.5V6l7-3z"/>
+                        <path d="M8.5 13l1.5-3 2 1.8 2-1.8 1.5 3h-7z" fill="currentColor" stroke="none"/>
+                    </svg>
+                </span>
+                <span class="option-text">
+                    <span class="option-title-row">
+                        <span class="option-title">Super Admin</span>
+                        <span class="option-tag emerald">2+ BD ID</span>
+                    </span>
+                    <span class="option-sub">৬০ দিনে ১০ Active BD কোটা • Owner Only</span>
+                </span>
+                <span class="option-arrow">›</span>
+            </button>
+        </main>
+    </div>
+
+    <!-- Role-selected Application Sheet -->
+    <div id="formSheetBackdrop" class="sheet-backdrop" onclick="handleBackdropClick(event)">
+        <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+            <div class="sheet-head">
+                <h2 id="sheetTitle" class="sheet-title">আবেদন ফর্ম</h2>
+                <button type="button" class="close-btn" onclick="closeRoleForm()" aria-label="Close">&times;</button>
+            </div>
+            <div id="selectedRolePill" class="role-pill">BD (BT)</div>
+
+            <div id="ruleBanner" class="rule-banner">
+                শুরুতে অন্তত <strong>২টি ইউনিক Supporting ID</strong> লাগবে। অনুমোদনের পর <strong>৬০ দিন</strong> সময় পাবেন (১৫, ৩০, ৪৫ দিনে Official ওয়ার্নিং; ১০ Active কোটা না হলে রোল রিমুভ)।
+            </div>
+
+            <form id="joinUsForm" novalidate>
+                <input type="hidden" id="selectedRole" value="bd">
+
+                <div class="field">
+                    <label for="uidInput">User ID (UID)</label>
+                    <input type="text" id="uidInput" placeholder="যেমন: u_user_25" required>
+                </div>
+
+                <div class="field">
+                    <label for="whatsappInput">WhatsApp Number</label>
+                    <input type="tel" id="whatsappInput" placeholder="+8801700000000" required>
+                    <div class="hint">কান্ট্রি কোডসহ নম্বর দিন।</div>
+                </div>
+
+                <div class="field" id="starterIdsField">
+                    <label id="starterIdsLabel" for="starterIdsInput">Supporting Agency IDs (কমপক্ষে ২টি)</label>
+                    <textarea id="starterIdsInput" placeholder="যেমন: ag_101, ag_102"></textarea>
+                    <div id="starterIdsHint" class="hint">কমা (,) বা নতুন লাইনে অন্তত ২টি আলাদা Agency ID দিন।</div>
+                </div>
+
+                <div class="field" id="bdIdField" style="display:none;">
+                    <label for="targetBdInput">Assigned BD ID</label>
+                    <input type="text" id="targetBdInput" placeholder="যেমন: u_bd_3">
+                    <div class="hint">Agency আবেদনের জন্য কোন BD ID-এর অধীনে যাবেন তা দিন।</div>
+                </div>
+
+                <button type="submit" class="submit-btn">Submit Application</button>
+            </form>
+
+            <div id="statusBox" class="status-box"></div>
+        </div>
+    </div>
+
+    <script>
+        const ADMIN_STORAGE_KEY = 'admin_dashboard_complete_v2';
+        const AGENCY_QUEUE_KEY = 'bd_agency_pending_applications_v1';
+        const VIEWS_STORAGE_KEY = 'join_us_page_views_v1';
+        const ADMIN_ROLES = new Set(['bd', 'super_admin']);
+        const MIN_STARTER_IDS = 2;
+
+        const ROLE_CONFIG = {
+            bd: {
+                label: 'BD (BT)',
+                needStarterIds: true,
+                starterUnit: 'agency',
+                starterLabel: 'Supporting Agency IDs (কমপক্ষে ২টি)',
+                starterPlaceholder: 'যেমন: ag_101, ag_102',
+                starterHint: 'কমা (,) বা নতুন লাইনে অন্তত ২টি আলাদা Agency ID দিন।',
+                ruleText: 'শুরুতে অন্তত <strong>২টি Agency ID</strong> লাগবে। অনুমোদনের পর ৬০ দিনে <strong>১০ Active Agency</strong> পূর্ণ করতে হবে; ১৫, ৩০, ৪৫ দিনে Official ওয়ার্নিং যাবে।',
+                needBd: false
+            },
+            agency: {
+                label: 'Agency',
+                needStarterIds: false,
+                starterUnit: 'host',
+                starterLabel: '',
+                starterPlaceholder: '',
+                starterHint: '',
+                ruleText: 'Agency আবেদন সরাসরি নির্ধারিত <strong>BD ID</strong>-এর পেন্ডিং কিউতে যাবে।',
+                needBd: true
+            },
+            super_admin: {
+                label: 'Super Admin',
+                needStarterIds: true,
+                starterUnit: 'bd',
+                starterLabel: 'Supporting BD IDs (কমপক্ষে ২টি)',
+                starterPlaceholder: 'যেমন: u_bd_101, u_bd_102',
+                starterHint: 'কমা (,) বা নতুন লাইনে অন্তত ২টি আলাদা BD ID দিন।',
+                ruleText: 'শুরুতে অন্তত <strong>২টি BD ID</strong> লাগবে। অনুমোদনের পর ৬০ দিনে <strong>১০ Active BD</strong> পূর্ণ করতে হবে; ১৫, ৩০, ৪৫ দিনে Official ওয়ার্নিং যাবে।',
+                needBd: false
+            }
+        };
+
+        const backdrop = document.getElementById('formSheetBackdrop');
+        const selectedRoleInput = document.getElementById('selectedRole');
+        const selectedRolePill = document.getElementById('selectedRolePill');
+        const sheetTitle = document.getElementById('sheetTitle');
+        const ruleBanner = document.getElementById('ruleBanner');
+        const starterIdsField = document.getElementById('starterIdsField');
+        const starterIdsLabel = document.getElementById('starterIdsLabel');
+        const starterIdsInput = document.getElementById('starterIdsInput');
+        const starterIdsHint = document.getElementById('starterIdsHint');
+        const bdIdField = document.getElementById('bdIdField');
+        const targetBdInput = document.getElementById('targetBdInput');
+        const statusBox = document.getElementById('statusBox');
+
+        function handleBackClick(e) {
+            if (window.history.length > 1) {
+                e.preventDefault();
+                window.history.back();
+            }
+        }
+
+        function normalizeWhatsapp(val) {
+            return String(val ?? '').replace(/[^\d+]/g, '').trim();
+        }
+
+        function parseStarterIds(raw) {
+            const parts = String(raw ?? '')
+                .split(/[\n,;]+/)
+                .map(s => s.trim())
+                .filter(Boolean);
+            return [...new Set(parts)];
+        }
+
+        function readJson(key, fallback) {
+            try {
+                const raw = localStorage.getItem(key);
+                return raw ? JSON.parse(raw) : fallback;
+            } catch (e) {
+                return fallback;
+            }
+        }
+
+        function writeJson(key, value) {
+            localStorage.setItem(key, JSON.stringify(value));
+        }
+
+        function initViewCounter() {
+            const base = 12800;
+            const extra = Number(localStorage.getItem(VIEWS_STORAGE_KEY) || 0) + 1;
+            localStorage.setItem(VIEWS_STORAGE_KEY, String(extra));
+            const total = base + extra;
+            document.getElementById('viewCounter').textContent = (total / 1000).toFixed(1) + 'K';
+        }
+
+        function openRoleForm(role) {
+            const normalized = ROLE_CONFIG[role] ? role : 'bd';
+            const cfg = ROLE_CONFIG[normalized];
+
+            selectedRoleInput.value = normalized;
+            selectedRolePill.textContent = cfg.label;
+            sheetTitle.textContent = `${cfg.label} আবেদন ফর্ম`;
+            ruleBanner.innerHTML = cfg.ruleText;
+
+            starterIdsField.style.display = cfg.needStarterIds ? 'block' : 'none';
+            if (cfg.needStarterIds) {
+                starterIdsLabel.textContent = cfg.starterLabel;
+                starterIdsInput.placeholder = cfg.starterPlaceholder;
+                starterIdsHint.textContent = cfg.starterHint;
+            } else {
+                starterIdsInput.value = '';
+            }
+
+            bdIdField.style.display = cfg.needBd ? 'block' : 'none';
+            targetBdInput.required = cfg.needBd;
+            if (!cfg.needBd) targetBdInput.value = '';
+
+            document.querySelectorAll('.option-card').forEach(card => {
+                card.classList.toggle('active', card.dataset.role === normalized);
+            });
+
+            statusBox.className = 'status-box';
+            statusBox.textContent = '';
+            backdrop.classList.add('open');
+            document.getElementById('uidInput').focus();
+        }
+
+        function closeRoleForm() { backdrop.classList.remove('open'); }
+        function handleBackdropClick(e) { if (e.target === backdrop) closeRoleForm(); }
+
+        function showStatus(msg, ok) {
+            statusBox.className = 'status-box ' + (ok ? 'ok' : 'err');
+            statusBox.textContent = msg;
+        }
+
+        document.getElementById('joinUsForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const uid = document.getElementById('uidInput').value.trim();
+            const whatsapp = normalizeWhatsapp(document.getElementById('whatsappInput').value);
+            const requestedRole = selectedRoleInput.value;
+            const cfg = ROLE_CONFIG[requestedRole] || ROLE_CONFIG.bd;
+            const targetBdUid = targetBdInput.value.trim();
+            const starterIds = cfg.needStarterIds ? parseStarterIds(starterIdsInput.value) : [];
+
+            if (!uid) return showStatus('অনুগ্রহ করে User ID (UID) দিন।', false);
+            if (!whatsapp || whatsapp.length < 8) {
+                return showStatus('সঠিক WhatsApp নম্বর দিন (কান্ট্রি কোডসহ)।', false);
+            }
+            if (cfg.needStarterIds && starterIds.length < MIN_STARTER_IDS) {
+                return showStatus(
+                    `${cfg.label} আবেদনের জন্য অন্তত ${MIN_STARTER_IDS}টি আলাদা ${cfg.starterUnit.toUpperCase()} ID দিন।`,
+                    false
+                );
+            }
+            if (cfg.needBd && !targetBdUid) {
+                return showStatus('Agency আবেদনের জন্য BD ID দেওয়া বাধ্যতামূলক।', false);
+            }
+
+            const entry = {
+                id: 'app_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
+                uid,
+                whatsapp,
+                requestedRole,
+                starterIds,
+                starterUnit: cfg.starterUnit,
+                minStarterRequired: cfg.needStarterIds ? MIN_STARTER_IDS : 0,
+                probationDays: 60,
+                warningIntervalDays: 15,
+                targetActiveQuota: 10,
+                targetBdUid: cfg.needBd ? targetBdUid : '',
+                status: 'pending',
+                createdAt: new Date().toLocaleString('bn-BD')
+            };
+
+            if (ADMIN_ROLES.has(requestedRole)) {
+                const adminState = readJson(ADMIN_STORAGE_KEY, {
+                    users: [],
+                    applications: [],
+                    superAdminBdMap: {},
+                    bdAgencyMap: {},
+                    agencies: [],
+                    streams: [],
+                    reports: [],
+                    notifications: [],
+                    logs: []
+                });
+                adminState.applications = Array.isArray(adminState.applications) ? adminState.applications : [];
+                adminState.applications.unshift(entry);
+                writeJson(ADMIN_STORAGE_KEY, adminState);
+                showStatus(`${cfg.label} আবেদন পেন্ডিং অবস্থায় জমা হয়েছে (${starterIds.length}টি ID যুক্ত)।`, true);
+            } else {
+                const agencyQueue = readJson(AGENCY_QUEUE_KEY, {});
+                agencyQueue[targetBdUid] = Array.isArray(agencyQueue[targetBdUid]) ? agencyQueue[targetBdUid] : [];
+                agencyQueue[targetBdUid].unshift(entry);
+                writeJson(AGENCY_QUEUE_KEY, agencyQueue);
+                showStatus(`Agency আবেদন BD ID (${targetBdUid})-এর পেন্ডিং কিউতে পাঠানো হয়েছে।`, true);
+            }
+
+            document.getElementById('uidInput').value = '';
+            document.getElementById('whatsappInput').value = '';
+            starterIdsInput.value = '';
+            targetBdInput.value = '';
+        });
+
+        initViewCounter();
+    </script>
+</body>
+</html>

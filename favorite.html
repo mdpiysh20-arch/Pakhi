@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Live Home — Favorite</title>
+<style>
+  :root {
+    --bg: #f3f4f8;
+    --card: #ffffff;
+    --text: #111827;
+    --muted: #6b7280;
+    --accent: #ffd700;
+    --live: #e11d48;
+    --live-2: #ff5722;
+    --border: #e5e7eb;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    padding-bottom: 88px;
+  }
+
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 16px;
+    background: linear-gradient(90deg, #ffffff 0%, #fffbeb 100%);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 40;
+  }
+
+  .brand-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-weight: 800;
+    font-size: 15px;
+    color: var(--text);
+  }
+
+  .live-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--live);
+    box-shadow: 0 0 0 4px rgba(225, 29, 72, 0.18);
+  }
+
+  .header-actions { display: flex; align-items: center; gap: 10px; }
+  .search-wrapper { display: flex; align-items: center; }
+
+  .nav-icon-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    color: #1f2937;
+    text-decoration: none;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  .nav-icon-btn svg {
+    width: 19px;
+    height: 19px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* Fail-closed: hidden & locked until Firebase RBAC grants .is-authorized */
+  #admin-dashboard-btn {
+    display: none;
+    background: #111827;
+    color: #ffd700;
+    border-color: #111827;
+  }
+  #admin-dashboard-btn.is-authorized {
+    display: flex;
+  }
+
+  .search-input {
+    width: 0;
+    opacity: 0;
+    padding: 0;
+    border: none;
+    outline: none;
+    border-radius: 999px;
+    font-size: 13px;
+    background-color: #f1f5f9;
+    margin-left: 6px;
+    transition: width 0.25s ease, opacity 0.2s ease, padding 0.25s ease;
+  }
+
+  .search-input.active {
+    width: 165px;
+    opacity: 1;
+    padding: 7px 12px;
+    border: 1px solid #cbd5e1;
+  }
+
+  .top-nav {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    background-color: var(--accent);
+    padding: 11px 8px;
+    border-bottom: 1px solid #e5c100;
+    position: sticky;
+    top: 59px;
+    z-index: 35;
+  }
+
+  .top-nav a {
+    text-decoration: none;
+    color: #1f2937;
+    font-weight: 700;
+    font-size: 13.5px;
+    padding: 5px 10px;
+    border-radius: 999px;
+  }
+
+  .top-nav a.active { background: rgba(255, 255, 255, 0.72); }
+
+  .filter-bar {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 10px 14px;
+    background: #ffffff;
+    border-bottom: 1px solid var(--border);
+    scrollbar-width: none;
+  }
+  .filter-bar::-webkit-scrollbar { display: none; }
+
+  .chip-btn {
+    border: 1px solid var(--border);
+    background: #f9fafb;
+    color: #374151;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .chip-btn.active {
+    background: #111827;
+    color: #ffffff;
+    border-color: #111827;
+  }
+
+  .feed-list {
+    padding: 10px 14px;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .user-item {
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background-color: var(--card);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .user-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: inherit;
+    flex-grow: 1;
+    min-width: 0;
+  }
+
+  .user-dp {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #fde047, #fb7185);
+    color: #111827;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  .user-meta { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .user-name { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .user-sub { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--muted); }
+  .badge-live { background: #ffe4e6; color: #be123c; font-weight: 700; padding: 1px 7px; border-radius: 999px; }
+  .badge-mode { background: #f1f5f9; color: #334155; font-weight: 700; padding: 1px 7px; border-radius: 999px; }
+
+  .right-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .join-pill { font-size: 11.5px; font-weight: 700; color: #fff; background: var(--live); padding: 6px 10px; border-radius: 999px; text-decoration: none; }
+  .profile-link { font-size: 12px; font-weight: 700; color: #007bff; text-decoration: none; padding: 6px 9px; border-radius: 999px; background: #eff6ff; }
+
+  .empty-state {
+    text-align: center;
+    padding: 28px 16px;
+    color: var(--muted);
+    font-size: 13.5px;
+    background: var(--card);
+    border-radius: 14px;
+    border: 1px dashed #cbd5e1;
+  }
+
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.96);
+    border-top: 1px solid var(--border);
+    padding: 8px 6px 10px;
+    z-index: 50;
+  }
+
+  .nav-btn { border: none; background: none; font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: none; color: #4b5563; display: inline-flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px 8px; border-radius: 12px; }
+  .nav-btn.active { color: #111827; background: #fef9c3; }
+  .nav-btn.live-fab { background: linear-gradient(135deg, var(--live), var(--live-2)); color: #fff; padding: 9px 16px; border-radius: 999px; transform: translateY(-10px); }
+
+  .live-modal { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); z-index: 100; align-items: center; justify-content: center; padding: 16px; }
+  .live-modal.open { display: flex; }
+  .live-modal-card { width: 100%; max-width: 360px; background: #fff; border-radius: 18px; padding: 20px; }
+  .live-modal-card h3 { font-size: 17px; margin-bottom: 6px; }
+  .live-modal-card p { font-size: 12.5px; color: var(--muted); margin-bottom: 14px; }
+  .mode-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .mode-link { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 10px; border-radius: 14px; text-decoration: none; font-weight: 700; font-size: 13px; border: 1px solid var(--border); color: var(--text); background: #f9fafb; }
+  .mode-link.primary { background: #ffe4e6; border-color: #fda4af; color: #9f1239; }
+  .close-modal-btn { width: 100%; padding: 9px; border-radius: 10px; border: 1px solid var(--border); background: #fff; font-weight: 700; cursor: pointer; }
+</style>
+</head>
+<body>
+
+  <div class="header-top">
+    <div class="brand-pill">
+      <span class="live-dot"></span>
+      <span>Live Hub</span>
+    </div>
+    <div class="header-actions">
+      <div class="search-wrapper" id="search-wrapper">
+        <button id="search-btn" class="nav-icon-btn" title="সার্চ" type="button">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        </button>
+        <input type="text" id="search-input" class="search-input" placeholder="সার্চ করুন...">
+      </div>
+
+      <!-- Linked target: admin.html; locked by default until Firebase role check passes -->
+      <button
+        type="button"
+        id="admin-dashboard-btn"
+        class="nav-icon-btn"
+        data-admin-target="admin.html"
+        title="Admin Dashboard"
+        aria-label="Admin Dashboard"
+        aria-hidden="true"
+        aria-disabled="true"
+        disabled
+      >
+        <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="M9 12l2 2 4-4"></path></svg>
+      </button>
+    </div>
+  </div>
+
+  <nav class="top-nav">
+    <a href="favorite.html" class="active">Favorite</a>
+    <a href="popular.html">Popular</a>
+    <a href="game.html">Game</a>
+    <a href="explore.html">Explore</a>
+  </nav>
+
+  <div class="filter-bar" id="filter-bar">
+    <button type="button" class="chip-btn active" data-filter="all">সব লাইভ</button>
+    <button type="button" class="chip-btn" data-filter="video">ভিডিও লাইভ</button>
+    <button type="button" class="chip-btn" data-filter="audio">অডিও রুম</button>
+    <button type="button" class="chip-btn" data-filter="pk">PK ব্যাটেল</button>
+  </div>
+
+  <ul class="feed-list" id="feed-list"></ul>
+
+  <nav class="bottom-nav">
+    <a href="favorite.html" class="nav-btn active">Home</a>
+    <a href="moment.html" class="nav-btn">Moment</a>
+    <button type="button" class="nav-btn live-fab" id="open-live-modal">● Live</button>
+    <a href="social.html" class="nav-btn">Social</a>
+    <a href="menu.html" class="nav-btn">Menu</a>
+  </nav>
+
+  <div class="live-modal" id="live-modal" aria-hidden="true">
+    <div class="live-modal-card">
+      <h3>লাইভ শুরু করুন</h3>
+      <p>কোন মোডে রুম খুলতে চান তা নির্বাচন করুন।</p>
+      <div class="mode-options">
+        <a href="room.html?mode=video" class="mode-link primary"><span>📹</span><span>Video Live</span></a>
+        <a href="room.html?mode=audio" class="mode-link"><span>🎙️</span><span>Audio Room</span></a>
+      </div>
+      <button type="button" class="close-modal-btn" id="close-live-modal">বাতিল</button>
+    </div>
+  </div>
+
+  <script>
+    const searchWrapper = document.getElementById("search-wrapper");
+    const searchBtn = document.getElementById("search-btn");
+    const searchInput = document.getElementById("search-input");
+    let allUsers = [];
+    let activeFilter = "all";
+
+    searchBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      searchBtn.style.display = "none";
+      searchInput.classList.add("active");
+      searchInput.focus();
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!searchWrapper.contains(e.target) && !searchInput.value.trim()) {
+        searchInput.classList.remove("active");
+        searchBtn.style.display = "flex";
+      }
+    });
+
+    function renderFeed() {
+      const feedList = document.getElementById("feed-list");
+      const query = searchInput.value.trim().toLowerCase();
+
+      const filtered = allUsers.filter(({ userId, user }) => {
+        const mode = String(user.streamType || user.mode || "video").toLowerCase();
+        const matchesFilter =
+          activeFilter === "all" ||
+          (activeFilter === "video" && mode === "video") ||
+          (activeFilter === "audio" && mode === "audio") ||
+          (activeFilter === "pk" && Boolean(user.isPk || mode === "pk"));
+
+        const matchesQuery =
+          !query ||
+          String(user.name || "").toLowerCase().includes(query) ||
+          String(userId || "").toLowerCase().includes(query);
+
+        return matchesFilter && matchesQuery;
+      });
+
+      feedList.innerHTML = "";
+      if (!filtered.length) {
+        feedList.innerHTML = '<li class="empty-state">কোনো সক্রিয় ইউজার বা লাইভ রুম পাওয়া যায়নি।</li>';
+        return;
+      }
+
+      filtered.forEach(({ userId, user }) => {
+        const li = document.createElement("li");
+        li.className = "user-item";
+
+        const roomLink = document.createElement("a");
+        roomLink.className = "user-link";
+        roomLink.href = user.currentRoomId ? `room.html?id=${encodeURIComponent(user.currentRoomId)}` : "#";
+
+        const dp = document.createElement("div");
+        dp.className = "user-dp";
+        dp.textContent = (user.name || "U").trim().charAt(0).toUpperCase();
+
+        const meta = document.createElement("div");
+        meta.className = "user-meta";
+
+        const nameSpan = document.createElement("span");
+        nameSpan.className = "user-name";
+        nameSpan.textContent = user.name || "Anonymous";
+
+        const sub = document.createElement("div");
+        sub.className = "user-sub";
+
+        const liveBadge = document.createElement("span");
+        liveBadge.className = "badge-live";
+        liveBadge.textContent = user.currentRoomId ? "LIVE" : "ONLINE";
+
+        const modeBadge = document.createElement("span");
+        modeBadge.className = "badge-mode";
+        modeBadge.textContent = user.isPk ? "PK" : (user.streamType === "audio" ? "AUDIO" : "VIDEO");
+
+        const viewers = document.createElement("span");
+        viewers.textContent = `👁️ ${Number(user.viewers) || 0}`;
+
+        sub.append(liveBadge, modeBadge, viewers);
+        meta.append(nameSpan, sub);
+        roomLink.append(dp, meta);
+
+        const right = document.createElement("div");
+        right.className = "right-actions";
+
+        if (user.currentRoomId) {
+          const joinBtn = document.createElement("a");
+          joinBtn.className = "join-pill";
+          joinBtn.href = `room.html?id=${encodeURIComponent(user.currentRoomId)}`;
+          joinBtn.textContent = "Join";
+          right.appendChild(joinBtn);
+        }
+
+        const profileLink = document.createElement("a");
+        profileLink.className = "profile-link";
+        profileLink.href = `profile.html?id=${encodeURIComponent(userId)}`;
+        profileLink.textContent = "প্রোফাইল";
+        right.appendChild(profileLink);
+
+        li.append(roomLink, right);
+        feedList.appendChild(li);
+      });
+    }
+
+    searchInput.addEventListener("input", renderFeed);
+    document.querySelectorAll("#filter-bar .chip-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#filter-bar .chip-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeFilter = btn.dataset.filter || "all";
+        renderFeed();
+      });
+    });
+
+    const liveModal = document.getElementById("live-modal");
+    document.getElementById("open-live-modal").addEventListener("click", () => liveModal.classList.add("open"));
+    document.getElementById("close-live-modal").addEventListener("click", () => liveModal.classList.remove("open"));
+    liveModal.addEventListener("click", (e) => { if (e.target === liveModal) liveModal.classList.remove("open"); });
+
+    window.__setLiveFeedUsers = (items) => {
+      allUsers = Array.isArray(items) ? items : [];
+      renderFeed();
+    };
+
+    renderFeed();
+  </script>
+
+  <!-- Firebase RBAC Gate -->
+  <script type="module">
+    import { bindFavoriteAdminGate } from "./admin-guard.js";
+    bindFavoriteAdminGate({
+      buttonSelector: "#admin-dashboard-btn",
+      defaultTarget: "admin.html",
+      clearDemoFeedOnLive: true
+    });
+  </script>
+</body>
+</html>

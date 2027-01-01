@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Find a Family</title>
+  <style>
+    :root {
+      --bg: #0e1117;
+      --surface: #161b24;
+      --surface-2: #1e2532;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f3f6fb;
+      --muted: #9aa4b8;
+      --accent: #f5b942;
+      --accent-2: #4f8cff;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 460px;
+      min-height: 100vh;
+      background: var(--bg);
+      padding-bottom: 92px;
+      position: relative;
+    }
+
+    /* Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: rgba(14, 17, 23, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    /* Popular Glass Chevron Back Button */
+    .back-glass {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 38px;
+      padding: 0 12px 0 9px;
+      border-radius: 999px;
+      text-decoration: none;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(10px);
+      transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    }
+
+    .back-glass:hover {
+      background: rgba(245, 185, 66, 0.14);
+      border-color: rgba(245, 185, 66, 0.45);
+      color: #ffe29a;
+    }
+
+    .back-glass:active {
+      transform: translateX(-3px) scale(0.97);
+    }
+
+    .title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    /* Hero / Podium */
+    .hero {
+      padding: 18px 16px 14px;
+      background: radial-gradient(circle at 50% 0%, rgba(245, 185, 66, 0.16), transparent 68%);
+    }
+
+    .podium {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      align-items: end;
+      margin-bottom: 14px;
+    }
+
+    .podium-item {
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .avatar-wrap {
+      position: relative;
+      width: 58px;
+      height: 58px;
+      margin: 0 auto 6px;
+      border-radius: 50%;
+      padding: 2px;
+      background: var(--border);
+    }
+
+    .podium-item.rank-1 .avatar-wrap {
+      width: 68px;
+      height: 68px;
+      background: linear-gradient(135deg, #ffe29a, #f5b942);
+    }
+
+    .podium-item.rank-2 .avatar-wrap {
+      background: linear-gradient(135deg, #e2e8f0, #94a3b8);
+    }
+
+    .podium-item.rank-3 .avatar-wrap {
+      background: linear-gradient(135deg, #fdba74, #c2410c);
+    }
+
+    .avatar-wrap img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      background: var(--surface-2);
+      display: block;
+    }
+
+    .crown {
+      position: absolute;
+      top: -11px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 14px;
+    }
+
+    .rank-pill {
+      position: absolute;
+      bottom: -4px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    .podium-name {
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .podium-sub {
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    /* Banner */
+    .banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius);
+      background: linear-gradient(120deg, rgba(79, 140, 255, 0.16), rgba(245, 185, 66, 0.12));
+      border: 1px solid var(--border);
+    }
+
+    .banner h2 {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .banner p {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .banner-badge {
+      font-size: 11px;
+      font-weight: 700;
+      color: #0e1117;
+      background: var(--accent);
+      padding: 6px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Sticky Tabs & Search */
+    .controls {
+      position: sticky;
+      top: 62px;
+      z-index: 20;
+      background: rgba(14, 17, 23, 0.94);
+      backdrop-filter: blur(10px);
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tabs-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--surface);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tab.active {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .search-box {
+      display: none;
+      margin-top: 10px;
+    }
+
+    .search-box.open {
+      display: block;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .search-box input:focus {
+      border-color: var(--accent-2);
+    }
+
+    /* List */
+    .list {
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border-radius: var(--radius);
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .rank-num {
+      width: 24px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .rank-num.top {
+      color: var(--accent);
+    }
+
+    .card-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      object-fit: cover;
+      background: var(--surface-2);
+      flex-shrink: 0;
+    }
+
+    .card-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .card-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card-name {
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .lv-tag {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(79, 140, 255, 0.16);
+      color: #9ec0ff;
+      flex-shrink: 0;
+    }
+
+    .card-meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .join-btn {
+      border: none;
+      border-radius: 11px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--accent-2);
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .join-btn.joined {
+      background: rgba(34, 197, 94, 0.16);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+    }
+
+    /* Bottom CTA */
+    .bottom-cta {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 460px;
+      padding: 12px 16px 18px;
+      background: linear-gradient(to top, var(--bg) 72%, transparent);
+      z-index: 30;
+    }
+
+    .create-btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 13px 16px;
+      background: var(--accent);
+      color: #0e1117;
+      font-size: 14px;
+      font-weight: 800;
+      text-decoration: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.2s ease;
+      z-index: 50;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <a class="back-glass" href="menu.html" onclick="if (history.length > 1) { event.preventDefault(); history.back(); }" aria-label="Back to menu">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M15 18l-6-6 6-6"></path>
+        </svg>
+        <span>Back</span>
+      </a>
+      <div class="title">Find a Family</div>
+      <button class="icon-btn" type="button" aria-label="Help" onclick="showToast('Join a family to chat, earn perks, and climb ranks.')">?</button>
+    </header>
+
+    <section class="hero">
+      <div class="podium" id="podium"></div>
+      <div class="banner">
+        <div>
+          <h2>Have fun with family members!</h2>
+          <p>Weekly voice rooms, frame perks &amp; rank rewards</p>
+        </div>
+        <span class="banner-badge">Season 04</span>
+      </div>
+    </section>
+
+    <div class="controls">
+      <div class="tabs-row">
+        <div class="tabs" role="tablist">
+          <button class="tab active" data-tab="popular" type="button">🏆 Popular</button>
+          <button class="tab" data-tab="new" type="button">✨ New</button>
+        </div>
+        <button class="icon-btn" id="searchToggle" type="button" aria-label="Search">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="M20 20l-3.5-3.5"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="search-box" id="searchBox">
+        <input id="searchInput" type="search" placeholder="Search family name or tag..." autocomplete="off" />
+      </div>
+    </div>
+
+    <main class="list" id="familyList"></main>
+
+    <div class="bottom-cta">
+      <a class="create-btn" href="create_family.html">
+        <span>+ Create Family</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const API_CONFIG = {
+      baseUrl: '/api',
+      season: 'season_04',
+      requestTimeoutMs: 12000,
+      endpoints: {
+        list: '/families',
+        join: (id) => `/families/${encodeURIComponent(id)}/join`,
+        leave: (id) => `/families/${encodeURIComponent(id)}/leave`,
+        apply: (id) => `/families/${encodeURIComponent(id)}/apply`,
+        cancelRequest: (id) => `/families/${encodeURIComponent(id)}/cancel-request`
+      },
+      getAuthToken: () => localStorage.getItem('auth_token') || ''
+    };
+
+    const FALLBACK_AVATAR = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#1e2532"/><circle cx="32" cy="26" r="10" fill="#9aa4b8"/><path d="M16 54c2-10 10-16 16-16s14 6 16 16" fill="#9aa4b8"/></svg>'
+    );
+
+    let familiesCache = [];
+    let podiumCache = [];
+    const joinedIds = new Set();
+    const pendingIds = new Set();
+    const busyIds = new Set();
+
+    let activeTab = 'popular';
+    let queryText = '';
+    let activeListController = null;
+    let searchTimer = null;
+
+    const podiumEl = document.getElementById('podium');
+    const listEl = document.getElementById('familyList');
+    const searchBox = document.getElementById('searchBox');
+    const searchInput = document.getElementById('searchInput');
+    const toastEl = document.getElementById('toast');
+
+    function showToast(msg) {
+      toastEl.textContent = String(msg || '');
+      toastEl.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toastEl.classList.remove('show'), 2600);
+    }
+
+    function safeAvatarUrl(url) {
+      if (typeof url !== 'string' || !url.trim()) return FALLBACK_AVATAR;
+      const trimmed = url.trim();
+      if (trimmed.startsWith('/')) return trimmed;
+      try {
+        const parsed = new URL(trimmed, window.location.origin);
+        if (parsed.protocol === 'https:' || parsed.protocol === 'http:') return parsed.href;
+      } catch (_) {}
+      return FALLBACK_AVATAR;
+    }
+
+    function formatPower(fam) {
+      if (typeof fam.power === 'string' && fam.power.trim()) return fam.power.trim();
+      const score = Number(fam.powerScore ?? fam.score ?? 0);
+      if (!Number.isFinite(score)) return '0';
+      if (score >= 1000000) return `${(score / 1000000).toFixed(1)}M`;
+      if (score >= 1000) return `${(score / 1000).toFixed(1)}K`;
+      return String(Math.round(score));
+    }
+
+    function formatMembers(fam) {
+      if (typeof fam.members === 'string' && fam.members.trim()) return fam.members.trim();
+      const count = Number(fam.memberCount ?? 0);
+      const cap = Number(fam.memberCapacity ?? fam.maxMembers ?? 0);
+      if (cap > 0) return `${count}/${cap}`;
+      return `${count}`;
+    }
+
+    function normalizeFamily(raw, fallbackRank) {
+      const id = String(raw.id ?? raw.familyId ?? raw._id ?? '');
+      const mode = raw.mode === 'approval' || raw.joinMode === 'approval' ? 'approval' : 'open';
+      const rankNum = Number(raw.rank ?? raw.position);
+      return {
+        id,
+        name: String(raw.name ?? 'Unnamed Family'),
+        tag: String(raw.tag ?? 'FAM'),
+        level: Number(raw.level ?? 1) || 1,
+        members: formatMembers(raw),
+        power: formatPower(raw),
+        mode,
+        avatar: safeAvatarUrl(raw.avatar ?? raw.avatarUrl),
+        rank: Number.isFinite(rankNum) && rankNum > 0 ? rankNum : fallbackRank,
+        membership: raw.membership || raw.memberStatus || null
+      };
+    }
+
+    function buildHeaders() {
+      const headers = {
+        Accept: 'application/json',
+        'Content-Type': 'application/json'
+      };
+      const token = API_CONFIG.getAuthToken();
+      if (token) headers.Authorization = `Bearer ${token}`;
+      return headers;
+    }
+
+    function mapHttpError(status, payload) {
+      if (payload && typeof payload.message === 'string' && payload.message.trim()) {
+        return payload.message.trim();
+      }
+      switch (status) {
+        case 401:
+          return 'Please sign in again to continue.';
+        case 403:
+          return 'You do not have permission for this action.';
+        case 404:
+          return 'Family was not found.';
+        case 409:
+          return 'Membership state changed or family is full.';
+        case 429:
+          return 'Too many requests. Please wait a moment.';
+        default:
+          return `Request failed (HTTP ${status}).`;
+      }
+    }
+
+    async function apiRequest(path, { method = 'GET', body = null, signal = null } = {}) {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), API_CONFIG.requestTimeoutMs);
+
+      const onAbort = () => controller.abort();
+      if (signal) {
+        if (signal.aborted) controller.abort();
+        else signal.addEventListener('abort', onAbort, { once: true });
+      }
+
+      try {
+        const res = await fetch(`${API_CONFIG.baseUrl}${path}`, {
+          method,
+          headers: buildHeaders(),
+          body: body ? JSON.stringify(body) : null,
+          signal: controller.signal,
+          credentials: 'same-origin'
+        });
+
+        let payload = null;
+        const contentType = res.headers.get('content-type') || '';
+        if (contentType.includes('application/json')) {
+          payload = await res.json().catch(() => null);
+        }
+
+        if (!res.ok) {
+          const err = new Error(mapHttpError(res.status, payload));
+          err.status = res.status;
+          err.payload = payload;
+          throw err;
+        }
+        return payload || {};
+      } finally {
+        clearTimeout(timeoutId);
+        if (signal) signal.removeEventListener('abort', onAbort);
+      }
+    }
+
+    function renderPodium() {
+      const top4 = podiumCache.slice(0, 4);
+      const crowns = { 0: '👑', 1: '🥈', 2: '🥉', 3: '' };
+      podiumEl.replaceChildren();
+
+      top4.forEach((f, idx) => {
+        const rank = f.rank || idx + 1;
+        const item = document.createElement('div');
+        item.className = `podium-item rank-${rank <= 4 ? rank : idx + 1}`;
+        item.addEventListener('click', () => showToast(`${f.name} · #${rank} · Lv.${f.level}`));
+
+        const wrap = document.createElement('div');
+        wrap.className = 'avatar-wrap';
+
+        if (crowns[idx]) {
+          const crown = document.createElement('span');
+          crown.className = 'crown';
+          crown.textContent = crowns[idx];
+          wrap.appendChild(crown);
+        }
+
+        const img = document.createElement('img');
+        img.src = f.avatar;
+        img.alt = f.name;
+        img.loading = 'lazy';
+        img.addEventListener('error', () => { img.src = FALLBACK_AVATAR; }, { once: true });
+        wrap.appendChild(img);
+
+        const pill = document.createElement('span');
+        pill.className = 'rank-pill';
+        pill.textContent = `#${rank}`;
+        wrap.appendChild(pill);
+
+        const nameEl = document.createElement('div');
+        nameEl.className = 'podium-name';
+        nameEl.textContent = f.name;
+
+        const subEl = document.createElement('div');
+        subEl.className = 'podium-sub';
+        subEl.textContent = f.power;
+
+        item.append(wrap, nameEl, subEl);
+        podiumEl.appendChild(item);
+      });
+    }
+
+    function renderEmptyCard(message) {
+      listEl.replaceChildren();
+      const card = document.createElement('div');
+      card.className = 'card';
+      const meta = document.createElement('div');
+      meta.className = 'card-meta';
+      meta.textContent = message;
+      card.appendChild(meta);
+      listEl.appendChild(card);
+    }
+
+    function renderLoading() {
+      renderEmptyCard('Loading families...');
+    }
+
+    function renderList() {
+      if (!familiesCache.length) {
+        renderEmptyCard('No matching families found.');
+        return;
+      }
+
+      listEl.replaceChildren();
+
+      familiesCache.forEach((f, i) => {
+        const rank = f.rank || i + 1;
+        const isJoined = joinedIds.has(f.id) || f.membership === 'joined' || f.membership === 'member';
+        const isPending = pendingIds.has(f.id) || f.membership === 'pending' || f.membership === 'requested';
+        const isActive = isJoined || isPending;
+        const isBusy = busyIds.has(f.id);
+
+        const card = document.createElement('article');
+        card.className = 'card';
+
+        const rankEl = document.createElement('div');
+        rankEl.className = `rank-num ${rank <= 3 ? 'top' : ''}`;
+        rankEl.textContent = String(rank);
+
+        const img = document.createElement('img');
+        img.className = 'card-avatar';
+        img.src = f.avatar;
+        img.alt = f.name;
+        img.loading = 'lazy';
+        img.addEventListener('error', () => { img.src = FALLBACK_AVATAR; }, { once: true });
+
+        const info = document.createElement('div');
+        info.className = 'card-info';
+
+        const titleRow = document.createElement('div');
+        titleRow.className = 'card-title-row';
+
+        const nameEl = document.createElement('div');
+        nameEl.className = 'card-name';
+        nameEl.textContent = f.name;
+
+        const lvTag = document.createElement('span');
+        lvTag.className = 'lv-tag';
+        lvTag.textContent = `Lv.${f.level}`;
+
+        titleRow.append(nameEl, lvTag);
+
+        const metaEl = document.createElement('div');
+        metaEl.className = 'card-meta';
+        metaEl.textContent = `[${f.tag}] · ${f.members} · ${f.power} pts`;
+
+        info.append(titleRow, metaEl);
+
+        const btn = document.createElement('button');
+        btn.className = `join-btn ${isActive ? 'joined' : ''}`;
+        btn.type = 'button';
+        btn.disabled = isBusy || !f.id;
+        btn.textContent = isBusy
+          ? '...'
+          : isJoined
+            ? 'Joined'
+            : isPending
+              ? 'Requested'
+              : (f.mode === 'approval' ? 'Apply' : 'Join');
+        btn.addEventListener('click', () => toggleJoin(f.id));
+
+        card.append(rankEl, img, info, btn);
+        listEl.appendChild(card);
+      });
+    }
+
+    async function loadFamilies({ showLoader = false } = {}) {
+      if (activeListController) activeListController.abort();
+      const controller = new AbortController();
+      activeListController = controller;
+
+      if (showLoader) renderLoading();
+
+      try {
+        const params = new URLSearchParams({
+          tab: activeTab,
+          q: queryText.trim(),
+          season: API_CONFIG.season
+        });
+        const data = await apiRequest(`${API_CONFIG.endpoints.list}?${params.toString()}`, {
+          signal: controller.signal
+        });
+
+        const rawItems = Array.isArray(data.items)
+          ? data.items
+          : Array.isArray(data.families)
+            ? data.families
+            : Array.isArray(data.data?.items)
+              ? data.data.items
+              : [];
+
+        familiesCache = rawItems.map((item, idx) => normalizeFamily(item, idx + 1));
+
+        const rawPodium = Array.isArray(data.podium)
+          ? data.podium
+          : Array.isArray(data.data?.podium)
+            ? data.data.podium
+            : null;
+
+        podiumCache = rawPodium && rawPodium.length
+          ? rawPodium.map((item, idx) => normalizeFamily(item, idx + 1)).slice(0, 4)
+          : familiesCache.slice(0, 4);
+
+        joinedIds.clear();
+        pendingIds.clear();
+
+        const serverJoined = data.joinedIds || data.data?.joinedIds || [];
+        const serverPending = data.pendingIds || data.data?.pendingIds || [];
+        serverJoined.forEach((id) => joinedIds.add(String(id)));
+        serverPending.forEach((id) => pendingIds.add(String(id)));
+
+        familiesCache.forEach((f) => {
+          if (f.membership === 'joined' || f.membership === 'member') joinedIds.add(f.id);
+          if (f.membership === 'pending' || f.membership === 'requested') pendingIds.add(f.id);
+        });
+
+        renderPodium();
+        renderList();
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+        renderEmptyCard(err?.message || 'Could not load families.');
+        showToast(err?.message || 'Failed to load families.');
+      }
+    }
+
+    async function toggleJoin(id) {
+      const fam = familiesCache.find((x) => x.id === id);
+      if (!fam || busyIds.has(id)) return;
+
+      const isJoined = joinedIds.has(id) || fam.membership === 'joined' || fam.membership === 'member';
+      const isPending = pendingIds.has(id) || fam.membership === 'pending' || fam.membership === 'requested';
+
+      let endpoint = API_CONFIG.endpoints.join(id);
+      let action = 'join';
+
+      if (isJoined) {
+        endpoint = API_CONFIG.endpoints.leave(id);
+        action = 'leave';
+      } else if (isPending) {
+        endpoint = API_CONFIG.endpoints.cancelRequest(id);
+        action = 'cancel_request';
+      } else if (fam.mode === 'approval') {
+        endpoint = API_CONFIG.endpoints.apply(id);
+        action = 'apply';
+      }
+
+      busyIds.add(id);
+      renderList();
+
+      try {
+        const res = await apiRequest(endpoint, {
+          method: 'POST',
+          body: { familyId: id, action, season: API_CONFIG.season }
+        });
+
+        const status = res.status || res.data?.status;
+        joinedIds.delete(id);
+        pendingIds.delete(id);
+
+        if (status === 'joined' || status === 'member') {
+          joinedIds.add(id);
+          showToast(res.message || `Joined ${fam.name}`);
+        } else if (status === 'requested' || status === 'pending') {
+          pendingIds.add(id);
+          showToast(res.message || `Request sent to ${fam.name}`);
+        } else {
+          showToast(res.message || (action === 'cancel_request' ? `Request cancelled for ${fam.name}` : `Left ${fam.name}`));
+        }
+
+        await loadFamilies();
+      } catch (err) {
+        showToast(err?.message || 'Action failed. Please try again.');
+      } finally {
+        busyIds.delete(id);
+        renderList();
+      }
+    }
+
+    document.querySelectorAll('.tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeTab = btn.dataset.tab;
+        loadFamilies({ showLoader: true });
+      });
+    });
+
+    document.getElementById('searchToggle').addEventListener('click', () => {
+      searchBox.classList.toggle('open');
+      if (searchBox.classList.contains('open')) searchInput.focus();
+    });
+
+    searchInput.addEventListener('input', (e) => {
+      queryText = e.target.value;
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => loadFamilies(), 250);
+    });
+
+    loadFamilies({ showLoader: true });
+  </script>
+</body>
+</html>

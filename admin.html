@@ -1,0 +1,1537 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard — Live Ready</title>
+    <style>
+        :root {
+            --bg: #f4f6f9;
+            --card: #ffffff;
+            --text: #1f2937;
+            --muted: #6b7280;
+            --primary: #007bff;
+            --primary-dark: #0056b3;
+            --success: #28a745;
+            --danger: #dc3545;
+            --warning: #f59e0b;
+            --border: #e5e7eb;
+        }
+        * { box-sizing: border-box; }
+        html, body { max-width: 100%; overflow-x: clip; }
+        body {
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: var(--bg);
+            color: var(--text);
+        }
+        .container { max-width: 1200px; margin: 0 auto; min-width: 0; }
+        .header-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-bottom: 16px;
+        }
+        h2 { margin: 0; font-size: 22px; }
+        .sub-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .kpi-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 14px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+        }
+        .kpi-label { font-size: 12px; color: var(--muted); }
+        .kpi-value { font-size: 22px; font-weight: 700; margin-top: 4px; }
+
+        .filter-search-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            flex: 1 1 auto;
+            justify-content: flex-end;
+            min-width: 0;
+        }
+
+        .tabs-container {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 8px;
+            margin-bottom: 14px;
+        }
+        .tab-btn {
+            padding: 9px 16px;
+            cursor: pointer;
+            background: #e5e7eb;
+            color: var(--text);
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 13px;
+        }
+        .tab-btn.active { background-color: var(--primary); color: #fff; }
+        .view-section { display: none; min-width: 0; }
+        .view-section.active { display: block; }
+
+        .top-dropdown, .action-dropdown { position: relative; display: inline-block; width: 100%; }
+        .top-dropdown { z-index: 120; }
+        .dropdown-btn {
+            width: 100%;
+            padding: 8px 10px;
+            background-color: #fff;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            font-size: 13px;
+        }
+        .top-dropdown-menu, .action-dropdown .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            min-width: 170px;
+            background-color: #fff;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            box-shadow: 0 8px 18px rgba(0,0,0,0.14);
+            display: none;
+            z-index: 140;
+        }
+        .action-dropdown .dropdown-menu { right: 0; left: auto; z-index: 120; }
+        .top-dropdown-menu.show, .action-dropdown .dropdown-menu.show { display: block; }
+        .dropdown-item { padding: 8px 12px; cursor: pointer; font-size: 13px; white-space: nowrap; }
+        .dropdown-item:hover { background-color: #f1f5f9; }
+
+        .search-container { position: relative; display: inline-flex; align-items: center; gap: 4px; order: 10; }
+        .search-input {
+            width: 0; opacity: 0; padding: 0; border: none; margin-top: 0;
+            transition: width 0.22s ease, opacity 0.2s ease, padding 0.22s ease;
+            background: #fff; border-radius: 6px; pointer-events: none;
+        }
+        .search-input.active { width: 195px; opacity: 1; padding: 7px 10px; border: 1px solid #cbd5e1; pointer-events: auto; }
+        .search-clear { display: none; border: none; background: transparent; color: var(--muted); padding: 4px 6px; font-size: 14px; line-height: 1; }
+        .search-clear.visible { display: inline-flex; }
+        .search-icon { cursor: pointer; width: 24px; height: 24px; fill: #475569; flex-shrink: 0; }
+
+        .table-container {
+            max-height: 450px;
+            overflow-y: auto;
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--card);
+            width: 100%;
+            -webkit-overflow-scrolling: touch;
+            position: relative;
+        }
+        table { width: 100%; border-collapse: collapse; min-width: 0; table-layout: fixed; }
+        th, td {
+            padding: 10px 11px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            font-size: 13px;
+            vertical-align: top;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+        th { background-color: var(--primary); color: #fff; position: sticky; top: 0; z-index: 95; }
+        tbody tr { position: relative; z-index: 1; }
+        tbody tr:hover { background-color: #f8fafc; }
+        tbody tr.dropdown-open { position: relative; z-index: 80; }
+
+        #streamsView table { table-layout: auto; min-width: 580px; }
+        #streamsView th, #streamsView td { padding: 8px 9px; font-size: 12px; overflow-wrap: normal; word-break: normal; }
+        #streamsView .role-badge, #streamsView .reward-check, #streamsView .uid-tag { white-space: nowrap; font-size: 10.5px; }
+        #streamsView td:last-child { min-width: 106px; }
+        #streamsView td:last-child button { width: 100%; padding: 5px 8px; font-size: 11px; justify-content: center; white-space: nowrap; }
+
+        @media (max-width: 640px) {
+            body { padding: 12px; }
+            th, td { padding: 8px 6px; font-size: 12px; }
+            .table-container { max-height: 520px; }
+            #reportsView td:last-child { flex-direction: column; }
+            .filter-search-container { justify-content: flex-start; }
+            .search-container { width: 100%; justify-content: flex-end; }
+            .search-input.active { flex: 1 1 auto; width: auto; }
+        }
+
+        button, a.btn-link {
+            padding: 7px 10px; border-radius: 6px; border: 1px solid #cbd5e1;
+            background: #fff; color: var(--text); cursor: pointer; font-size: 12px;
+            font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; white-space: nowrap;
+        }
+        button:disabled { opacity: 0.5; cursor: not-allowed; }
+        .confirm-btn { background-color: var(--success); color: #fff; border: none; margin-top: 6px; width: 100%; justify-content: center; }
+        .btn-blue { background: var(--primary); color: #fff; border: none; }
+        .btn-danger { background: var(--danger); color: #fff; border: none; }
+        .btn-warn { background: var(--warning); color: #111827; border: none; }
+
+        .reward-check {
+            display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 999px;
+            font-size: 11px; font-weight: 700; background: #dcfce7; color: #166534; border: 1px solid #86efac; white-space: nowrap;
+        }
+        .uid-tag {
+            display: inline-block; font-size: 11px; color: var(--muted); background: #f1f5f9;
+            padding: 1px 6px; border-radius: 4px; margin-top: 2px;
+        }
+        .quota-pill {
+            display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 7px;
+            border-radius: 999px; margin-top: 4px; background: #eef2ff; color: #3730a3;
+        }
+        .quota-pill.warn { background: #fef3c7; color: #92400e; }
+        .quota-pill.ok { background: #dcfce7; color: #166534; }
+
+        .role-badge { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 700; margin-top: 4px; }
+        .badge-owner { background: #fee2e2; color: #991b1b; }
+        .badge-super-admin { background: #dcfce7; color: #166534; }
+        .badge-bd { background: #dbeafe; color: #1e40af; }
+        .badge-agency { background: #fef3c7; color: #92400e; }
+        .badge-user { background: #f1f5f9; color: #334155; }
+        .badge-block { background: #ffe4e6; color: #9f1239; }
+        .badge-device-block { background: #fef3c7; color: #92400e; }
+        .badge-video { background: #ede9fe; color: #5b21b6; }
+        .badge-audio { background: #e0f2fe; color: #075985; }
+        .status-pending { background: #fef3c7; color: #92400e; }
+        .status-approved { background: #dcfce7; color: #166534; }
+        .status-rejected { background: #fee2e2; color: #991b1b; }
+
+        .popup-modal { display: none; position: fixed; z-index: 1000; inset: 0; background-color: rgba(0,0,0,0.45); }
+        .popup-content { background-color: #fff; margin: 10% auto; padding: 20px; width: 92%; max-width: 420px; border-radius: 10px; box-shadow: 0 12px 28px rgba(0,0,0,0.2); }
+        .popup-close { float: right; font-size: 24px; font-weight: bold; cursor: pointer; line-height: 1; }
+        input, select { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; margin-top: 6px; }
+        .bd-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+
+        #toast {
+            position: fixed; bottom: 18px; right: 18px; z-index: 2000; background: #111827; color: #fff;
+            padding: 10px 14px; border-radius: 8px; font-size: 13px; opacity: 0; transform: translateY(8px);
+            transition: all 0.2s ease; pointer-events: none;
+        }
+        #toast.show { opacity: 1; transform: translateY(0); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-section">
+            <div>
+                <h2>Admin Dashboard</h2>
+                <div class="sub-meta" id="currentActorInfo"></div>
+            </div>
+            <div class="filter-search-container">
+                <div class="top-dropdown" style="width: 150px;">
+                    <div class="dropdown-btn" onclick="toggleRoleMenu()">
+                        <span id="selectedRoleText">All</span>
+                        <span>▼</span>
+                    </div>
+                    <input type="hidden" id="roleValue" value="all">
+                    <div class="top-dropdown-menu" id="roleMenu">
+                        <div class="dropdown-item" onclick="selectRole('all', 'All')">All</div>
+                        <div class="dropdown-item" onclick="selectRole('user', 'General User')">General User</div>
+                        <div class="dropdown-item" onclick="selectRole('super_admin', 'Super Admin')">Super Admin</div>
+                        <div class="dropdown-item" onclick="selectRole('bd', 'BD')">BD</div>
+                        <div class="dropdown-item" onclick="selectRole('blocked', 'Blocked')">Blocked</div>
+                    </div>
+                </div>
+
+                <a class="btn-link" href="bd_agency.html">BD & Agencies</a>
+                <a class="btn-link btn-blue" href="favorite.html">Main App</a>
+
+                <button type="button" class="btn-warn" onclick="runProbationCycleNow()">Run 60d Check</button>
+                <button type="button" class="btn-blue" onclick="openAddUserModal()">+ Add User</button>
+                <button type="button" onclick="exportJson()">Export JSON</button>
+                <button type="button" onclick="triggerImportJson()">Import JSON</button>
+                <input type="file" id="importJsonInput" accept="application/json" style="display:none;" onchange="handleImportJson(event)">
+                <button type="button" class="btn-danger" onclick="clearLocalData()">Clear Cache</button>
+
+                <div class="search-container">
+                    <input type="text" id="userInput" class="search-input" placeholder="Search UID, WhatsApp, role, app...">
+                    <button type="button" id="searchClearBtn" class="search-clear" title="Clear search" onclick="clearSearch()">×</button>
+                    <svg class="search-icon" onclick="toggleSearch()" viewBox="0 0 24 24">
+                        <path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <div class="kpi-grid">
+            <div class="kpi-card"><div class="kpi-label">Total Users</div><div class="kpi-value" id="kpiUsers">0</div></div>
+            <div class="kpi-card"><div class="kpi-label">Active Live Rooms</div><div class="kpi-value" id="kpiStreams">0</div></div>
+            <div class="kpi-card"><div class="kpi-label">Pending Reports</div><div class="kpi-value" id="kpiReports">0</div></div>
+            <div class="kpi-card"><div class="kpi-label">BD / Super Admin Pending</div><div class="kpi-value" id="kpiApplications">0</div></div>
+            <div class="kpi-card"><div class="kpi-label">Official Warnings Sent</div><div class="kpi-value" id="kpiWarnings">0</div></div>
+            <div class="kpi-card"><div class="kpi-label">Total Coins Pool</div><div class="kpi-value" id="kpiCoins">0</div></div>
+        </div>
+
+        <div class="tabs-container">
+            <button type="button" class="tab-btn active" onclick="switchTab(this, 'dashboard')">Users & Roles</button>
+            <button type="button" class="tab-btn" onclick="switchTab(this, 'applications')">Join Us (BD & Super Admin)</button>
+            <button type="button" class="tab-btn" onclick="switchTab(this, 'streams')">Live Streams</button>
+            <button type="button" class="tab-btn" onclick="switchTab(this, 'reports')">Moderation Queue</button>
+            <button type="button" class="tab-btn" onclick="switchTab(this, 'notifications')">Official Inbox</button>
+            <button type="button" class="tab-btn" onclick="switchTab(this, 'logs')">Activity Log</button>
+        </div>
+
+        <!-- 1. Users & Roles -->
+        <div id="dashboardView" class="view-section active">
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 42%;">User (UID)</th>
+                            <th style="width: 20%;">Coins</th>
+                            <th style="width: 38%;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="userTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 2. Join Us Applications -->
+        <div id="applicationsView" class="view-section">
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 34%;">Applicant</th>
+                            <th style="width: 18%;">Requested Role</th>
+                            <th style="width: 16%;">Status</th>
+                            <th style="width: 32%;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="applicationsTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 3. Live Streams -->
+        <div id="streamsView" class="view-section">
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Room Title</th>
+                            <th>Host (UID)</th>
+                            <th>Type</th>
+                            <th>60m Auto Reward</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="streamsTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 4. Moderation Queue -->
+        <div id="reportsView" class="view-section">
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Target (UID)</th>
+                            <th>Reason</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reportsTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 5. Official Inbox Notifications -->
+        <div id="notificationsView" class="view-section">
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 18%;">Target UID</th>
+                            <th style="width: 14%;">Level / Status</th>
+                            <th style="width: 48%;">Official Warning</th>
+                            <th style="width: 20%;">Time</th>
+                        </tr>
+                    </thead>
+                    <tbody id="notificationsTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 6. Activity Log -->
+        <div id="logView" class="view-section">
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 16%;">Time</th>
+                            <th style="width: 22%;">Admin (UID)</th>
+                            <th style="width: 22%;">Target (UID)</th>
+                            <th style="width: 40%;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="logTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Subordinate BD Modal -->
+    <div id="bdModal" class="popup-modal">
+        <div class="popup-content">
+            <span class="popup-close" onclick="closeModal('bdModal')">&times;</span>
+            <h3>Assigned BDs</h3>
+            <div id="bdList"></div>
+            <div style="margin-top:12px;">
+                <label style="font-size:12px;">Assign BD UID (or WhatsApp)</label>
+                <input type="text" id="assignBdInput" placeholder="u_bd_9 or +8801700000000">
+                <button type="button" class="confirm-btn" onclick="assignBdToSuperAdmin()">Assign BD</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add User Modal -->
+    <div id="userModal" class="popup-modal">
+        <div class="popup-content">
+            <span class="popup-close" onclick="closeModal('userModal')">&times;</span>
+            <h3 id="userModalTitle">Add New User</h3>
+            <label style="font-size:12px;">User ID (UID)</label>
+            <input type="text" id="modalUid" placeholder="u_user_101 (auto if blank)">
+            <label style="font-size:12px; display:block; margin-top:8px;">WhatsApp Number (optional)</label>
+            <input type="tel" id="modalWhatsapp" placeholder="+8801700000000">
+            <label style="font-size:12px; display:block; margin-top:8px;">Role</label>
+            <select id="modalRole">
+                <option value="user">User</option>
+                <option value="bd">BD</option>
+                <option value="super_admin">Super Admin</option>
+            </select>
+            <label style="font-size:12px; display:block; margin-top:8px;">Initial Coins</label>
+            <input type="number" id="modalCoins" value="0">
+            <button type="button" class="confirm-btn" onclick="saveNewUser()">Save User</button>
+        </div>
+    </div>
+
+    <div id="toast"></div>
+
+    <script>
+        const STORAGE_KEY = 'admin_dashboard_complete_v2';
+        const LEGACY_STORAGE_KEY = 'admin_dashboard_complete_v1';
+        const ADMIN_APPLICATION_ROLES = new Set(['bd', 'super_admin']);
+        const VIDEO_AUTO_REWARD_MINUTES = 60;
+        const VIDEO_AUTO_REWARD_COINS = 500;
+        const ADMIN_ALLOWED_ROLES = new Set(['owner', 'super_admin']);
+
+        // Probation & Active Quota Rules
+        const PROBATION_DAYS = 60;
+        const WARNING_INTERVAL_DAYS = 15;
+        const WARNING_MILESTONES = [15, 30, 45];
+        const REQUIRED_ACTIVE_QUOTA = 10;
+        const MIN_STARTER_IDS = 2;
+        const DAY_MS = 24 * 60 * 60 * 1000;
+
+        let currentLoggedInRole = 'owner';
+        let currentLoggedInUid = 'u_owner_1';
+        let currentLoggedInWhatsapp = '';
+
+        function enforceAdminRouteGuard() {
+            if (!ADMIN_ALLOWED_ROLES.has(currentLoggedInRole)) {
+                window.location.replace('live_app.html');
+                return false;
+            }
+            return true;
+        }
+
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function normalizeWhatsapp(value) {
+            return String(value ?? '').replace(/[^\d+]/g, '').trim();
+        }
+
+        function isInactiveOrBlockedRole(role) {
+            const r = normalizeRole(role);
+            return r === 'blocked' || r === 'device_blocked' || r === 'suspended' || r === 'inactive';
+        }
+
+        function getEmptyState() {
+            return {
+                users: [],
+                applications: [],
+                superAdminBdMap: {},
+                bdAgencyMap: {},
+                agencies: [],
+                streams: [],
+                reports: [],
+                notifications: [],
+                logs: []
+            };
+        }
+
+        let state = getEmptyState();
+        let activeSuperAdminUidForModal = null;
+        let activeTabName = 'dashboard';
+
+        function toast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.add('show');
+            clearTimeout(toast._t);
+            toast._t = setTimeout(() => el.classList.remove('show'), 2500);
+        }
+
+        function saveState() {
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        }
+
+        function normalizeRole(role) {
+            const val = String(role || 'user').toLowerCase().trim();
+            if (val === 'bt' || val === 'bd') return 'bd';
+            if (val === 'super_admin' || val === 'super admin') return 'super_admin';
+            if (val === 'agency') return 'agency';
+            return val;
+        }
+
+        function getAdminApplications() {
+            return (state.applications || []).filter(app =>
+                ADMIN_APPLICATION_ROLES.has(normalizeRole(app.requestedRole))
+            );
+        }
+
+        function migrateState(parsed) {
+            const users = (parsed.users || []).map((u, idx) => ({
+                uid: u.uid || `u_${idx + 1}`,
+                whatsapp: normalizeWhatsapp(u.whatsapp || u.phone || u.email || ''),
+                role: normalizeRole(u.role || 'user'),
+                previousRole: normalizeRole(u.previousRole || 'user'),
+                assignedSuperAdminUid: u.assignedSuperAdminUid || '',
+                coins: Number(u.coins) || 0,
+                rewardClaimed: Boolean(u.rewardClaimed),
+                streamRewardClaimed: Boolean(u.streamRewardClaimed),
+                probation: u.probation || null
+            }));
+
+            const applications = (parsed.applications || []).map((a, idx) => ({
+                id: a.id || `app_${idx + 1}`,
+                uid: a.uid || '',
+                whatsapp: normalizeWhatsapp(a.whatsapp || a.phone || a.email || ''),
+                requestedRole: normalizeRole(a.requestedRole || a.role || 'bd'),
+                starterIds: Array.isArray(a.starterIds) ? a.starterIds.filter(Boolean) : [],
+                targetBdUid: a.targetBdUid || '',
+                status: a.status || 'pending',
+                createdAt: a.createdAt || ''
+            }));
+
+            const streams = (parsed.streams || []).map((s, idx) => ({
+                id: s.id || `s_${idx}`,
+                title: s.title || 'Live Room',
+                hostUid: s.hostUid || '',
+                streamType: s.streamType === 'audio' ? 'audio' : 'video',
+                minutesWatched: Number(s.minutesWatched) || 0,
+                viewers: Number(s.viewers) || 0,
+                status: s.status || 'LIVE',
+                autoRewardClaimed: Boolean(s.autoRewardClaimed)
+            }));
+
+            const reports = (parsed.reports || []).map((r, idx) => ({
+                id: r.id || `r_${idx}`,
+                targetUid: r.targetUid || '',
+                reason: r.reason || '',
+                status: r.status || 'Pending'
+            }));
+
+            const notifications = Array.isArray(parsed.notifications) ? parsed.notifications : [];
+
+            const logs = (parsed.logs || []).map(l => ({
+                timestamp: l.timestamp || '',
+                actorUid: l.actorUid || currentLoggedInUid,
+                targetUid: l.targetUid || '',
+                action: l.action || ''
+            }));
+
+            return {
+                users,
+                applications,
+                superAdminBdMap: parsed.superAdminBdMap || {},
+                bdAgencyMap: parsed.bdAgencyMap || {},
+                agencies: Array.isArray(parsed.agencies) ? parsed.agencies : [],
+                streams,
+                reports,
+                notifications,
+                logs
+            };
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
+                state = raw ? migrateState(JSON.parse(raw)) : getEmptyState();
+            } catch (e) {
+                state = getEmptyState();
+            }
+        }
+
+        function findUserByUid(uid) {
+            return state.users.find(u => u.uid === uid);
+        }
+
+        function formatUserLabel(uid) {
+            const u = findUserByUid(uid);
+            if (!u) return escapeHtml(uid);
+            return u.whatsapp ? `${escapeHtml(uid)} (${escapeHtml(u.whatsapp)})` : escapeHtml(uid);
+        }
+
+        function logAction(actorUid, targetUid, action) {
+            state.logs.unshift({
+                timestamp: new Date().toLocaleTimeString(),
+                actorUid,
+                targetUid,
+                action
+            });
+            saveState();
+            renderLogs();
+        }
+
+        function countActiveBdsForSuperAdmin(saUid) {
+            const mapped = Array.isArray(state.superAdminBdMap?.[saUid]) ? state.superAdminBdMap[saUid] : [];
+            const assigned = state.users
+                .filter(u => normalizeRole(u.role) === 'bd' && u.assignedSuperAdminUid === saUid)
+                .map(u => u.uid);
+            const allIds = [...new Set([...mapped, ...assigned])];
+            return allIds.filter(bdUid => {
+                const u = findUserByUid(bdUid);
+                return u && normalizeRole(u.role) === 'bd' && !isInactiveOrBlockedRole(u.role);
+            }).length;
+        }
+
+        function countActiveAgenciesForBd(bdUid) {
+            const mapped = Array.isArray(state.bdAgencyMap?.[bdUid]) ? state.bdAgencyMap[bdUid] : [];
+            const fromAgencies = (state.agencies || [])
+                .filter(ag => ag && ag.bdUid === bdUid && (ag.status || 'active') === 'active')
+                .map(ag => ag.id || ag.uid);
+            return new Set([...mapped, ...fromAgencies]).size;
+        }
+
+        function startProbationForUser(user, role) {
+            if (!user || user.role === 'owner') return;
+            if (role !== 'super_admin' && role !== 'bd') return;
+            const now = Date.now();
+            user.probation = {
+                cycleId: `prob_${user.uid}_${now}`,
+                role,
+                startedAt: now,
+                expiresAt: now + PROBATION_DAYS * DAY_MS,
+                warningsSent: [],
+                status: 'active'
+            };
+        }
+
+        function pushOfficialNotification(targetUid, level, title, message, dedupeKey, category = 'official') {
+            state.notifications = Array.isArray(state.notifications) ? state.notifications : [];
+            if (dedupeKey && state.notifications.some(n => n.dedupeKey === dedupeKey)) return false;
+            state.notifications.unshift({
+                id: 'notif_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
+                dedupeKey: dedupeKey || '',
+                targetUid,
+                channel: 'official',
+                category,
+                level,
+                title,
+                message,
+                createdAt: new Date().toLocaleString('bn-BD'),
+                read: false
+            });
+            return true;
+        }
+
+        function evaluateProbations(silent = true) {
+            const now = Date.now();
+            let changed = false;
+            let warnedCount = 0;
+
+            state.users.forEach(user => {
+                if (!user || user.role === 'owner') return;
+                const role = normalizeRole(user.role);
+                if (role !== 'super_admin' && role !== 'bd') return;
+
+                if (!user.probation || user.probation.role !== role) {
+                    startProbationForUser(user, role);
+                    changed = true;
+                }
+
+                const prob = user.probation;
+                if (prob.status === 'cleared' || prob.status === 'revoked') return;
+
+                const isSa = role === 'super_admin';
+                const unitLabel = isSa ? 'Active BD' : 'Active Agency';
+                const activeCount = isSa ? countActiveBdsForSuperAdmin(user.uid) : countActiveAgenciesForBd(user.uid);
+                const elapsedDays = Math.floor((now - Number(prob.startedAt || now)) / DAY_MS);
+
+                if (activeCount >= REQUIRED_ACTIVE_QUOTA) {
+                    prob.status = 'cleared';
+                    changed = true;
+                    return;
+                }
+
+                WARNING_MILESTONES.forEach((dayMark, idx) => {
+                    const level = idx + 1;
+                    if (elapsedDays >= dayMark && !prob.warningsSent.includes(level)) {
+                        const remainingDays = Math.max(0, PROBATION_DAYS - elapsedDays);
+                        const dedupeKey = `${prob.cycleId}_w${level}`;
+                        const msg = `${role === 'super_admin' ? 'Super Admin' : 'BD'} কোটা ওয়ার্নিং (Day ${dayMark}): আপনার ${unitLabel} আছে ${activeCount}/${REQUIRED_ACTIVE_QUOTA}। হাতে আর ${remainingDays} দিন আছে—নাহলে রোল রিমুভ হবে।`;
+                        const pushed = pushOfficialNotification(user.uid, level, `Official Warning #${level}`, msg, dedupeKey, 'quota_warning');
+                        if (pushed) {
+                            prob.warningsSent.push(level);
+                            warnedCount++;
+                            changed = true;
+                            state.logs.unshift({
+                                timestamp: new Date().toLocaleTimeString(),
+                                actorUid: 'system_quota_guard',
+                                targetUid: user.uid,
+                                action: `Official Warning #${level} sent (${activeCount}/${REQUIRED_ACTIVE_QUOTA} ${unitLabel})`
+                            });
+                        }
+                    }
+                });
+
+                if (now >= Number(prob.expiresAt || 0) && activeCount < REQUIRED_ACTIVE_QUOTA) {
+                    const prevRole = normalizeRole(user.previousRole || 'user');
+                    const fallbackRole = (prevRole === 'super_admin' || prevRole === 'bd' || prevRole === 'owner') ? 'user' : prevRole;
+                    user.role = fallbackRole;
+                    prob.status = 'revoked';
+                    changed = true;
+
+                    pushOfficialNotification(
+                        user.uid,
+                        4,
+                        'Role Revoked (Quota Unmet)',
+                        `৬০ দিনের মধ্যে ${REQUIRED_ACTIVE_QUOTA}টি ${unitLabel} পূর্ণ না হওয়ায় আপনার ${role} রোল রিমুভ করে ${fallbackRole} করা হয়েছে।`,
+                        `${prob.cycleId}_revoked`,
+                        'role_revoked'
+                    );
+                    state.logs.unshift({
+                        timestamp: new Date().toLocaleTimeString(),
+                        actorUid: 'system_quota_guard',
+                        targetUid: user.uid,
+                        action: `Auto-revoked ${role} -> ${fallbackRole} (${activeCount}/${REQUIRED_ACTIVE_QUOTA} ${unitLabel})`
+                    });
+                }
+            });
+
+            if (changed) saveState();
+            if (!silent) {
+                renderTable();
+                renderNotifications();
+                renderLogs();
+                renderKpis();
+                toast(warnedCount ? `${warnedCount}টি Official ওয়ার্নিং পাঠানো হয়েছে` : '60-দিন কোটা চেক সম্পন্ন হয়েছে');
+            }
+        }
+
+        function runProbationCycleNow() {
+            evaluateProbations(false);
+        }
+
+        function switchTab(btn, tabName) {
+            activeTabName = tabName;
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+            document.getElementById(tabName + 'View').classList.add('active');
+            applyFilters();
+        }
+
+        function renderKpis() {
+            document.getElementById('kpiUsers').textContent = state.users.length;
+            document.getElementById('kpiStreams').textContent = state.streams.filter(s => s.status === 'LIVE').length;
+            document.getElementById('kpiReports').textContent = state.reports.filter(r => r.status === 'Pending').length;
+            document.getElementById('kpiApplications').textContent = getAdminApplications().filter(a => a.status === 'pending').length;
+            document.getElementById('kpiWarnings').textContent = (state.notifications || []).filter(n => n.channel === 'official').length;
+            document.getElementById('kpiCoins').textContent = state.users.reduce((sum, u) => sum + (Number(u.coins) || 0), 0);
+            const waPart = currentLoggedInWhatsapp ? `${currentLoggedInWhatsapp}, ` : '';
+            document.getElementById('currentActorInfo').textContent = `Logged in as: ${currentLoggedInUid} (${waPart}${currentLoggedInRole})`;
+        }
+
+        function roleMeta(role) {
+            const map = {
+                owner: ['badge-owner', 'Owner'],
+                super_admin: ['badge-super-admin', 'Super Admin'],
+                bd: ['badge-bd', 'BD (BT)'],
+                agency: ['badge-agency', 'Agency'],
+                user: ['badge-user', 'User'],
+                blocked: ['badge-block', 'Block User'],
+                device_blocked: ['badge-device-block', 'Device Block']
+            };
+            return map[role] || ['badge-user', 'User'];
+        }
+
+        function renderApplications() {
+            const tbody = document.getElementById('applicationsTableBody');
+            const apps = getAdminApplications();
+            if (!apps.length) {
+                tbody.innerHTML = `<tr><td colspan="4" class="sub-meta">কোনো BD বা Super Admin আবেদন নেই।</td></tr>`;
+                renderKpis();
+                return;
+            }
+
+            tbody.innerHTML = apps.map(app => {
+                const role = normalizeRole(app.requestedRole);
+                const [rClass, rText] = roleMeta(role);
+                const sClass = app.status === 'approved' ? 'status-approved' : app.status === 'rejected' ? 'status-rejected' : 'status-pending';
+                const canApproveSuperAdmin = currentLoggedInRole === 'owner';
+                const disabledAttr = app.status !== 'pending' ? 'disabled' : '';
+                const starters = Array.isArray(app.starterIds) ? app.starterIds : [];
+                const starterLabel = starters.length
+                    ? `<div class="uid-tag">Starter IDs (${starters.length}): ${escapeHtml(starters.join(', '))}</div>`
+                    : `<div class="uid-tag">No starter IDs</div>`;
+
+                return `
+                    <tr>
+                        <td>
+                            <strong>${escapeHtml(app.uid)}</strong>
+                            ${app.whatsapp ? `<div class="uid-tag">WA: ${escapeHtml(app.whatsapp)}</div>` : ''}
+                            ${starterLabel}
+                            <div class="uid-tag">${escapeHtml(app.createdAt || 'Pending')}</div>
+                        </td>
+                        <td><span class="role-badge ${rClass}">${rText}</span></td>
+                        <td><span class="role-badge ${sClass}">${escapeHtml(app.status)}</span></td>
+                        <td>
+                            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                                <button type="button" class="btn-blue" style="background:var(--success);" ${disabledAttr} onclick="decideApplication('${escapeHtml(app.id)}', 'approved')">
+                                    ${role === 'super_admin' && !canApproveSuperAdmin ? 'Owner Only' : 'Approve'}
+                                </button>
+                                <button type="button" class="btn-danger" ${disabledAttr} onclick="decideApplication('${escapeHtml(app.id)}', 'rejected')">Reject</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+            renderKpis();
+            applyFilters();
+        }
+
+        function decideApplication(appId, decision) {
+            const app = (state.applications || []).find(a => a.id === appId);
+            if (!app || app.status !== 'pending') return;
+
+            const role = normalizeRole(app.requestedRole);
+            if (!ADMIN_APPLICATION_ROLES.has(role)) {
+                return toast('এই আবেদনটি Admin Dashboard থেকে অনুমোদনযোগ্য নয়।');
+            }
+
+            if (decision === 'approved') {
+                const starters = [...new Set((app.starterIds || []).map(s => String(s).trim()).filter(Boolean))];
+                if (starters.length < MIN_STARTER_IDS) {
+                    return toast(`অনুমোদনের জন্য অন্তত ${MIN_STARTER_IDS}টি Starter ID থাকা জরুরি।`);
+                }
+                if (role === 'super_admin' && currentLoggedInRole !== 'owner') {
+                    return toast('শুধুমাত্র Owner সুপার অ্যাডমিন আবেদন Approve করতে পারেন।');
+                }
+                if (role === 'super_admin' && !confirm(`${app.uid} কে Super Admin রোল (60-দিন Probation) দিতে চান?`)) {
+                    return;
+                }
+
+                let targetUser = findUserByUid(app.uid);
+                if (!targetUser) {
+                    targetUser = {
+                        uid: app.uid,
+                        whatsapp: normalizeWhatsapp(app.whatsapp || ''),
+                        role: role,
+                        previousRole: 'user',
+                        assignedSuperAdminUid: role === 'bd' ? currentLoggedInUid : '',
+                        coins: 0,
+                        rewardClaimed: false,
+                        streamRewardClaimed: false,
+                        probation: null
+                    };
+                    state.users.unshift(targetUser);
+                } else if (targetUser.role !== 'owner') {
+                    targetUser.previousRole = targetUser.role;
+                    targetUser.role = role;
+                    if (app.whatsapp && !targetUser.whatsapp) targetUser.whatsapp = normalizeWhatsapp(app.whatsapp);
+                    if (role === 'bd') targetUser.assignedSuperAdminUid = currentLoggedInUid;
+                }
+
+                if (role === 'super_admin') {
+                    state.superAdminBdMap[app.uid] = [...new Set([...(state.superAdminBdMap[app.uid] || []), ...starters])];
+                } else if (role === 'bd') {
+                    state.bdAgencyMap[app.uid] = [...new Set([...(state.bdAgencyMap[app.uid] || []), ...starters])];
+                    state.superAdminBdMap[currentLoggedInUid] = state.superAdminBdMap[currentLoggedInUid] || [];
+                    if (!state.superAdminBdMap[currentLoggedInUid].includes(app.uid)) {
+                        state.superAdminBdMap[currentLoggedInUid].push(app.uid);
+                    }
+                }
+
+                startProbationForUser(targetUser, role);
+                const roleLabel = role === 'super_admin' ? 'Super Admin' : 'BD (BT)';
+                pushOfficialNotification(
+                    app.uid,
+                    0,
+                    `${roleLabel} আবেদন অনুমোদিত`,
+                    `অভিনন্দন! আপনার ${roleLabel} আবেদন অনুমোদিত হয়েছে। ৬০ দিনের প্রোবেশনে ${REQUIRED_ACTIVE_QUOTA}টি Active কোটা পূর্ণ করতে হবে।`,
+                    `app_${app.id}_approved`,
+                    'application_approved'
+                );
+            } else {
+                const roleLabel = role === 'super_admin' ? 'Super Admin' : 'BD (BT)';
+                pushOfficialNotification(
+                    app.uid,
+                    0,
+                    `${roleLabel} আবেদন গৃহীত হয়নি`,
+                    `দুঃখিত, আপনার ${roleLabel} আবেদনটি এই মুহূর্তে Reject করা হয়েছে।`,
+                    `app_${app.id}_rejected`,
+                    'application_rejected'
+                );
+            }
+
+            app.status = decision;
+            logAction(currentLoggedInUid, app.uid, `Admin Join Us application (${role}) -> ${decision}`);
+            saveState();
+            renderApplications();
+            renderTable();
+            renderNotifications();
+            toast(`আবেদন ${decision} হয়েছে`);
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('userTableBody');
+            tbody.innerHTML = '';
+
+            if (!state.users.length) {
+                tbody.innerHTML = `<tr><td colspan="3" class="sub-meta">কোনো ইউজার ডেটা নেই। "+ Add User" বা "Import JSON" ব্যবহার করুন।</td></tr>`;
+                populateActionMenus();
+                applyFilters();
+                renderKpis();
+                return;
+            }
+
+            state.users.forEach((user) => {
+                if (user.role === 'owner' && currentLoggedInRole !== 'owner') return;
+                const [badgeClass, badgeText] = roleMeta(user.role);
+                const safeUid = escapeHtml(user.uid);
+                const safeWhatsapp = escapeHtml(user.whatsapp || '');
+
+                let quotaBadgeHtml = '';
+                if (user.role === 'super_admin') {
+                    const activeBds = countActiveBdsForSuperAdmin(user.uid);
+                    const qClass = activeBds >= REQUIRED_ACTIVE_QUOTA ? 'ok' : 'warn';
+                    quotaBadgeHtml = `<div class="quota-pill ${qClass}">Active BD: ${activeBds}/${REQUIRED_ACTIVE_QUOTA}</div>`;
+                } else if (user.role === 'bd') {
+                    const activeAgencies = countActiveAgenciesForBd(user.uid);
+                    const qClass = activeAgencies >= REQUIRED_ACTIVE_QUOTA ? 'ok' : 'warn';
+                    quotaBadgeHtml = `<div class="quota-pill ${qClass}">Active Agency: ${activeAgencies}/${REQUIRED_ACTIVE_QUOTA}</div>`;
+                }
+
+                const superAdminBtn = (user.role === 'super_admin' && (currentLoggedInRole === 'owner' || user.uid === currentLoggedInUid))
+                    ? `<button type="button" class="btn-blue" style="margin-top:6px; width:100%;" onclick="viewSubordinateBds('${safeUid}')">View / Assign BDs</button>`
+                    : '';
+
+                const rewardControl = user.rewardClaimed
+                    ? `<span class="reward-check" title="Manual reward already claimed">✓ Rewarded</span>`
+                    : `<button type="button" style="width:auto; padding:5px 10px; background:#eff6ff; border-color:#bfdbfe; color:#1d4ed8;" onclick="adjustCoinsByUid('${safeUid}', 500)">+500</button>`;
+
+                const isOwnerRow = user.role === 'owner';
+                const actionControl = isOwnerRow
+                    ? `<div class="uid-tag" style="padding:7px 10px;">🔒 Owner role is permanently locked</div>`
+                    : `
+                        <div class="action-dropdown">
+                            <div class="dropdown-btn" onclick="toggleActionMenu(this)">
+                                <span class="selected-action-role">${badgeText}</span>
+                                <span>▼</span>
+                            </div>
+                            <div class="dropdown-menu"></div>
+                        </div>
+                        <button type="button" class="confirm-btn" onclick="updateUserRoleByUid(this, '${safeUid}')">Confirm</button>
+                    `;
+
+                const row = document.createElement('tr');
+                row.dataset.uid = user.uid.toLowerCase();
+                row.dataset.whatsapp = (user.whatsapp || '').toLowerCase();
+                row.dataset.role = user.role;
+                row.innerHTML = `
+                    <td>
+                        <div><strong>${safeUid}</strong></div>
+                        ${safeWhatsapp ? `<div class="uid-tag">WA: ${safeWhatsapp}</div>` : ''}
+                        <span class="role-badge ${badgeClass}">${badgeText}</span>
+                        ${quotaBadgeHtml}
+                    </td>
+                    <td>
+                        <div style="display:flex; flex-direction:column; align-items:flex-start; gap:6px;">
+                            <span style="font-weight:700; white-space:nowrap;">🪙 ${Number(user.coins) || 0}</span>
+                            ${rewardControl}
+                        </div>
+                    </td>
+                    <td>
+                        ${actionControl}
+                        ${superAdminBtn}
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+
+            populateActionMenus();
+            applyFilters();
+            renderKpis();
+        }
+
+        function adjustCoinsByUid(uid, delta) {
+            const targetUser = findUserByUid(uid);
+            if (!targetUser) return;
+            if (delta === 500 && targetUser.rewardClaimed) {
+                return toast(`${targetUser.uid} ইতিমধ্যে রিওয়ার্ড পেয়েছে`);
+            }
+
+            targetUser.coins = (Number(targetUser.coins) || 0) + delta;
+            if (delta === 500) targetUser.rewardClaimed = true;
+            logAction(currentLoggedInUid, targetUser.uid, `Adjusted coins by ${delta}`);
+            saveState();
+            renderTable();
+            toast(`${targetUser.uid}-এ ${delta} কয়েন যুক্ত হয়েছে`);
+        }
+
+        function updateUserRoleByUid(btn, uid) {
+            const targetUser = findUserByUid(uid);
+            if (!targetUser) return;
+
+            if (targetUser.role === 'owner') {
+                return toast('Owner-এর নিজস্ব রোল কখনোই পরিবর্তন করা যাবে না।');
+            }
+
+            const selectedText = btn.parentElement.querySelector('.selected-action-role').textContent;
+
+            if (targetUser.role === 'super_admin' && currentLoggedInRole !== 'owner') {
+                return toast('আপনার এই ভূমিকা পরিবর্তন করার অনুমতি নেই।');
+            }
+
+            const mappedForCurrentSa = Array.isArray(state.superAdminBdMap?.[currentLoggedInUid])
+                && state.superAdminBdMap[currentLoggedInUid].includes(targetUser.uid);
+            const isBdUnderCurrentSa =
+                targetUser.assignedSuperAdminUid === currentLoggedInUid || mappedForCurrentSa;
+
+            if (currentLoggedInRole === 'super_admin' && targetUser.role === 'bd' && !isBdUnderCurrentSa) {
+                return toast('অন্য সুপার অ্যাডমিনের BD পরিবর্তন করার অনুমতি নেই।');
+            }
+
+            const reverseMap = {
+                'User': 'user',
+                'BD (BT)': 'bd',
+                'Agency': 'agency',
+                'Super Admin': 'super_admin',
+                'Block User': 'blocked',
+                'Device Block': 'device_blocked'
+            };
+            const newRole = reverseMap[selectedText] || 'user';
+            if (newRole === 'super_admin' && currentLoggedInRole !== 'owner') {
+                return toast('শুধুমাত্র Owner সুপার অ্যাডমিন দিতে পারেন।');
+            }
+            if (newRole === 'super_admin' && !confirm(`${targetUser.uid} কে Super Admin করতে চান?`)) {
+                return;
+            }
+
+            targetUser.previousRole = targetUser.role;
+            targetUser.role = newRole;
+            if (newRole === 'super_admin' || newRole === 'bd') {
+                startProbationForUser(targetUser, newRole);
+            } else {
+                targetUser.probation = null;
+            }
+
+            const isBlock = newRole === 'blocked' || newRole === 'device_blocked';
+            pushOfficialNotification(
+                targetUser.uid,
+                isBlock ? 4 : 0,
+                isBlock ? 'অ্যাকাউন্ট সীমাবদ্ধ করা হয়েছে' : 'রোল আপডেট হয়েছে',
+                isBlock
+                    ? `অ্যাডমিন সিদ্ধান্তে আপনার অ্যাকাউন্ট ${selectedText} করা হয়েছে।`
+                    : `আপনার বর্তমান রোল আপডেট করে ${selectedText} করা হয়েছে।`,
+                '',
+                isBlock ? 'account_blocked' : 'role_updated'
+            );
+
+            logAction(currentLoggedInUid, targetUser.uid, `Changed role to ${newRole}`);
+            saveState();
+            renderTable();
+            renderNotifications();
+            toast(`${targetUser.uid} -> ${selectedText}`);
+        }
+
+        function viewSubordinateBds(superAdminUid) {
+            activeSuperAdminUidForModal = superAdminUid;
+            const bdList = document.getElementById('bdList');
+            const mapped = state.superAdminBdMap[superAdminUid] || [];
+            const assignedFromUsers = state.users
+                .filter(u => u.role === 'bd' && u.assignedSuperAdminUid === superAdminUid)
+                .map(u => u.uid);
+            const bds = [...new Set([...mapped, ...assignedFromUsers])];
+
+            bdList.innerHTML = bds.length
+                ? bds.map(uid => `
+                    <div class="bd-item">
+                        <span>${formatUserLabel(uid)}</span>
+                        <button type="button" class="btn-danger" style="padding:4px 8px;" onclick="unassignBd('${escapeHtml(uid)}')">Remove</button>
+                    </div>
+                `).join('')
+                : '<div class="sub-meta">No assigned BDs</div>';
+            document.getElementById('bdModal').style.display = 'block';
+        }
+
+        function unassignBd(bdUid) {
+            if (!activeSuperAdminUidForModal) return;
+            const list = state.superAdminBdMap[activeSuperAdminUidForModal] || [];
+            state.superAdminBdMap[activeSuperAdminUidForModal] = list.filter(id => id !== bdUid);
+            const u = findUserByUid(bdUid);
+            if (u && u.assignedSuperAdminUid === activeSuperAdminUidForModal) u.assignedSuperAdminUid = '';
+            logAction(currentLoggedInUid, bdUid, `Unassigned BD from ${activeSuperAdminUidForModal}`);
+            saveState();
+            viewSubordinateBds(activeSuperAdminUidForModal);
+            renderTable();
+            toast(`${bdUid} রিমুভ করা হয়েছে`);
+        }
+
+        function assignBdToSuperAdmin() {
+            const rawVal = document.getElementById('assignBdInput').value.trim();
+            if (!rawVal || !activeSuperAdminUidForModal) return;
+            const normalizedVal = normalizeWhatsapp(rawVal);
+            const matchedUser = state.users.find(u =>
+                u.uid === rawVal ||
+                (u.whatsapp && normalizedVal && normalizeWhatsapp(u.whatsapp) === normalizedVal)
+            );
+            const bdUid = matchedUser ? matchedUser.uid : rawVal;
+
+            state.superAdminBdMap[activeSuperAdminUidForModal] = state.superAdminBdMap[activeSuperAdminUidForModal] || [];
+            if (!state.superAdminBdMap[activeSuperAdminUidForModal].includes(bdUid)) {
+                state.superAdminBdMap[activeSuperAdminUidForModal].push(bdUid);
+            }
+            if (matchedUser) matchedUser.assignedSuperAdminUid = activeSuperAdminUidForModal;
+
+            document.getElementById('assignBdInput').value = '';
+            logAction(currentLoggedInUid, bdUid, `Assigned BD under ${activeSuperAdminUidForModal}`);
+            saveState();
+            viewSubordinateBds(activeSuperAdminUidForModal);
+            renderTable();
+            toast('BD অ্যাসাইন করা হয়েছে');
+        }
+
+        function openAddUserModal() { document.getElementById('userModal').style.display = 'block'; }
+
+        function saveNewUser() {
+            const rawUid = document.getElementById('modalUid').value.trim();
+            const whatsapp = normalizeWhatsapp(document.getElementById('modalWhatsapp').value);
+            const role = document.getElementById('modalRole').value;
+            const coins = Number(document.getElementById('modalCoins').value) || 0;
+            if (!rawUid && !whatsapp) return toast('UID অথবা WhatsApp নম্বর দিন');
+            if (role === 'super_admin' && currentLoggedInRole !== 'owner') {
+                return toast('শুধুমাত্র Owner নতুন Super Admin যোগ করতে পারেন।');
+            }
+
+            const uid = rawUid || ('u_' + Date.now().toString(36));
+            if (state.users.some(u => u.uid === uid)) return toast('এই UID ইতিমধ্যে আছে');
+
+            const newUser = {
+                uid,
+                whatsapp,
+                role,
+                previousRole: 'user',
+                assignedSuperAdminUid: role === 'bd' ? currentLoggedInUid : '',
+                coins,
+                rewardClaimed: false,
+                streamRewardClaimed: false,
+                probation: null
+            };
+            if (role === 'super_admin' || role === 'bd') startProbationForUser(newUser, role);
+            state.users.push(newUser);
+            document.getElementById('modalUid').value = '';
+            document.getElementById('modalWhatsapp').value = '';
+            logAction(currentLoggedInUid, uid, `Added user with role ${role}`);
+            saveState();
+            closeModal('userModal');
+            renderTable();
+            toast('নতুন ইউজার যুক্ত হয়েছে');
+        }
+
+        function renderStreams() {
+            const tbody = document.getElementById('streamsTableBody');
+            if (!state.streams.length) {
+                tbody.innerHTML = `<tr><td colspan="5" class="sub-meta">কোনো লাইভ স্ট্রিম নেই।</td></tr>`;
+                applyFilters();
+                return;
+            }
+            tbody.innerHTML = state.streams.map((s, i) => {
+                const isVideo = s.streamType === 'video';
+                const typeBadge = isVideo
+                    ? `<span class="role-badge badge-video">VIDEO</span>`
+                    : `<span class="role-badge badge-audio">AUDIO</span>`;
+                let rewardStatus = `<span class="uid-tag">Audio: Later</span>`;
+                if (isVideo) {
+                    rewardStatus = s.autoRewardClaimed
+                        ? `<span class="reward-check">✓ 60m Rewarded</span>`
+                        : `<span class="uid-tag">${Number(s.minutesWatched) || 0}/${VIDEO_AUTO_REWARD_MINUTES}m</span>`;
+                }
+                return `
+                    <tr>
+                        <td><strong>${escapeHtml(s.title)}</strong><div class="uid-tag">👁️ ${Number(s.viewers) || 0} • ${escapeHtml(s.status)}</div></td>
+                        <td>${formatUserLabel(s.hostUid)}</td>
+                        <td>${typeBadge}</td>
+                        <td>${rewardStatus}</td>
+                        <td style="display:flex; flex-direction:column; gap:5px;">
+                            <button type="button" class="${s.status === 'LIVE' ? 'btn-danger' : 'btn-blue'}" onclick="toggleStream(${i})">${s.status === 'LIVE' ? 'Force Stop' : 'Resume'}</button>
+                            ${isVideo && !s.autoRewardClaimed ? `<button type="button" onclick="simulateStreamMinutes(${i}, 15)">+15m</button>` : ''}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+            applyFilters();
+        }
+
+        function simulateStreamMinutes(index, mins) {
+            const s = state.streams[index];
+            if (!s || s.streamType !== 'video' || s.autoRewardClaimed) return;
+            s.minutesWatched = (Number(s.minutesWatched) || 0) + mins;
+            if (s.minutesWatched >= VIDEO_AUTO_REWARD_MINUTES) {
+                s.autoRewardClaimed = true;
+                const host = findUserByUid(s.hostUid);
+                if (host) {
+                    host.coins = (Number(host.coins) || 0) + VIDEO_AUTO_REWARD_COINS;
+                    host.streamRewardClaimed = true;
+                }
+                logAction('system_auto_60m', s.hostUid, `Auto +${VIDEO_AUTO_REWARD_COINS} coins for 60m video stream (${s.id})`);
+                toast(`${s.hostUid} ৬০ মিনিট ভিডিও লাইভে অটো +${VIDEO_AUTO_REWARD_COINS} কয়েন পেয়েছে`);
+            } else {
+                toast(`${s.title}: ${s.minutesWatched}/${VIDEO_AUTO_REWARD_MINUTES}m`);
+            }
+            saveState();
+            renderStreams();
+            renderTable();
+        }
+
+        function toggleStream(index) {
+            const s = state.streams[index];
+            s.status = s.status === 'LIVE' ? 'Stopped' : 'LIVE';
+            logAction(currentLoggedInUid, s.hostUid, `Stream ${s.title} -> ${s.status}`);
+            saveState();
+            renderStreams();
+            renderKpis();
+        }
+
+        function renderReports() {
+            const tbody = document.getElementById('reportsTableBody');
+            if (!state.reports.length) {
+                tbody.innerHTML = `<tr><td colspan="4" class="sub-meta">কোনো রিপোর্ট নেই।</td></tr>`;
+                applyFilters();
+                return;
+            }
+            tbody.innerHTML = state.reports.map((r, i) => {
+                const resolved = r.status !== 'Pending';
+                return `
+                    <tr>
+                        <td>${formatUserLabel(r.targetUid)}</td>
+                        <td>${escapeHtml(r.reason)}</td>
+                        <td>${escapeHtml(r.status)}</td>
+                        <td style="display:flex; gap:6px;">
+                            <button type="button" class="btn-warn" ${resolved ? 'disabled' : ''} onclick="resolveReport(${i}, 'Warned')">Warn</button>
+                            <button type="button" class="btn-danger" ${resolved ? 'disabled' : ''} onclick="resolveReport(${i}, 'Blocked')">Block</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+            applyFilters();
+        }
+
+        function resolveReport(index, action) {
+            const r = state.reports[index];
+            if (!r || r.status !== 'Pending') return;
+            r.status = action;
+            if (action === 'Blocked') {
+                const u = findUserByUid(r.targetUid);
+                if (u && u.role !== 'owner') {
+                    u.previousRole = u.role;
+                    u.role = 'blocked';
+                }
+                pushOfficialNotification(
+                    r.targetUid,
+                    4,
+                    'Moderation Action: Blocked',
+                    `রিপোর্ট (${r.reason || 'Policy violation'}) যাচাই শেষে আপনার অ্যাকাউন্ট ব্লক করা হয়েছে।`,
+                    '',
+                    'moderation_block'
+                );
+            }
+            logAction(currentLoggedInUid, r.targetUid, `Report resolved: ${action}`);
+            saveState();
+            renderReports();
+            renderTable();
+            renderNotifications();
+            toast(`রিপোর্ট ${action} করা হয়েছে`);
+        }
+
+        function renderNotifications() {
+            const tbody = document.getElementById('notificationsTableBody');
+            const officialList = (state.notifications || []).filter(n => n.channel === 'official');
+            if (!officialList.length) {
+                tbody.innerHTML = `<tr><td colspan="4" class="sub-meta">কোনো Official ওয়ার্নিং নোটিফিকেশন নেই।</td></tr>`;
+                renderKpis();
+                applyFilters();
+                return;
+            }
+            tbody.innerHTML = officialList.map(n => `
+                <tr>
+                    <td>${formatUserLabel(n.targetUid)}</td>
+                    <td>
+                        <span class="role-badge ${n.level >= 4 ? 'badge-owner' : 'status-pending'}">L${escapeHtml(n.level || 0)}</span>
+                        <div class="uid-tag">${n.read ? '✓ Read' : '● Unread'}</div>
+                    </td>
+                    <td><strong>${escapeHtml(n.title)}</strong><div class="sub-meta">${escapeHtml(n.message)}</div></td>
+                    <td>${escapeHtml(n.createdAt || '')}</td>
+                </tr>
+            `).join('');
+            renderKpis();
+            applyFilters();
+        }
+
+        function renderLogs() {
+            const tbody = document.getElementById('logTableBody');
+            if (!state.logs.length) {
+                tbody.innerHTML = `<tr><td colspan="4" class="sub-meta">কোনো অ্যাক্টিভিটি লগ নেই।</td></tr>`;
+                applyFilters();
+                return;
+            }
+            tbody.innerHTML = state.logs.map(l => `
+                <tr>
+                    <td>${escapeHtml(l.timestamp)}</td>
+                    <td>${formatUserLabel(l.actorUid)}</td>
+                    <td>${formatUserLabel(l.targetUid)}</td>
+                    <td>${escapeHtml(l.action)}</td>
+                </tr>
+            `).join('');
+            applyFilters();
+        }
+
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+        function toggleSearch() {
+            const input = document.getElementById('userInput');
+            input.classList.toggle('active');
+            if (input.classList.contains('active')) input.focus();
+            syncSearchClear();
+        }
+
+        function clearSearch() {
+            const input = document.getElementById('userInput');
+            input.value = '';
+            syncSearchClear();
+            applyFilters();
+        }
+
+        function syncSearchClear() {
+            const input = document.getElementById('userInput');
+            const btn = document.getElementById('searchClearBtn');
+            btn.classList.toggle('visible', Boolean(input.value.trim()));
+        }
+
+        function toggleRoleMenu() { document.getElementById('roleMenu').classList.toggle('show'); }
+
+        function toggleActionMenu(btn) {
+            const dd = btn.parentElement;
+            const menu = dd.querySelector('.dropdown-menu');
+            const willOpen = !menu.classList.contains('show');
+            document.querySelectorAll('#userTableBody tr').forEach(tr => {
+                tr.classList.remove('dropdown-open');
+                const m = tr.querySelector('.dropdown-menu');
+                if (m) m.classList.remove('show');
+            });
+            if (willOpen) {
+                menu.classList.add('show');
+                const tr = dd.closest('tr');
+                if (tr) tr.classList.add('dropdown-open');
+            }
+        }
+
+        function selectRole(value, text) {
+            document.getElementById('selectedRoleText').textContent = text;
+            document.getElementById('roleValue').value = value;
+            document.getElementById('roleMenu').classList.remove('show');
+            applyFilters();
+        }
+
+        function selectActionRole(itemEl, text) {
+            const parent = itemEl.closest('.action-dropdown');
+            parent.querySelector('.selected-action-role').textContent = text;
+            parent.querySelector('.dropdown-menu').classList.remove('show');
+            const tr = parent.closest('tr');
+            if (tr) tr.classList.remove('dropdown-open');
+        }
+
+        function populateActionMenus() {
+            const options = ['User', 'BD (BT)', 'Agency', 'Block User', 'Device Block'];
+            if (currentLoggedInRole === 'owner') options.splice(3, 0, 'Super Admin');
+
+            document.querySelectorAll('.action-dropdown .dropdown-menu').forEach(menu => {
+                menu.innerHTML = '';
+                options.forEach(label => {
+                    const div = document.createElement('div');
+                    div.className = 'dropdown-item';
+                    div.textContent = label;
+                    div.onclick = function() { selectActionRole(this, label); };
+                    menu.appendChild(div);
+                });
+            });
+        }
+
+        function applyFilters() {
+            const searchTerm = document.getElementById('userInput').value.toLowerCase().trim();
+            const roleFilter = document.getElementById('roleValue').value;
+
+            document.querySelectorAll('#dashboardView tbody tr').forEach(row => {
+                const uid = row.dataset.uid || '';
+                const whatsapp = row.dataset.whatsapp || '';
+                const role = row.dataset.role || '';
+                if (!uid && !whatsapp && !role) return;
+                const matchesSearch = !searchTerm || uid.includes(searchTerm) || whatsapp.includes(searchTerm) || role.includes(searchTerm);
+                const matchesRole =
+                    roleFilter === 'all' ||
+                    (roleFilter === 'user' && role === 'user') ||
+                    (roleFilter === 'super_admin' && role === 'super_admin') ||
+                    (roleFilter === 'bd' && role === 'bd') ||
+                    (roleFilter === 'blocked' && (role === 'blocked' || role === 'device_blocked'));
+                row.style.display = (matchesSearch && matchesRole) ? '' : 'none';
+            });
+
+            const selectorMap = {
+                applications: '#applicationsView tbody tr',
+                streams: '#streamsView tbody tr',
+                reports: '#reportsView tbody tr',
+                notifications: '#notificationsView tbody tr',
+                logs: '#logView tbody tr'
+            };
+            const targetSelector = selectorMap[activeTabName];
+            if (targetSelector) {
+                document.querySelectorAll(targetSelector).forEach(row => {
+                    const text = row.textContent.toLowerCase();
+                    row.style.display = (!searchTerm || text.includes(searchTerm)) ? '' : 'none';
+                });
+            }
+        }
+
+        function exportJson() {
+            const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'admin_dashboard_backup.json';
+            a.click();
+            URL.revokeObjectURL(url);
+            toast('JSON ব্যাকআপ ডাউনলোড হয়েছে');
+        }
+
+        function triggerImportJson() { document.getElementById('importJsonInput').click(); }
+
+        function handleImportJson(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const parsed = JSON.parse(String(reader.result || '{}'));
+                    state = migrateState(parsed);
+                    evaluateProbations(true);
+                    saveState();
+                    renderTable();
+                    renderApplications();
+                    renderStreams();
+                    renderReports();
+                    renderNotifications();
+                    renderLogs();
+                    toast('JSON ব্যাকআপ রিস্টোর হয়েছে');
+                } catch (e) {
+                    toast('সঠিক JSON ফাইল নয়');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        function clearLocalData() {
+            if (!confirm('লোকাল ক্যাশ ডেটা মুছে ফেলতে চান?')) return;
+            localStorage.removeItem(STORAGE_KEY);
+            localStorage.removeItem(LEGACY_STORAGE_KEY);
+            state = getEmptyState();
+            renderTable();
+            renderApplications();
+            renderStreams();
+            renderReports();
+            renderNotifications();
+            renderLogs();
+            toast('লোকাল ক্যাশ ক্লিয়ার হয়েছে');
+        }
+
+        window.addEventListener('storage', (e) => {
+            if (e.key === STORAGE_KEY) {
+                loadState();
+                renderNotifications();
+                renderTable();
+                renderApplications();
+                renderKpis();
+            }
+        });
+
+        document.addEventListener('click', (event) => {
+            const searchWrap = event.target.closest('.search-container');
+            const input = document.getElementById('userInput');
+            if (!searchWrap && input.classList.contains('active') && !input.value.trim()) {
+                input.classList.remove('active');
+                syncSearchClear();
+            }
+            if (!event.target.closest('.top-dropdown')) {
+                document.getElementById('roleMenu').classList.remove('show');
+            }
+            if (!event.target.closest('.action-dropdown')) {
+                document.querySelectorAll('#userTableBody tr').forEach(tr => {
+                    tr.classList.remove('dropdown-open');
+                    const m = tr.querySelector('.dropdown-menu');
+                    if (m) m.classList.remove('show');
+                });
+            }
+        });
+
+        window.onclick = (event) => {
+            ['bdModal', 'userModal'].forEach(id => {
+                const m = document.getElementById(id);
+                if (event.target === m) m.style.display = 'none';
+            });
+        };
+
+        document.getElementById('userInput').addEventListener('input', () => {
+            syncSearchClear();
+            applyFilters();
+        });
+
+        if (enforceAdminRouteGuard()) {
+            loadState();
+            evaluateProbations(true);
+            renderTable();
+            renderApplications();
+            renderStreams();
+            renderReports();
+            renderNotifications();
+            renderLogs();
+        }
+    </script>
+</body>
+</html>

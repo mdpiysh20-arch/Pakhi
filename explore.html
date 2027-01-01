@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Explore — Live Hub</title>
+<style>
+  :root {
+    --bg: #f3f4f8;
+    --card: #ffffff;
+    --text: #111827;
+    --muted: #6b7280;
+    --accent: #ffd700;
+    --primary: #ff4757;
+    --live: #e11d48;
+    --live-2: #ff5722;
+    --border: #e5e7eb;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    padding-bottom: 96px;
+  }
+
+  /* Header Top Tabs */
+  .header-tabs {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    padding: 11px 8px;
+    background-color: var(--accent);
+    border-bottom: 1px solid #e5c100;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+  }
+  .header-tabs .tab-btn {
+    padding: 6px 13px;
+    border-radius: 999px;
+    border: none;
+    background: transparent;
+    font-weight: 700;
+    font-size: 13.5px;
+    cursor: pointer;
+    color: #1f2937;
+    text-decoration: none;
+    display: inline-block;
+  }
+  .header-tabs .tab-btn.active {
+    background-color: rgba(255, 255, 255, 0.88);
+    color: #111827;
+  }
+
+  .app-container {
+    max-width: 480px;
+    margin: 0 auto;
+    background: #fff;
+    min-height: calc(100vh - 140px);
+    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+  }
+
+  /* Country Tabs + Inline Search Trigger */
+  .country-bar-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 10px 10px 12px;
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 56px;
+    z-index: 35;
+  }
+  .country-tabs {
+    display: flex;
+    overflow-x: auto;
+    gap: 8px;
+    scrollbar-width: none;
+    flex: 1;
+    min-width: 0;
+  }
+  .country-tabs::-webkit-scrollbar { display: none; }
+  .country-tabs .tab-item {
+    padding: 7px 13px;
+    text-decoration: none;
+    color: #374151;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border-radius: 9999px;
+    background-color: #f3f4f6;
+    border: 1px solid var(--border);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .country-tabs .tab-item.active {
+    color: #fff;
+    background-color: var(--primary);
+    border-color: var(--primary);
+  }
+  .search-icon-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: #f9fafb;
+    color: #111827;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .search-icon-btn.active {
+    background: #111827;
+    color: #fff;
+    border-color: #111827;
+  }
+
+  /* Expandable Search Bar */
+  .search-panel {
+    display: none;
+    padding: 10px 14px 0;
+    background: #fff;
+  }
+  .search-panel.open { display: block; }
+  .search-box-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 0 10px;
+    background: #f9fafb;
+  }
+  .search-box-row input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    padding: 10px 4px;
+    font-size: 13.5px;
+    outline: none;
+    color: var(--text);
+  }
+  .clear-search-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-weight: 700;
+    font-size: 12px;
+    cursor: pointer;
+    padding: 4px 6px;
+  }
+
+  /* Summary Bar */
+  .explore-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 14px 0;
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 700;
+  }
+  .live-pill {
+    background: #ffe4e6;
+    color: #be123c;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+  }
+
+  /* User Grid */
+  .user-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    padding: 12px 14px 16px;
+  }
+  .user-card {
+    position: relative;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+    text-align: center;
+    padding: 12px 8px;
+    text-decoration: none;
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+  }
+  .user-card.is-live {
+    border-color: #fda4af;
+  }
+  .live-dot {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #e11d48;
+  }
+  .user-card img {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+  .avatar-fallback {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: #111827;
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 16px;
+  }
+  .user-name { font-size: 12.5px; font-weight: 700; line-height: 1.25; word-break: break-word; }
+  .user-country { font-size: 10.5px; color: var(--muted); text-transform: uppercase; }
+  .empty-box {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 28px 14px;
+    color: var(--muted);
+    font-size: 13px;
+    background: #f9fafb;
+    border: 1px dashed var(--border);
+    border-radius: 12px;
+  }
+
+  /* Bottom Navigation */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    padding: 8px 6px 10px;
+    box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.08);
+    z-index: 50;
+  }
+  .nav-btn {
+    border: none;
+    background: none;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    color: #4b5563;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 4px 8px;
+    border-radius: 12px;
+  }
+  .nav-btn.live-fab {
+    background: linear-gradient(135deg, var(--live), var(--live-2));
+    color: #fff;
+    padding: 9px 16px;
+    border-radius: 999px;
+    transform: translateY(-10px);
+    box-shadow: 0 8px 18px rgba(225, 29, 72, 0.35);
+  }
+
+  /* Go Live Modal */
+  .live-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .live-modal.open { display: flex; }
+  .live-modal-card {
+    width: 100%;
+    max-width: 360px;
+    background: #fff;
+    border-radius: 18px;
+    padding: 20px;
+  }
+  .live-modal-card h3 { font-size: 17px; margin-bottom: 6px; }
+  .live-modal-card p { font-size: 12.5px; color: var(--muted); margin-bottom: 14px; }
+  .mode-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .mode-link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 14px 10px;
+    border-radius: 14px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 13px;
+    border: 1px solid var(--border);
+    color: var(--text);
+    background: #f9fafb;
+  }
+  .mode-link.primary { background: #ffe4e6; border-color: #fda4af; color: #9f1239; }
+  .close-modal-btn {
+    width: 100%;
+    padding: 9px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: #fff;
+    font-weight: 700;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<!-- Header Top Tabs -->
+<nav class="header-tabs" id="headerTabs">
+  <a href="favorite.html" class="tab-btn">Favorite</a>
+  <a href="popular.html" class="tab-btn">Popular</a>
+  <a href="game.html" class="tab-btn">Game</a>
+  <a href="explore.html" class="tab-btn active">Explore</a>
+</nav>
+
+<div class="app-container">
+  <!-- Country Tabs + SVG Search Icon -->
+  <div class="country-bar-wrap" id="countryBarWrap">
+    <nav class="country-tabs" id="countryTab">
+      <a class="tab-item active" data-country="global">🌐 Global</a>
+      <a class="tab-item" data-country="bangladesh">🇧🇩 Bangladesh</a>
+      <a class="tab-item" data-country="greece">🇬🇷 Greece</a>
+      <a class="tab-item" data-country="brazil">🇧🇷 Brazil</a>
+      <a class="tab-item" data-country="jordan">🇯🇴 Jordan</a>
+      <a class="tab-item" data-country="india">🇮🇳 India</a>
+      <a class="tab-item" data-country="uae">🇦🇪 UAE</a>
+      <a class="tab-item" data-country="syria">🇸🇾 Syria</a>
+      <a class="tab-item" data-country="france">🇫🇷 France</a>
+      <a class="tab-item" data-country="iraq">🇮🇶 Iraq</a>
+      <a class="tab-item" data-country="spain">🇪🇸 Spain</a>
+      <a class="tab-item" data-country="usa">🇺🇸 USA</a>
+      <a class="tab-item" data-country="turkey">🇹🇷 Turkey</a>
+      <a class="tab-item" data-country="egypt">🇪🇬 Egypt</a>
+      <a class="tab-item" data-country="sweden">🇸🇪 Sweden</a>
+      <a class="tab-item" data-country="kuwait">🇰🇼 Kuwait</a>
+      <a class="tab-item" data-country="sudan">🇸🇩 Sudan</a>
+      <a class="tab-item" data-country="nigeria">🇳🇬 Nigeria</a>
+      <a class="tab-item" data-country="malaysia">🇲🇾 Malaysia</a>
+      <a class="tab-item" data-country="saudi">🇸🇦 Saudi Arabia</a>
+      <a class="tab-item" data-country="pakistan">🇵🇰 Pakistan</a>
+    </nav>
+    <button type="button" class="search-icon-btn" id="toggleSearchBtn" aria-label="Search" aria-expanded="false">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="7"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Inline Expandable Search Bar -->
+  <div class="search-panel" id="searchPanel">
+    <div class="search-box-row">
+      <input type="search" id="exploreSearchInput" placeholder="নাম বা ID দিয়ে খুঁজুন..." autocomplete="off">
+      <button type="button" class="clear-search-btn" id="clearSearchBtn">✕</button>
+    </div>
+  </div>
+
+  <!-- Count & Live Status -->
+  <div class="explore-meta">
+    <span id="exploreCountText">0 profiles</span>
+    <span class="live-pill" id="liveCountPill">0 LIVE</span>
+  </div>
+
+  <!-- User Grid (Firebase.js pushes data via ExploreHubBridge) -->
+  <main class="user-grid" id="userGrid"></main>
+</div>
+
+<!-- Bottom Navigation -->
+<nav class="bottom-nav">
+  <a href="favorite.html" class="nav-btn">Home</a>
+  <a href="moment.html" class="nav-btn">Moment</a>
+  <button type="button" class="nav-btn live-fab" id="open-live-modal">● Live</button>
+  <a href="social.html" class="nav-btn">Social</a>
+  <a href="menu.html" class="nav-btn">Menu</a>
+</nav>
+
+<!-- Go Live Modal -->
+<div class="live-modal" id="live-modal" aria-hidden="true">
+  <div class="live-modal-card">
+    <h3>লাইভ শুরু করুন</h3>
+    <p>কোন মোডে রুম খুলতে চান তা নির্বাচন করুন।</p>
+    <div class="mode-options">
+      <a href="room.html?mode=video" class="mode-link primary"><span>📹</span><span>Video Live</span></a>
+      <a href="room.html?mode=audio" class="mode-link"><span>🎙️</span><span>Audio Room</span></a>
+    </div>
+    <button type="button" class="close-modal-btn" id="close-live-modal">বাতিল</button>
+  </div>
+</div>
+
+<script>
+  let selectedCountry = "global";
+  let exploreUsers = [];
+  let isLoading = false;
+
+  const toggleSearchBtn = document.getElementById("toggleSearchBtn");
+  const searchPanel = document.getElementById("searchPanel");
+  const searchInput = document.getElementById("exploreSearchInput");
+  const clearSearchBtn = document.getElementById("clearSearchBtn");
+  const countryBarWrap = document.getElementById("countryBarWrap");
+
+  function setSearchOpen(open) {
+    searchPanel.classList.toggle("open", open);
+    toggleSearchBtn.classList.toggle("active", open);
+    toggleSearchBtn.setAttribute("aria-expanded", String(open));
+    if (open) searchInput.focus();
+  }
+
+  toggleSearchBtn.addEventListener("click", () => {
+    setSearchOpen(!searchPanel.classList.contains("open"));
+  });
+
+  clearSearchBtn.addEventListener("click", () => {
+    searchInput.value = "";
+    renderUserGrid();
+    setSearchOpen(false);
+  });
+
+  searchInput.addEventListener("input", renderUserGrid);
+  searchInput.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      searchInput.value = "";
+      renderUserGrid();
+      setSearchOpen(false);
+    }
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!searchPanel.classList.contains("open")) return;
+    if (!searchPanel.contains(e.target) && !countryBarWrap.contains(e.target)) {
+      setSearchOpen(false);
+    }
+  });
+
+  function safeUrl(url) {
+    if (!url || typeof url !== "string") return "";
+    const trimmed = url.trim();
+    if (trimmed.startsWith("https://") || trimmed.startsWith("http://") || trimmed.startsWith("./") || trimmed.startsWith("/") || trimmed.startsWith("room.html")) {
+      return trimmed;
+    }
+    return "";
+  }
+
+  function renderUserGrid() {
+    const query = (searchInput.value || "").trim().toLowerCase();
+    const grid = document.getElementById("userGrid");
+    const countEl = document.getElementById("exploreCountText");
+    const livePill = document.getElementById("liveCountPill");
+
+    if (isLoading) {
+      countEl.textContent = "Loading...";
+      livePill.textContent = "...";
+      grid.innerHTML = `<div class="empty-box">ডেটা লোড হচ্ছে...</div>`;
+      return;
+    }
+
+    const filtered = exploreUsers.filter(u => {
+      const countryMatch = selectedCountry === "global" || (u.country || "").toLowerCase() === selectedCountry;
+      const queryMatch = !query ||
+        (u.name || "").toLowerCase().includes(query) ||
+        String(u.id || "").toLowerCase().includes(query);
+      return countryMatch && queryMatch;
+    });
+
+    const liveCount = filtered.filter(u => u.status === "online" || u.isLive === true).length;
+    countEl.textContent = `${filtered.length} profiles`;
+    livePill.textContent = `${liveCount} LIVE`;
+
+    if (!filtered.length) {
+      grid.innerHTML = `<div class="empty-box">${query ? "সার্চের সাথে মিলে এমন কোনো প্রোফাইল নেই।" : "এই দেশে এখনো কোনো লাইভ প্রোফাইল নেই।"}</div>`;
+      return;
+    }
+
+    grid.innerHTML = filtered.map(u => {
+      const name = u.name || "User";
+      const initial = name.trim().charAt(0).toUpperCase() || "U";
+      const href = safeUrl(u.href) || `room.html?id=${encodeURIComponent(u.id || "")}`;
+      const avatarUrl = safeUrl(u.avatar);
+      const isLive = u.status === "online" || u.isLive === true;
+      return `
+        <a href="${href}" class="user-card ${isLive ? "is-live" : ""}">
+          ${isLive ? `<span class="live-dot" title="LIVE"></span>` : ""}
+          ${avatarUrl
+            ? `<img src="${avatarUrl}" alt="${name}" onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';">
+               <div class="avatar-fallback" style="display:none;">${initial}</div>`
+            : `<div class="avatar-fallback">${initial}</div>`
+          }
+          <div class="user-name">${name}</div>
+          <div class="user-country">${u.country || "global"}</div>
+        </a>
+      `;
+    }).join("");
+  }
+
+  // Country Tabs
+  const countryTabs = document.querySelectorAll("#countryTab .tab-item");
+  countryTabs.forEach(tab => {
+    tab.addEventListener("click", function (e) {
+      e.preventDefault();
+      countryTabs.forEach(t => t.classList.remove("active"));
+      this.classList.add("active");
+      selectedCountry = (this.dataset.country || "global").toLowerCase();
+      renderUserGrid();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  });
+
+  // Data-only Bridge for Firebase.js
+  window.ExploreHubBridge = {
+    setUsers(users = []) {
+      exploreUsers = Array.isArray(users) ? users : [];
+      isLoading = false;
+      renderUserGrid();
+    },
+    setCountry(country = "global") {
+      selectedCountry = String(country || "global").toLowerCase();
+      countryTabs.forEach(t => t.classList.toggle("active", t.dataset.country === selectedCountry));
+      renderUserGrid();
+    },
+    setLoading(flag = false) {
+      isLoading = Boolean(flag);
+      renderUserGrid();
+    }
+  };
+
+  // Go Live Modal
+  const liveModal = document.getElementById("live-modal");
+  document.getElementById("open-live-modal").addEventListener("click", () => liveModal.classList.add("open"));
+  document.getElementById("close-live-modal").addEventListener("click", () => liveModal.classList.remove("open"));
+  liveModal.addEventListener("click", (e) => {
+    if (e.target === liveModal) liveModal.classList.remove("open");
+  });
+
+  window.addEventListener("DOMContentLoaded", () => {
+    renderUserGrid();
+    document.dispatchEvent(new CustomEvent("explore:ready", { detail: window.ExploreHubBridge }));
+  });
+</script>
+
+<!-- Firebase.js is reserved strictly for data sync; remove if not yet connected -->
+<script src="Firebase.js" type="module"></script>
+</body>
+</html>

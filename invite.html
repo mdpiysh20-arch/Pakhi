@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invite & Rewards Hub</title>
+    <style>
+        :root {
+            --bg: #f3f4f8;
+            --card: #ffffff;
+            --surface: #f8fafc;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: #e5e7eb;
+            --gold: #facc15;
+            --gold-deep: #eab308;
+            --ink: #0f172a;
+            --ok: #16a34a;
+            --warn: #d97706;
+            --live: #e11d48;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Bengali", Arial, sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at top, #fef9c3 0%, var(--bg) 50%);
+            color: var(--text);
+            padding: 16px 14px 32px;
+            min-height: 100vh;
+        }
+
+        body.dark-mode {
+            --bg: #0b1120;
+            --card: #111827;
+            --surface: #1e293b;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --border: #334155;
+            background: radial-gradient(circle at top, #172554 0%, var(--bg) 55%);
+        }
+
+        .wrap {
+            max-width: 440px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 15px;
+            box-shadow: 0 10px 26px rgba(15, 23, 42, 0.06);
+        }
+
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .btn-pill {
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            border-radius: 999px;
+            padding: 7px 12px;
+            font-size: 12.5px;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .sync-tag {
+            background: #e2e8f0;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 999px;
+        }
+
+        .sync-tag.live {
+            background: #dcfce7;
+            color: #166534;
+            border-color: #86efac;
+        }
+
+        .hero {
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            color: #fff;
+            border-radius: 22px;
+            padding: 18px 16px;
+            border: 1px solid rgba(250, 204, 21, 0.35);
+        }
+
+        .hero h1 {
+            font-size: 20px;
+            font-weight: 800;
+            margin-bottom: 5px;
+        }
+
+        .hero h1 span { color: var(--gold); }
+
+        .hero p {
+            font-size: 12.5px;
+            color: #cbd5e1;
+            line-height: 1.45;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        .kpi {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 14px;
+            padding: 10px 8px;
+            text-align: center;
+        }
+
+        .kpi strong {
+            display: block;
+            font-size: 16px;
+            color: var(--gold);
+        }
+
+        .kpi span {
+            font-size: 11px;
+            color: #e2e8f0;
+        }
+
+        .sec-title {
+            font-size: 14.5px;
+            font-weight: 800;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .code-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            background: var(--surface);
+            border: 1px dashed var(--gold-deep);
+            border-radius: 14px;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+        }
+
+        .code-val {
+            font-weight: 800;
+            font-size: 15px;
+            letter-spacing: 0.06em;
+        }
+
+        .link-preview {
+            font-size: 12px;
+            color: var(--muted);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 9px 11px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            margin-bottom: 10px;
+        }
+
+        .btn-gold {
+            border: none;
+            background: linear-gradient(135deg, var(--gold), var(--gold-deep));
+            color: var(--ink);
+            font-weight: 800;
+            font-size: 12.5px;
+            padding: 8px 13px;
+            border-radius: 11px;
+            cursor: pointer;
+        }
+
+        .btn-gold:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .share-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        .share-btn {
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            border-radius: 14px;
+            padding: 10px 6px;
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .tabs {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            background: var(--surface);
+            padding: 5px;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+        }
+
+        .tab-btn {
+            border: none;
+            background: transparent;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 800;
+            padding: 8px 4px;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        .tab-btn.active {
+            background: var(--card);
+            color: var(--text);
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+        }
+
+        .row-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 11px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .row-item:last-child { border-bottom: none; }
+
+        .row-title { font-size: 13.5px; font-weight: 800; }
+        .row-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: var(--surface);
+            border-radius: 999px;
+            overflow: hidden;
+            margin-top: 6px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--gold-deep), var(--ok));
+        }
+
+        .pill-status {
+            font-size: 11px;
+            font-weight: 800;
+            padding: 4px 9px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        .pill-ok { background: #dcfce7; color: #166534; }
+        .pill-warn { background: #fef3c7; color: #92400e; }
+
+        .bind-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .bind-input {
+            flex: 1;
+            padding: 10px 12px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            font-size: 13px;
+            outline: none;
+        }
+
+        details {
+            border-bottom: 1px solid var(--border);
+            padding: 9px 0;
+        }
+        details:last-child { border-bottom: none; }
+        summary {
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        details p {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 5px;
+            line-height: 1.5;
+        }
+
+        .empty-msg {
+            text-align: center;
+            padding: 20px 10px;
+            font-size: 12.5px;
+            color: var(--muted);
+        }
+
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: 24px;
+            transform: translateX(-50%) translateY(16px);
+            background: #0f172a;
+            color: #fff;
+            padding: 9px 15px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 700;
+            opacity: 0;
+            transition: all 0.2s ease;
+            z-index: 200;
+        }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <div class="top-bar">
+        <a href="menu.html" class="btn-pill">‹ Menu</a>
+        <div style="display:flex;gap:6px;align-items:center;">
+            <span class="sync-tag" id="modeBadge">WAITING SYNC</span>
+            <button type="button" class="btn-pill" id="langToggle">EN / বাং</button>
+        </div>
+    </div>
+
+    <section class="hero">
+        <h1>বন্ধু ইনভাইট করুন, <span>কয়েন জিতুন</span></h1>
+        <p>আপনার কোড দিয়ে বন্ধু জয়েন করলে ও প্রথম টাস্ক শেষ করলে আপনি ও বন্ধু—উভয়েই বোনাস কয়েন পাবেন।</p>
+        <div class="kpi-grid">
+            <div class="kpi"><strong id="kpiInvites">0</strong><span>মোট ইনভাইট</span></div>
+            <div class="kpi"><strong id="kpiActive">0</strong><span>সক্রিয় বন্ধু</span></div>
+            <div class="kpi"><strong id="kpiCoins">0</strong><span>আয়কৃত কয়েন</span></div>
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="sec-title">
+            <span>আপনার রেফারেল কোড ও লিংক</span>
+            <span style="font-size:11.5px;color:var(--muted);" id="tierLabel">Tier: -</span>
+        </div>
+        <div class="code-box">
+            <span class="code-val" id="refCode">---</span>
+            <button type="button" class="btn-gold" id="copyCodeBtn">কপি কোড</button>
+        </div>
+        <div class="link-preview" id="refLink">-</div>
+        <div class="share-grid">
+            <button type="button" class="share-btn" data-share="WhatsApp">💬<span>WhatsApp</span></button>
+            <button type="button" class="share-btn" data-share="Telegram">✈️<span>Telegram</span></button>
+            <button type="button" class="share-btn" data-share="Facebook">📘<span>Facebook</span></button>
+            <button type="button" class="share-btn" data-share="Copy Link">🔗<span>Copy Link</span></button>
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="sec-title"><span>কারও কোড ব্যবহার করেছেন?</span></div>
+        <div class="bind-row">
+            <input type="text" class="bind-input" id="bindInput" placeholder="রেফারেল কোড লিখুন">
+            <button type="button" class="btn-gold" id="bindBtn">Apply</button>
+        </div>
+        <p class="row-sub" id="bindStatus" style="margin-top:6px;">একবার কোড বাইন্ড হলে আর পরিবর্তন করা যাবে না।</p>
+    </section>
+
+    <div class="tabs" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="tasks">মাইলস্টোন</button>
+        <button type="button" class="tab-btn" data-tab="friends">বন্ধুরা</button>
+        <button type="button" class="tab-btn" data-tab="board">লিডারবোর্ড</button>
+        <button type="button" class="tab-btn" data-tab="history">হিস্ট্রি</button>
+    </div>
+
+    <section class="card" id="tabPanel"></section>
+
+    <section class="card">
+        <div class="sec-title"><span>নিয়ম ও সাধারণ প্রশ্ন</span></div>
+        <details open>
+            <summary>কখন বোনাস কয়েন যোগ হয়?</summary>
+            <p>বন্ধু সাইন-আপ করে প্রোফাইল ভেরিফাই করলে এবং নির্ধারিত সময় লাইভ/অডিও রুমে থাকলে রিওয়ার্ড আনলক হয়।</p>
+        </details>
+        <details>
+            <summary>ভুয়া বা ডুপ্লিকেট অ্যাকাউন্টে কী হয়?</summary>
+            <p>একই ডিভাইস বা সন্দেহজনক রেফারেল সিস্টেম স্বয়ংক্রিয়ভাবে Pending/Flagged হিসেবে আটকে দেয়।</p>
+        </details>
+    </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+    const PREFS_KEY = "menu_prefs_v1";
+    let isSynced = false;
+    let currentTab = "tasks";
+    let lang = "bn";
+
+    let state = {
+        code: "",
+        tier: "",
+        invites: 0,
+        active: 0,
+        coins: 0,
+        boundCode: "",
+        tasks: [],
+        friends: [],
+        board: [],
+        history: []
+    };
+
+    const toastEl = document.getElementById("toast");
+    const panelEl = document.getElementById("tabPanel");
+
+    function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => toastEl.classList.remove("show"), 2000);
+    }
+
+    function applyPrefs() {
+        try {
+            const prefs = JSON.parse(localStorage.getItem(PREFS_KEY) || "{}");
+            document.body.classList.toggle("dark-mode", Boolean(prefs.darkMode));
+            if (prefs.lang === "en" || prefs.lang === "bn") lang = prefs.lang;
+        } catch {}
+    }
+
+    function syncHeader() {
+        document.getElementById("kpiInvites").textContent = Number(state.invites) || 0;
+        document.getElementById("kpiActive").textContent = Number(state.active) || 0;
+        document.getElementById("kpiCoins").textContent = (Number(state.coins) || 0).toLocaleString();
+        document.getElementById("refCode").textContent = state.code || "---";
+        document.getElementById("tierLabel").textContent = `Tier: ${state.tier || "-"}`;
+        document.getElementById("refLink").textContent = state.code
+            ? `${location.origin}/login.html?ref=${encodeURIComponent(state.code)}`
+            : "-";
+
+        const badge = document.getElementById("modeBadge");
+        badge.textContent = isSynced ? "LIVE SYNC" : "WAITING SYNC";
+        badge.classList.toggle("live", isSynced);
+
+        const bindInput = document.getElementById("bindInput");
+        const bindBtn = document.getElementById("bindBtn");
+        const bindStatus = document.getElementById("bindStatus");
+        if (state.boundCode) {
+            bindInput.value = state.boundCode;
+            bindInput.disabled = true;
+            bindBtn.disabled = true;
+            bindStatus.textContent = `কোড বাইন্ড হয়েছে: ${state.boundCode}`;
+        }
+    }
+
+    function renderPanel() {
+        if (currentTab === "tasks") {
+            if (!state.tasks.length) {
+                panelEl.innerHTML = `<div class="empty-msg">কোনো মাইলস্টোন ডাটা নেই।</div>`;
+                return;
+            }
+            panelEl.innerHTML = state.tasks.map(t => {
+                const target = Math.max(1, Number(t.target) || 1);
+                const cur = Number(t.cur) || 0;
+                const pct = Math.min(100, Math.round((cur / target) * 100));
+                const canClaim = cur >= target && !t.claimed;
+                return `
+                    <div class="row-item">
+                        <div style="flex:1;">
+                            <div class="row-title">${t.title}</div>
+                            <div class="row-sub">${cur}/${target} · রিওয়ার্ড ${Number(t.reward) || 0} কয়েন</div>
+                            <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+                        </div>
+                        ${t.claimed
+                            ? `<span class="pill-status pill-ok">Claimed</span>`
+                            : `<button type="button" class="btn-gold" data-claim="${t.id}" ${canClaim ? "" : "disabled"}>Claim</button>`}
+                    </div>
+                `;
+            }).join("");
+        } else if (currentTab === "friends") {
+            if (!state.friends.length) {
+                panelEl.innerHTML = `<div class="empty-msg">এখনো কোনো রেফারেল বন্ধু নেই।</div>`;
+                return;
+            }
+            panelEl.innerHTML = state.friends.map(f => `
+                <div class="row-item">
+                    <div>
+                        <div class="row-title">${f.name} <span class="row-sub">(${f.uid || "-"})</span></div>
+                        <div class="row-sub">Bonus: ${f.bonus || 0} coins</div>
+                    </div>
+                    <span class="pill-status ${f.status === "Qualified" ? "pill-ok" : "pill-warn"}">${f.status || "Pending"}</span>
+                </div>
+            `).join("");
+        } else if (currentTab === "board") {
+            if (!state.board.length) {
+                panelEl.innerHTML = `<div class="empty-msg">লিডারবোর্ড ডাটা পাওয়া যায়নি।</div>`;
+                return;
+            }
+            panelEl.innerHTML = state.board.map(b => `
+                <div class="row-item">
+                    <div>
+                        <div class="row-title">#${b.rank} ${b.name}</div>
+                        <div class="row-sub">${b.count || 0} invites</div>
+                    </div>
+                    <span class="pill-status pill-ok">${b.reward || 0} coins</span>
+                </div>
+            `).join("");
+        } else {
+            if (!state.history.length) {
+                panelEl.innerHTML = `<div class="empty-msg">কোনো রিওয়ার্ড হিস্ট্রি নেই।</div>`;
+                return;
+            }
+            panelEl.innerHTML = state.history.map(h => `
+                <div class="row-item">
+                    <div>
+                        <div class="row-title">${h.title}</div>
+                        <div class="row-sub">${h.time || ""}</div>
+                    </div>
+                    <strong style="color:var(--ok);font-size:13px;">${h.amount || ""}</strong>
+                </div>
+            `).join("");
+        }
+    }
+
+    document.getElementById("copyCodeBtn").onclick = async () => {
+        if (!state.code) return showToast("রেফারেল কোড এখনো সিঙ্ক হয়নি");
+        try { await navigator.clipboard.writeText(state.code); } catch {}
+        showToast("রেফারেল কোড কপি হয়েছে");
+    };
+
+    document.querySelectorAll(".share-btn").forEach(btn => {
+        btn.onclick = async () => {
+            const channel = btn.dataset.share;
+            const link = document.getElementById("refLink").textContent;
+            if (!state.code || link === "-") return showToast("ইনভাইট লিংক এখনো সিঙ্ক হয়নি");
+            if (channel === "Copy Link") {
+                try { await navigator.clipboard.writeText(link); } catch {}
+                showToast("ইনভাইট লিংক কপি হয়েছে");
+                return;
+            }
+            if (typeof window.__onInviteShare === "function") {
+                window.__onInviteShare(channel, link, state.code);
+            } else {
+                showToast("ব্যাকএন্ড শেয়ার হুক যুক্ত করুন");
+            }
+        };
+    });
+
+    document.getElementById("bindBtn").onclick = async () => {
+        const val = document.getElementById("bindInput").value.trim().toUpperCase();
+        if (!val || val === state.code) return showToast("সঠিক রেফারেল কোড দিন");
+        if (typeof window.__onBindInviteCode !== "function") {
+            return showToast("ব্যাকএন্ড __onBindInviteCode যুক্ত করুন");
+        }
+        const btn = document.getElementById("bindBtn");
+        btn.disabled = true;
+        try {
+            const res = await window.__onBindInviteCode(val);
+            if (res && typeof res === "object") {
+                window.__setInviteData(res);
+            } else {
+                state.boundCode = val;
+                syncHeader();
+            }
+            showToast("রেফারেল কোড যুক্ত হয়েছে");
+        } catch {
+            btn.disabled = false;
+            showToast("কোড যুক্ত করা যায়নি");
+        }
+    };
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.onclick = () => {
+            currentTab = btn.dataset.tab;
+            document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
+            renderPanel();
+        };
+    });
+
+    panelEl.addEventListener("click", async (e) => {
+        const btn = e.target.closest("[data-claim]");
+        if (!btn) return;
+        const task = state.tasks.find(t => t.id === btn.dataset.claim);
+        if (!task || task.claimed || (Number(task.cur) || 0) < (Number(task.target) || 1)) return;
+        if (typeof window.__onClaimMilestone !== "function") {
+            return showToast("ব্যাকএন্ড __onClaimMilestone যুক্ত করুন");
+        }
+
+        btn.disabled = true;
+        try {
+            const res = await window.__onClaimMilestone(task.id);
+            if (res && typeof res === "object") {
+                window.__setInviteData(res);
+            }
+            showToast("ক্লেইম সফল হয়েছে");
+        } catch {
+            btn.disabled = false;
+            showToast("ক্লেইম ব্যর্থ হয়েছে");
+        }
+    });
+
+    document.getElementById("langToggle").onclick = () => {
+        lang = lang === "bn" ? "en" : "bn";
+        document.documentElement.lang = lang;
+        showToast(lang === "bn" ? "বাংলা সক্রিয়" : "English active");
+    };
+
+    // Backend integration hook
+    window.__setInviteData = (payload = {}) => {
+        isSynced = true;
+        state = {
+            ...state,
+            ...payload,
+            tasks: Array.isArray(payload.tasks) ? payload.tasks : state.tasks,
+            friends: Array.isArray(payload.friends) ? payload.friends : state.friends,
+            board: Array.isArray(payload.board) ? payload.board : state.board,
+            history: Array.isArray(payload.history) ? payload.history : state.history
+        };
+        syncHeader();
+        renderPanel();
+    };
+
+    applyPrefs();
+    syncHeader();
+    renderPanel();
+</script>
+</body>
+</html>

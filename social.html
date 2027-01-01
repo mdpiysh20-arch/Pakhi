@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Social — Inbox & Alerts</title>
+<style>
+  :root {
+    --bg: #f3f4f8;
+    --card: #ffffff;
+    --surface: #f8fafc;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e5e7eb;
+    --gold: #facc15;
+    --gold-deep: #eab308;
+    --live: #e11d48;
+    --live-2: #ff5722;
+    --accent-soft: #fffbeb;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+
+  body {
+    min-height: 100vh;
+    background: radial-gradient(circle at top, var(--accent-soft) 0%, var(--bg) 45%);
+    color: var(--text);
+    padding-bottom: 96px;
+    overflow-x: hidden;
+  }
+
+  body.dark-mode {
+    --bg: #0b1120;
+    --card: #111827;
+    --surface: #1e293b;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --border: #334155;
+    --accent-soft: #172554;
+    background: radial-gradient(circle at top, var(--accent-soft) 0%, var(--bg) 52%);
+  }
+
+  .top-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .header-title { font-size: 18px; font-weight: 800; }
+
+  .header-right { display: flex; align-items: center; gap: 6px; }
+
+  .header-pill {
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+
+  .wrap { max-width: 460px; margin: 0 auto; padding: 12px 14px; }
+
+  .seg-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 5px;
+    margin-bottom: 12px;
+  }
+
+  .seg-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 800;
+    padding: 9px 6px;
+    border-radius: 10px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+
+  .seg-btn.active {
+    background: #0f172a;
+    color: var(--gold);
+  }
+
+  .seg-badge {
+    background: var(--live);
+    color: #fff;
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 999px;
+  }
+
+  .note-card {
+    background: linear-gradient(135deg, #0f172a, #1e293b);
+    color: #f8fafc;
+    border-radius: 16px;
+    padding: 11px 14px;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .note-card strong { color: var(--gold); font-size: 13px; display: block; }
+  .note-card span { font-size: 11.5px; color: #cbd5e1; }
+
+  .lock-banner {
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fcd34d;
+    border-radius: 14px;
+    padding: 10px 13px;
+    margin-bottom: 12px;
+    font-size: 12px;
+    font-weight: 700;
+    display: none;
+  }
+  .lock-banner.show { display: block; }
+
+  .mini-action {
+    border: 1px solid rgba(250, 204, 21, 0.45);
+    background: rgba(250, 204, 21, 0.14);
+    color: var(--gold);
+    border-radius: 999px;
+    padding: 6px 10px;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .toolbar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .search-input {
+    flex: 1;
+    min-width: 0;
+    padding: 10px 13px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    font-size: 13px;
+    outline: none;
+  }
+
+  .filter-btn {
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    padding: 0 13px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .filter-btn.active {
+    background: #0f172a;
+    color: var(--gold);
+    border-color: #0f172a;
+  }
+
+  .list-box {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .row-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .row-card.clickable { cursor: pointer; transition: transform 0.14s ease, border-color 0.14s ease; }
+  .row-card.clickable:hover { transform: translateY(-1px); border-color: var(--gold-deep); }
+  .row-card.official-unread { border-color: #93c5fd; background: linear-gradient(180deg, #eff6ff 0%, var(--card) 70%); }
+  body.dark-mode .row-card.official-unread { background: linear-gradient(180deg, rgba(37, 99, 235, 0.18) 0%, var(--card) 75%); }
+
+  .row-left { display: flex; align-items: center; gap: 11px; min-width: 0; flex: 1; }
+
+  .avatar-wrap { position: relative; flex-shrink: 0; }
+  .avatar {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #fde047, #fb7185);
+    color: #0f172a;
+    font-weight: 800;
+    display: grid;
+    place-items: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .avatar.official { background: linear-gradient(135deg, #38bdf8, #2563eb); color: #fff; }
+
+  .online-dot {
+    position: absolute;
+    right: 1px;
+    bottom: 1px;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #16a34a;
+    border: 2px solid var(--card);
+  }
+  .online-dot.live { background: var(--live); }
+
+  .row-meta { min-width: 0; }
+  .row-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .row-name { font-size: 14.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row-uid { font-size: 11px; color: var(--muted); font-weight: 600; flex-shrink: 0; }
+  .row-preview { font-size: 12.5px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
+  .row-card.clickable .row-preview { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .row-right { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; flex-shrink: 0; }
+  .row-time { font-size: 11px; color: var(--muted); }
+
+  .unread-badge {
+    background: var(--live);
+    color: #fff;
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 999px;
+  }
+
+  .level-chip {
+    background: #dbeafe;
+    color: #1e40af;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 999px;
+  }
+
+  .live-chip {
+    text-decoration: none;
+    background: #ffe4e6;
+    color: #be123c;
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 999px;
+  }
+
+  .follow-btn {
+    border: none;
+    border-radius: 999px;
+    padding: 7px 12px;
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+    background: linear-gradient(135deg, var(--gold), var(--gold-deep));
+    color: #0f172a;
+  }
+  .follow-btn.mutual {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  .empty-box {
+    background: var(--card);
+    border: 1px dashed var(--border);
+    border-radius: 18px;
+    padding: 28px 18px;
+    text-align: center;
+  }
+  .empty-box strong { display: block; font-size: 15px; margin-bottom: 6px; }
+  .empty-box p { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 84px;
+    transform: translateX(-50%) translateY(14px);
+    opacity: 0;
+    background: #0f172a;
+    color: #fff;
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    z-index: 200;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* Chat Modal */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.6);
+    backdrop-filter: blur(4px);
+    z-index: 120;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+  .modal-backdrop.open { display: flex; }
+
+  .modal-card {
+    width: 100%;
+    max-width: 420px;
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    max-height: 82vh;
+  }
+
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .modal-head h3 { font-size: 16px; font-weight: 800; }
+  .modal-head small { color: var(--muted); font-size: 11.5px; display: block; }
+
+  .close-btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    font-size: 18px;
+    cursor: pointer;
+  }
+
+  .thread-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background: var(--surface);
+  }
+
+  .msg-bubble {
+    max-width: 80%;
+    padding: 9px 12px;
+    border-radius: 14px;
+    font-size: 13.5px;
+    line-height: 1.45;
+    word-break: break-word;
+  }
+  .msg-bubble.me {
+    align-self: flex-end;
+    background: linear-gradient(135deg, var(--gold), var(--gold-deep));
+    color: #0f172a;
+    font-weight: 600;
+  }
+  .msg-bubble.peer {
+    align-self: flex-start;
+    background: var(--card);
+    border: 1px solid var(--border);
+  }
+
+  .thread-footer {
+    display: flex;
+    gap: 8px;
+    padding: 12px 14px;
+    border-top: 1px solid var(--border);
+    background: var(--card);
+  }
+  .thread-input {
+    flex: 1;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 13.5px;
+    outline: none;
+  }
+  .send-btn {
+    border: none;
+    border-radius: 12px;
+    padding: 0 15px;
+    background: #0f172a;
+    color: var(--gold);
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .send-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .live-card { padding: 18px; }
+  .live-card p { font-size: 12.5px; color: var(--muted); margin-bottom: 12px; }
+  .mode-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .mode-link {
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    padding: 13px 10px; border-radius: 14px; text-decoration: none;
+    font-weight: 700; font-size: 13px; border: 1px solid var(--border);
+    color: var(--text); background: var(--surface);
+  }
+  .mode-link.primary { background: #ffe4e6; border-color: #fda4af; color: #9f1239; }
+  .close-modal-btn {
+    width: 100%; padding: 9px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--surface);
+    color: var(--text); font-weight: 700; cursor: pointer;
+  }
+
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.96);
+    border-top: 1px solid var(--border);
+    padding: 8px 6px 10px;
+    z-index: 50;
+  }
+  body.dark-mode .bottom-nav { background: rgba(17, 24, 39, 0.96); }
+
+  .nav-btn {
+    border: none;
+    background: none;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    color: #4b5563;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 4px 8px;
+    border-radius: 12px;
+  }
+  body.dark-mode .nav-btn { color: #cbd5e1; }
+  .nav-btn.active { color: #111827; background: #fef9c3; }
+  body.dark-mode .nav-btn.active { color: #facc15; background: rgba(250, 204, 21, 0.14); }
+
+  .nav-btn.live-fab {
+    background: linear-gradient(135deg, var(--live), var(--live-2));
+    color: #fff;
+    padding: 9px 16px;
+    border-radius: 999px;
+    transform: translateY(-10px);
+    box-shadow: 0 6px 16px rgba(225, 29, 72, 0.28);
+    line-height: 1;
+  }
+</style>
+</head>
+<body>
+
+<header class="top-header">
+  <div class="header-title">Social Inbox</div>
+  <div class="header-right">
+    <span class="header-pill" id="levelPill">Lv. 1</span>
+    <span class="header-pill" id="headerCountPill">Friends: 0</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="seg-tabs" id="socialTabs">
+    <button type="button" class="seg-btn active" data-tab="chats">
+      <span>Chat Box</span>
+      <span class="seg-badge" id="chatBadge" style="display:none;">0</span>
+    </button>
+    <button type="button" class="seg-btn" data-tab="followers">
+      <span>Followers</span>
+      <span class="seg-badge" id="followerBadge" style="display:none;">0</span>
+    </button>
+    <button type="button" class="seg-btn" data-tab="official">
+      <span>Official</span>
+      <span class="seg-badge" id="officialBadge" style="display:none;">0</span>
+    </button>
+  </div>
+
+  <div class="lock-banner" id="inboxLockBanner"></div>
+
+  <section class="note-card">
+    <div>
+      <strong id="noteTitle">Chat Box (Mutual Only)</strong>
+      <span id="noteSub">লেভেল ৫ হলে ইনবক্স সক্রিয় হবে — শুধু মিউচুয়াল ফলোদের মেসেজ দেখাবে।</span>
+    </div>
+    <button type="button" class="mini-action" id="markReadBtn" style="display:none;">Mark Read</button>
+  </section>
+
+  <div class="toolbar" id="toolbar">
+    <input type="text" class="search-input" id="searchInput" placeholder="নাম বা ID দিয়ে খুঁজুন...">
+    <button type="button" class="filter-btn" id="unreadFilterBtn">Unread</button>
+  </div>
+
+  <ul class="list-box" id="listBox"></ul>
+</main>
+
+<!-- Chat Thread Modal -->
+<div class="modal-backdrop" id="chatModal" aria-hidden="true">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div>
+        <h3 id="chatPeerName">Chat</h3>
+        <small id="chatPeerSub">ID: —</small>
+      </div>
+      <button type="button" class="close-btn" id="closeChatBtn">&times;</button>
+    </div>
+    <div class="thread-body" id="threadBody"></div>
+    <div class="thread-footer">
+      <input type="text" class="thread-input" id="threadInput" placeholder="মেসেজ লিখুন...">
+      <button type="button" class="send-btn" id="sendMsgBtn">Send</button>
+    </div>
+  </div>
+</div>
+
+<!-- Live Modal -->
+<div class="modal-backdrop" id="live-modal" aria-hidden="true">
+  <div class="modal-card live-card">
+    <div class="modal-head" style="padding:0 0 10px;margin-bottom:12px;">
+      <h3>লাইভ শুরু করুন</h3>
+      <button type="button" class="close-btn" id="close-live-modal">&times;</button>
+    </div>
+    <p>কোন মোডে রুম খুলতে চান তা নির্বাচন করুন।</p>
+    <div class="mode-options">
+      <a href="room.html?mode=video" class="mode-link primary"><span>📹</span><span>Video Live</span></a>
+      <a href="room.html?mode=audio" class="mode-link"><span>🎙️</span><span>Audio Room</span></a>
+    </div>
+    <button type="button" class="close-modal-btn" id="cancel-live-modal">বাতিল</button>
+  </div>
+</div>
+
+<!-- Bottom Navigation Bar -->
+<nav class="bottom-nav">
+  <a href="favorite.html" class="nav-btn">Home</a>
+  <a href="moment.html" class="nav-btn">Moment</a>
+  <button type="button" class="nav-btn live-fab" id="open-live-modal">● Live</button>
+  <a href="social.html" class="nav-btn active">Social</a>
+  <a href="menu.html" class="nav-btn">Menu</a>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const PREFS_KEY = "menu_user_prefs_v1";
+  const ADMIN_STORAGE_KEY = "admin_dashboard_complete_v2";
+  const DM_STORAGE_KEY = "social_dm_threads_v1";
+  const MIN_INBOX_LEVEL = 5;
+
+  // Backend Control Contract (switch to "backend" when Firebase/API is wired)
+  const socialBackendConfig = {
+    mode: "local", // "local" | "backend"
+    authority: "client", // "client" | "server"
+    serverInboxUnlocked: null // boolean when server enforces level/eligibility
+  };
+
+  function loadPrefs() {
+    try { return JSON.parse(localStorage.getItem(PREFS_KEY) || "{}"); }
+    catch { return {}; }
+  }
+
+  let prefs = loadPrefs();
+  function applyPrefsTheme() {
+    prefs = loadPrefs();
+    document.body.classList.toggle("dark-mode", Boolean(prefs.darkMode));
+  }
+  applyPrefsTheme();
+
+  function detectCurrentUid() {
+    return (
+      localStorage.getItem("current_user_uid") ||
+      localStorage.getItem("active_uid") ||
+      prefs.uid ||
+      ""
+    ).trim();
+  }
+
+  function detectCurrentLevel() {
+    const raw =
+      localStorage.getItem("current_user_level") ||
+      localStorage.getItem("active_user_level") ||
+      prefs.level ||
+      1;
+    const num = Number(raw);
+    return Number.isFinite(num) && num > 0 ? Math.floor(num) : 1;
+  }
+
+  let currentUser = {
+    uid: detectCurrentUid(),
+    name: prefs.name || "",
+    level: detectCurrentLevel()
+  };
+  let activeTab = "chats";
+  let onlyUnread = false;
+  let activePeer = null;
+
+  let inboxItems = [];
+  let followerAlerts = [];
+  let officialAlerts = [];
+  let threads = {};
+
+  function isBackendControlled() {
+    return socialBackendConfig.mode === "backend" || socialBackendConfig.authority === "server";
+  }
+
+  function canUseInbox() {
+    if (typeof socialBackendConfig.serverInboxUnlocked === "boolean") {
+      return socialBackendConfig.serverInboxUnlocked;
+    }
+    return (Number(currentUser.level) || 1) >= MIN_INBOX_LEVEL;
+  }
+
+  function buildThreadKey(uidA, uidB) {
+    const a = String(uidA || "guest").trim();
+    const b = String(uidB || "").trim();
+    return [a, b].sort().join("__");
+  }
+
+  function readDmStore() {
+    try {
+      const raw = localStorage.getItem(DM_STORAGE_KEY);
+      const parsed = raw ? JSON.parse(raw) : {};
+      return {
+        threads: parsed.threads && typeof parsed.threads === "object" ? parsed.threads : {},
+        inbox: Array.isArray(parsed.inbox) ? parsed.inbox : [],
+        followers: Array.isArray(parsed.followers) ? parsed.followers : []
+      };
+    } catch {
+      return { threads: {}, inbox: [], followers: [] };
+    }
+  }
+
+  function writeDmStore() {
+    if (isBackendControlled()) return;
+    try {
+      const existing = readDmStore();
+      const mergedThreads = { ...existing.threads };
+      const me = currentUser.uid || "guest";
+
+      Object.keys(threads).forEach(peerUid => {
+        const key = buildThreadKey(me, peerUid);
+        mergedThreads[key] = Array.isArray(threads[peerUid]) ? threads[peerUid] : [];
+      });
+
+      localStorage.setItem(DM_STORAGE_KEY, JSON.stringify({
+        threads: mergedThreads,
+        inbox: inboxItems,
+        followers: followerAlerts
+      }));
+    } catch {}
+  }
+
+  function syncDmFromStorage() {
+    if (isBackendControlled()) return;
+    const store = readDmStore();
+    const me = currentUser.uid || "guest";
+    const nextThreads = {};
+
+    Object.entries(store.threads || {}).forEach(([key, msgs]) => {
+      const parts = String(key).split("__");
+      if (parts.length === 2) {
+        if (parts[0] === me) nextThreads[parts[1]] = Array.isArray(msgs) ? msgs : [];
+        else if (parts[1] === me) nextThreads[parts[0]] = Array.isArray(msgs) ? msgs : [];
+      }
+    });
+
+    if (Object.keys(nextThreads).length) threads = nextThreads;
+    if (store.inbox.length && !inboxItems.length) inboxItems = store.inbox;
+    if (store.followers.length && !followerAlerts.length) followerAlerts = store.followers;
+  }
+
+  function readAdminState() {
+    try {
+      const raw = localStorage.getItem(ADMIN_STORAGE_KEY);
+      const parsed = raw ? JSON.parse(raw) : {};
+      return {
+        ...parsed,
+        notifications: Array.isArray(parsed.notifications) ? parsed.notifications : []
+      };
+    } catch {
+      return { notifications: [] };
+    }
+  }
+
+  function writeAdminState(nextState) {
+    try {
+      localStorage.setItem(ADMIN_STORAGE_KEY, JSON.stringify(nextState));
+    } catch {}
+  }
+
+  function syncOfficialFromAdminStorage() {
+    if (isBackendControlled()) return;
+    const adminState = readAdminState();
+    const uid = String(currentUser.uid || "").trim();
+    const list = adminState.notifications.filter(n => {
+      if (!n || n.channel !== "official") return false;
+      if (n.targetUid === "all") return true;
+      return uid ? String(n.targetUid) === uid : false;
+    });
+
+    officialAlerts = list.map(n => ({
+      id: n.id,
+      targetUid: n.targetUid,
+      level: n.level || 0,
+      category: n.category || "official",
+      title: n.title || "Official Notice",
+      message: n.message || "",
+      time: n.createdAt || n.time || "",
+      read: Boolean(n.read)
+    }));
+  }
+
+  function persistOfficialReadState(idsOrAll, uid = currentUser.uid, forceReadValue = true) {
+    const adminState = readAdminState();
+    const targetSet = Array.isArray(idsOrAll) ? new Set(idsOrAll) : null;
+    const u = String(uid || "").trim();
+    let changed = false;
+
+    adminState.notifications = adminState.notifications.map(n => {
+      if (!n || n.channel !== "official") return n;
+      const matchesUser = n.targetUid === "all" || (u ? String(n.targetUid) === u : false);
+      const matchesId = targetSet ? targetSet.has(n.id) : matchesUser;
+      if (matchesId && Boolean(n.read) !== Boolean(forceReadValue)) {
+        changed = true;
+        return { ...n, read: Boolean(forceReadValue) };
+      }
+      return n;
+    });
+
+    if (changed) writeAdminState(adminState);
+  }
+
+  window.addEventListener("storage", (e) => {
+    if (e.key === PREFS_KEY || e.key === "current_user_level") {
+      applyPrefsTheme();
+      currentUser.level = detectCurrentLevel();
+      renderActiveTab();
+    } else if (e.key === ADMIN_STORAGE_KEY && !isBackendControlled()) {
+      syncOfficialFromAdminStorage();
+      renderActiveTab();
+    } else if (e.key === DM_STORAGE_KEY && !isBackendControlled()) {
+      syncDmFromStorage();
+      if (activePeer) renderThread(activePeer.uid);
+      renderActiveTab();
+    }
+  });
+
+  const listBoxEl = document.getElementById("listBox");
+  const searchInputEl = document.getElementById("searchInput");
+  const unreadFilterBtn = document.getElementById("unreadFilterBtn");
+  const markReadBtn = document.getElementById("markReadBtn");
+  const lockBannerEl = document.getElementById("inboxLockBanner");
+  const toastEl = document.getElementById("toast");
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => toastEl.classList.remove("show"), 2000);
+  }
+
+  function escapeText(v) {
+    const div = document.createElement("div");
+    div.textContent = String(v ?? "");
+    return div.innerHTML;
+  }
+
+  function isMutual(item) {
+    if (!item) return false;
+    if (typeof item.isMutual === "boolean") return item.isMutual;
+    return Boolean(item.following && item.followedBy);
+  }
+
+  function emitStateChange(reason) {
+    if (typeof window.__onSocialStateChange === "function") {
+      window.__onSocialStateChange({
+        reason,
+        mode: socialBackendConfig.mode,
+        user: { ...currentUser },
+        activeTab
+      });
+    }
+  }
+
+  function updateBadges() {
+    const mutualList = inboxItems.filter(isMutual);
+    const chatUnread = mutualList.reduce((sum, x) => sum + (Number(x.unread) || 0), 0);
+    const newFollowers = followerAlerts.filter(x => x.isNew && !x.isMutual).length;
+    const officialUnread = officialAlerts.filter(x => !x.read).length;
+
+    const chatBadge = document.getElementById("chatBadge");
+    const followerBadge = document.getElementById("followerBadge");
+    const officialBadge = document.getElementById("officialBadge");
+
+    chatBadge.textContent = chatUnread;
+    chatBadge.style.display = chatUnread > 0 ? "inline-block" : "none";
+
+    followerBadge.textContent = newFollowers;
+    followerBadge.style.display = newFollowers > 0 ? "inline-block" : "none";
+
+    officialBadge.textContent = officialUnread;
+    officialBadge.style.display = officialUnread > 0 ? "inline-block" : "none";
+
+    document.getElementById("levelPill").textContent = `Lv. ${currentUser.level || 1}`;
+    document.getElementById("headerCountPill").textContent = `Friends: ${mutualList.length}`;
+  }
+
+  function updateTabHeader() {
+    const noteTitle = document.getElementById("noteTitle");
+    const noteSub = document.getElementById("noteSub");
+    const toolbar = document.getElementById("toolbar");
+    const sourceLabel = isBackendControlled() ? "Backend Sync" : "Local Mode";
+    const syncPrefix = currentUser.uid ? `${sourceLabel} · ${currentUser.uid} — ` : `${sourceLabel} — `;
+    const unlocked = canUseInbox();
+
+    if (activeTab === "chats") {
+      noteTitle.textContent = unlocked ? "Chat Box (Unlocked · Lv.5+)" : "Chat Box (Locked · Lv.5 Required)";
+      noteSub.textContent = unlocked
+        ? `${syncPrefix}আপনার লেভেল ${currentUser.level} — মিউচুয়াল ফলোদের সাথে কথা বলতে পারবেন।`
+        : `${syncPrefix}ইনবক্স ব্যবহারের জন্য সর্বনিম্ন লেভেল ৫ প্রয়োজন (বর্তমান: Lv. ${currentUser.level})।`;
+      lockBannerEl.textContent = `🔒 ইনবক্স লকড: সবার জন্য সমান নিয়মে লেভেল ৫ হলে মেসেজ পাঠানো ও কথাবার্তা শুরু করা যাবে।`;
+      lockBannerEl.classList.toggle("show", !unlocked);
+      toolbar.style.display = "flex";
+      unreadFilterBtn.style.display = "inline-block";
+      markReadBtn.style.display = "none";
+    } else if (activeTab === "followers") {
+      lockBannerEl.classList.remove("show");
+      noteTitle.textContent = "Followers Notifications";
+      noteSub.textContent = `${syncPrefix}যারা আপনাকে ফলো করেছে, তাদের তালিকা ও Follow Back অপশন।`;
+      toolbar.style.display = "flex";
+      unreadFilterBtn.style.display = "none";
+      markReadBtn.style.display = followerAlerts.length ? "inline-block" : "none";
+    } else {
+      lockBannerEl.classList.remove("show");
+      noteTitle.textContent = "Official Alerts";
+      noteSub.textContent = `${syncPrefix}অ্যাডমিন ড্যাশবোর্ডের কোটা ওয়ার্নিং, রোল আপডেট ও অফিশিয়াল নোটিফিকেশন।`;
+      toolbar.style.display = "none";
+      markReadBtn.style.display = officialAlerts.some(x => !x.read) ? "inline-block" : "none";
+    }
+  }
+
+  function renderChats() {
+    const q = searchInputEl.value.trim().toLowerCase();
+    const mutualOnly = inboxItems.filter(isMutual).filter(item => {
+      const unread = Number(item.unread) || 0;
+      if (onlyUnread && unread <= 0) return false;
+      if (!q) return true;
+      return (
+        String(item.name || "").toLowerCase().includes(q) ||
+        String(item.uid || "").toLowerCase().includes(q)
+      );
+    });
+
+    listBoxEl.innerHTML = "";
+    if (!mutualOnly.length) {
+      listBoxEl.innerHTML = `
+        <li class="empty-box">
+          <strong>Chat Box খালি</strong>
+          <p>মিউচুয়াল ফলো হলে এবং লেভেল ৫ পূর্ণ হলে এখানে কথাবার্তা শুরু করতে পারবেন।</p>
+        </li>
+      `;
+      return;
+    }
+
+    const unlocked = canUseInbox();
+    mutualOnly.forEach(item => {
+      const li = document.createElement("li");
+      li.className = "row-card clickable";
+      li.dataset.chatUid = item.uid;
+      const name = item.name || item.uid || "User";
+      const unread = Number(item.unread) || 0;
+      const isLive = Boolean(item.currentRoomId);
+      const showOnline = prefs.showOnlineStatus !== false && (isLive || Boolean(item.online));
+
+      li.innerHTML = `
+        <div class="row-left">
+          <div class="avatar-wrap">
+            <div class="avatar">${escapeText(name.trim().charAt(0).toUpperCase() || "U")}</div>
+            ${showOnline ? `<span class="online-dot ${isLive ? "live" : ""}"></span>` : ""}
+          </div>
+          <div class="row-meta">
+            <div class="row-top">
+              <span class="row-name">${escapeText(name)}</span>
+              <span class="row-uid">@${escapeText(item.uid || "")}</span>
+            </div>
+            <div class="row-preview">${escapeText(unlocked ? (item.lastMessage || "নতুন কথোপকথন শুরু করুন") : "🔒 লেভেল ৫ হলে চ্যাট খুলবে")}</div>
+          </div>
+        </div>
+        <div class="row-right">
+          <span class="row-time">${escapeText(item.lastTime || "")}</span>
+          ${unread > 0 ? `<span class="unread-badge">${unread}</span>` : ""}
+          ${isLive ? `<a class="live-chip" href="room.html?id=${encodeURIComponent(item.currentRoomId)}" data-stop="1">LIVE</a>` : ""}
+        </div>
+      `;
+      listBoxEl.appendChild(li);
+    });
+  }
+
+  function renderFollowers() {
+    const q = searchInputEl.value.trim().toLowerCase();
+    const list = followerAlerts.filter(item =>
+      !q ||
+      String(item.name || "").toLowerCase().includes(q) ||
+      String(item.uid || "").toLowerCase().includes(q)
+    );
+
+    listBoxEl.innerHTML = "";
+    if (!list.length) {
+      listBoxEl.innerHTML = `
+        <li class="empty-box">
+          <strong>কোনো ফলো নোটিফিকেশন নেই</strong>
+          <p>নতুন কেউ ফলো করলে এখানে দেখাবে।</p>
+        </li>
+      `;
+      return;
+    }
+
+    list.forEach(item => {
+      const li = document.createElement("li");
+      li.className = "row-card";
+      const name = item.name || item.uid || "User";
+      li.innerHTML = `
+        <div class="row-left">
+          <div class="avatar">${escapeText(name.trim().charAt(0).toUpperCase() || "U")}</div>
+          <div class="row-meta">
+            <div class="row-top">
+              <span class="row-name">${escapeText(name)}</span>
+              <span class="row-uid">@${escapeText(item.uid || "")}</span>
+            </div>
+            <div class="row-preview">আপনাকে ফলো করেছে · ${escapeText(item.time || "")}</div>
+          </div>
+        </div>
+        <div class="row-right">
+          <button type="button" class="follow-btn ${item.isMutual ? "mutual" : ""}" data-follow-uid="${escapeText(item.uid)}">
+            ${item.isMutual ? "Mutual" : "Follow Back"}
+          </button>
+        </div>
+      `;
+      listBoxEl.appendChild(li);
+    });
+  }
+
+  function renderOfficial() {
+    listBoxEl.innerHTML = "";
+    if (!officialAlerts.length) {
+      listBoxEl.innerHTML = `
+        <li class="empty-box">
+          <strong>কোনো অফিশিয়াল নোটিফিকেশন নেই</strong>
+          <p>অ্যাডমিন ড্যাশবোর্ড থেকে কোটা ওয়ার্নিং বা ঘোষণা এলে এখানে দেখাবে।</p>
+        </li>
+      `;
+      return;
+    }
+
+    officialAlerts.forEach(item => {
+      const li = document.createElement("li");
+      li.className = `row-card clickable ${!item.read ? "official-unread" : ""}`;
+      li.dataset.officialId = item.id || "";
+      const levelBadge = item.level ? `<span class="level-chip">L${escapeText(item.level)}</span>` : "";
+      const targetTag = item.targetUid && item.targetUid !== "all" ? `<span class="row-uid">@${escapeText(item.targetUid)}</span>` : "";
+
+      li.innerHTML = `
+        <div class="row-left">
+          <div class="avatar official">★</div>
+          <div class="row-meta">
+            <div class="row-top">
+              <span class="row-name">${escapeText(item.title || "Official Notice")}</span>
+              ${levelBadge}
+              ${targetTag}
+            </div>
+            <div class="row-preview">${escapeText(item.message || "")}</div>
+          </div>
+        </div>
+        <div class="row-right">
+          <span class="row-time">${escapeText(item.time || "")}</span>
+          ${!item.read ? `<span class="unread-badge">NEW</span>` : ""}
+        </div>
+      `;
+      listBoxEl.appendChild(li);
+    });
+  }
+
+  function renderActiveTab() {
+    updateBadges();
+    updateTabHeader();
+    if (activeTab === "chats") renderChats();
+    else if (activeTab === "followers") renderFollowers();
+    else renderOfficial();
+  }
+
+  document.querySelectorAll("#socialTabs .seg-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#socialTabs .seg-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeTab = btn.dataset.tab;
+      if (activeTab === "official") syncOfficialFromAdminStorage();
+      renderActiveTab();
+      emitStateChange("tab_switch");
+    });
+  });
+
+  markReadBtn.addEventListener("click", async () => {
+    if (activeTab === "followers") {
+      const prev = followerAlerts.map(x => ({ ...x }));
+      followerAlerts.forEach(x => { x.isNew = false; });
+      writeDmStore();
+      renderActiveTab();
+      if (typeof window.__onSocialMarkFollowersRead === "function") {
+        try {
+          await window.__onSocialMarkFollowersRead({ uid: currentUser.uid });
+          showToast("Followers marked read");
+        } catch {
+          followerAlerts = prev;
+          writeDmStore();
+          renderActiveTab();
+          showToast("Sync failed");
+        }
+      }
+    } else if (activeTab === "official") {
+      const prev = officialAlerts.map(x => ({ ...x }));
+      const unreadIds = officialAlerts.filter(x => !x.read).map(x => x.id);
+      officialAlerts.forEach(x => { x.read = true; });
+      if (!isBackendControlled()) persistOfficialReadState(null, currentUser.uid, true);
+      renderActiveTab();
+      if (typeof window.__onSocialMarkOfficialRead === "function") {
+        try {
+          await window.__onSocialMarkOfficialRead({ ids: unreadIds, uid: currentUser.uid });
+          showToast("Official notices marked read");
+        } catch {
+          officialAlerts = prev;
+          if (!isBackendControlled()) {
+            prev.forEach(p => {
+              if (!p.read && p.id) persistOfficialReadState([p.id], currentUser.uid, false);
+            });
+          }
+          renderActiveTab();
+          showToast("Sync failed");
+        }
+      }
+    }
+  });
+
+  const chatModal = document.getElementById("chatModal");
+  const threadInputEl = document.getElementById("threadInput");
+  const sendMsgBtnEl = document.getElementById("sendMsgBtn");
+
+  listBoxEl.addEventListener("click", async (e) => {
+    if (e.target.closest("[data-stop]")) return;
+
+    const officialId = e.target.closest("[data-official-id]")?.dataset.officialId;
+    if (officialId) {
+      const target = officialAlerts.find(x => String(x.id) === String(officialId));
+      if (target && !target.read) {
+        const wasRead = target.read;
+        target.read = true;
+        if (!isBackendControlled()) persistOfficialReadState([officialId], currentUser.uid, true);
+        renderActiveTab();
+        if (typeof window.__onSocialMarkOfficialRead === "function") {
+          try {
+            await window.__onSocialMarkOfficialRead({ id: officialId, uid: currentUser.uid });
+          } catch {
+            target.read = wasRead;
+            if (!isBackendControlled()) persistOfficialReadState([officialId], currentUser.uid, wasRead);
+            renderActiveTab();
+          }
+        }
+      }
+      return;
+    }
+
+    const followUid = e.target.closest("[data-follow-uid]")?.dataset.followUid;
+    if (followUid) {
+      const target = followerAlerts.find(x => String(x.uid) === String(followUid));
+      if (!target || target.isMutual) return;
+
+      const prevTarget = { ...target };
+      const prevInbox = inboxItems.map(x => ({ ...x }));
+
+      target.isMutual = true;
+      target.isNew = false;
+      const existingInbox = inboxItems.find(x => String(x.uid) === String(followUid));
+      if (existingInbox) {
+        existingInbox.isMutual = true;
+        existingInbox.following = true;
+        existingInbox.followedBy = true;
+      } else {
+        inboxItems.unshift({
+          uid: target.uid,
+          name: target.name || target.uid,
+          isMutual: true,
+          following: true,
+          followedBy: true,
+          online: false,
+          currentRoomId: "",
+          unread: 0,
+          lastMessage: "",
+          lastTime: ""
+        });
+      }
+      writeDmStore();
+      renderActiveTab();
+
+      if (typeof window.__onSocialFollowBack === "function") {
+        try {
+          await window.__onSocialFollowBack({ targetUid: followUid, uid: currentUser.uid });
+          showToast("Added to Chat Box");
+        } catch {
+          Object.assign(target, prevTarget);
+          inboxItems = prevInbox;
+          writeDmStore();
+          renderActiveTab();
+          showToast("Follow sync failed");
+        }
+      }
+      return;
+    }
+
+    const chatUid = e.target.closest("[data-chat-uid]")?.dataset.chatUid;
+    if (!chatUid) return;
+
+    if (!canUseInbox()) {
+      showToast(`ইনবক্স খুলতে সর্বনিম্ন লেভেল ${MIN_INBOX_LEVEL} প্রয়োজন`);
+      return;
+    }
+
+    const peer = inboxItems.find(x => String(x.uid) === String(chatUid) && isMutual(x));
+    if (!peer) return;
+
+    activePeer = peer;
+    peer.unread = 0;
+    writeDmStore();
+    document.getElementById("chatPeerName").textContent = peer.name || peer.uid;
+    document.getElementById("chatPeerSub").textContent = `ID: ${peer.uid} · Lv.${currentUser.level} Unlocked`;
+    threadInputEl.disabled = false;
+    sendMsgBtnEl.disabled = false;
+    renderThread(peer.uid);
+    renderActiveTab();
+    chatModal.classList.add("open");
+
+    if (typeof window.__onSocialMarkRead === "function") {
+      window.__onSocialMarkRead({ chatId: peer.chatId || buildThreadKey(currentUser.uid, peer.uid), peerUid: peer.uid, uid: currentUser.uid });
+    }
+  });
+
+  function renderThread(peerUid) {
+    const body = document.getElementById("threadBody");
+    const msgs = Array.isArray(threads[peerUid]) ? threads[peerUid] : [];
+    body.innerHTML = msgs.length
+      ? msgs.map(m => {
+          const isMe = m.senderUid && currentUser.uid ? m.senderUid === currentUser.uid : Boolean(m.isMe);
+          return `<div class="msg-bubble ${isMe ? "me" : "peer"}">${escapeText(m.text || "")}</div>`;
+        }).join("")
+      : '<div class="msg-bubble peer">এখনো কোনো মেসেজ নেই।</div>';
+    body.scrollTop = body.scrollHeight;
+  }
+
+  sendMsgBtnEl.addEventListener("click", async () => {
+    if (!canUseInbox()) {
+      showToast(`লেভেল ${MIN_INBOX_LEVEL} না হলে মেসেজ পাঠানো যাবে না`);
+      return;
+    }
+
+    const text = threadInputEl.value.trim();
+    if (!text || !activePeer || !isMutual(activePeer)) return;
+
+    const peerUid = activePeer.uid;
+    const payload = {
+      chatId: activePeer.chatId || buildThreadKey(currentUser.uid, peerUid),
+      peerUid,
+      text,
+      senderUid: currentUser.uid || "guest",
+      senderLevel: currentUser.level
+    };
+
+    if (typeof window.__onSocialSendMessage === "function") {
+      try {
+        const res = await window.__onSocialSendMessage(payload);
+        if (res && res.allowed === false) {
+          showToast(res.reason || "Backend rejected message");
+          return;
+        }
+        if (isBackendControlled()) {
+          threadInputEl.value = "";
+          return;
+        }
+      } catch {
+        showToast("Message sync failed");
+        return;
+      }
+    }
+
+    const msg = {
+      senderUid: payload.senderUid,
+      peerUid,
+      text,
+      createdAt: Date.now(),
+      isMe: true
+    };
+    threads[peerUid] = Array.isArray(threads[peerUid]) ? threads[peerUid] : [];
+    threads[peerUid].push(msg);
+    activePeer.lastMessage = text;
+    activePeer.lastTime = "Now";
+    threadInputEl.value = "";
+    writeDmStore();
+    renderThread(peerUid);
+    renderActiveTab();
+  });
+
+  document.getElementById("closeChatBtn").addEventListener("click", () => {
+    chatModal.classList.remove("open");
+    activePeer = null;
+  });
+
+  searchInputEl.addEventListener("input", renderActiveTab);
+  unreadFilterBtn.addEventListener("click", () => {
+    onlyUnread = !onlyUnread;
+    unreadFilterBtn.classList.toggle("active", onlyUnread);
+    renderActiveTab();
+  });
+
+  const liveModal = document.getElementById("live-modal");
+  document.getElementById("open-live-modal").addEventListener("click", () => liveModal.classList.add("open"));
+  document.getElementById("close-live-modal").addEventListener("click", () => liveModal.classList.remove("open"));
+  document.getElementById("cancel-live-modal").addEventListener("click", () => liveModal.classList.remove("open"));
+
+  window.addEventListener("click", (e) => {
+    if (e.target === chatModal) { chatModal.classList.remove("open"); activePeer = null; }
+    if (e.target === liveModal) liveModal.classList.remove("open");
+  });
+
+  // Backend & app integration hooks
+  window.__configureSocialBackend = (cfg) => {
+    Object.assign(socialBackendConfig, cfg || {});
+    if (!isBackendControlled()) {
+      syncDmFromStorage();
+      syncOfficialFromAdminStorage();
+    }
+    renderActiveTab();
+  };
+  window.__setSocialUser = (user) => {
+    const nextLevel = user && Number.isFinite(Number(user.level))
+      ? Math.max(1, Math.floor(Number(user.level)))
+      : currentUser.level;
+    currentUser = { ...currentUser, ...(user || {}), level: nextLevel };
+    if (!isBackendControlled()) {
+      syncDmFromStorage();
+      syncOfficialFromAdminStorage();
+    }
+    renderActiveTab();
+  };
+  window.__setSocialInbox = (items) => {
+    inboxItems = Array.isArray(items) ? items.map(x => ({ ...x })) : [];
+    writeDmStore();
+    renderActiveTab();
+  };
+  window.__setSocialFollowerAlerts = (items) => {
+    followerAlerts = Array.isArray(items) ? items.map(x => ({ ...x })) : [];
+    writeDmStore();
+    renderActiveTab();
+  };
+  window.__setSocialOfficialAlerts = (items) => {
+    officialAlerts = Array.isArray(items) ? items.map(x => ({ ...x })) : [];
+    renderActiveTab();
+  };
+  window.__setSocialThread = (peerUid, messages) => {
+    if (!peerUid) return;
+    threads[peerUid] = Array.isArray(messages) ? messages : [];
+    writeDmStore();
+    if (activePeer && String(activePeer.uid) === String(peerUid)) renderThread(peerUid);
+  };
+
+  syncDmFromStorage();
+  syncOfficialFromAdminStorage();
+  renderActiveTab();
+  emitStateChange("init");
+</script>
+</body>
+</html>

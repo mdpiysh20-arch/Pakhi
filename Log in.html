@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f7f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 16px;
+            box-sizing: border-box;
+        }
+        .login-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+        .logo {
+            font-size: 50px;
+            color: #4CAF50;
+            margin-bottom: 16px;
+        }
+        h2 {
+            margin: 0 0 14px;
+        }
+        input[type="tel"], input[type="password"], input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 15px;
+        }
+        button[type="submit"], .secondary-btn {
+            width: 100%;
+            background-color: #4CAF50;
+            color: white;
+            padding: 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 8px;
+        }
+        button[type="submit"]:hover, .secondary-btn:hover {
+            background-color: #45a049;
+        }
+        button:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+        .secondary-btn {
+            background-color: #334155;
+            font-size: 14px;
+            padding: 10px;
+        }
+        .secondary-btn:hover {
+            background-color: #1e293b;
+        }
+        .otp-box {
+            display: none;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed #cbd5e1;
+        }
+        .otp-box.open {
+            display: block;
+        }
+        .otp-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            color: #475569;
+            margin-bottom: 6px;
+        }
+        .link-btn {
+            background: none;
+            border: none;
+            color: #16a34a;
+            font-weight: 700;
+            cursor: pointer;
+            padding: 0;
+            font-size: 13px;
+        }
+        .status-msg {
+            margin-top: 12px;
+            font-size: 13.5px;
+            min-height: 18px;
+            color: #334155;
+        }
+        .status-msg.error {
+            color: #be123c;
+            font-weight: 700;
+        }
+        .status-msg.success {
+            color: #15803d;
+            font-weight: 700;
+        }
+        .divider {
+            margin: 20px 0;
+            font-size: 14px;
+            color: #666;
+        }
+        .social-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+        .icon-btn {
+            width: 45px;
+            height: 45px;
+            border: 1px solid #ccc;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.2s;
+        }
+        .icon-btn:hover {
+            background: #f0f0f0;
+            transform: scale(1.05);
+        }
+        .icon-btn svg {
+            width: 24px;
+            height: 24px;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <div class="logo">👤</div>
+        <h2>Login</h2>
+
+        <form id="loginForm">
+            <input type="tel" id="phone" inputmode="tel" autocomplete="tel" placeholder="Phone Number (e.g. +8801XXXXXXXXX)" required>
+            <input type="password" id="password" autocomplete="current-password" placeholder="Password" required>
+            <button type="submit" id="sendOtpBtn">Send Verification Code</button>
+
+            <div class="otp-box" id="otpBox">
+                <div class="otp-meta">
+                    <span id="otpTargetLabel">OTP sent</span>
+                    <button type="button" class="link-btn" id="changePhoneBtn">Change Number</button>
+                </div>
+                <input type="text" id="otpCode" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="Enter 6-digit OTP">
+                <button type="button" class="secondary-btn" id="verifyOtpBtn">Verify &amp; Sign In</button>
+            </div>
+        </form>
+
+        <div id="statusMsg" class="status-msg" aria-live="polite"></div>
+
+        <div class="divider">Or continue with</div>
+
+        <!-- সোশ্যাল আইকন বাটন (OTP ছাড়া সরাসরি লগইন) -->
+        <div class="social-buttons">
+            <button type="button" class="icon-btn" data-provider="Google" title="Google">
+                <svg viewBox="0 0 24 24" width="24px" height="24px">
+                    <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                    <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                    <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+                    <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+                </svg>
+            </button>
+
+            <button type="button" class="icon-btn" data-provider="Facebook" title="Facebook">
+                <svg viewBox="0 0 24 24" width="24px" height="24px">
+                    <path fill="#1877F2" d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+                </svg>
+            </button>
+
+            <button type="button" class="icon-btn" data-provider="Apple" title="Apple ID">
+                <svg viewBox="0 0 24 24" width="24px" height="24px">
+                    <path fill="#000000" d="M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.572-2.27 1.206-2.98.804-.94 2.142-1.64 3.248-1.68.03.13.05.28.05.43zm4.565 15.71c-.03.07-.463 1.58-1.518 3.12-.945 1.34-1.94 2.71-3.43 2.71-1.517 0-1.9-.88-3.63-.88-1.698 0-2.302.91-3.67.91-1.377 0-2.332-1.26-3.428-2.8-1.287-1.82-2.323-4.63-2.323-7.28 0-4.28 2.797-6.55 5.552-6.55 1.448 0 2.675.95 3.6.95.865 0 2.222-1.01 3.902-1.01.613 0 2.886.06 4.374 2.19-.13.09-2.383 1.37-2.383 4.19 0 3.26 2.854 4.42 2.955 4.45z"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const MENU_PREFS_KEY = "menu_prefs_v1";
+        const AUTH_SESSION_KEY = "auth_session_v1";
+
+        const loginForm = document.getElementById("loginForm");
+        const phoneInput = document.getElementById("phone");
+        const passwordInput = document.getElementById("password");
+        const sendOtpBtn = document.getElementById("sendOtpBtn");
+        const otpBox = document.getElementById("otpBox");
+        const otpTargetLabel = document.getElementById("otpTargetLabel");
+        const otpCodeInput = document.getElementById("otpCode");
+        const verifyOtpBtn = document.getElementById("verifyOtpBtn");
+        const changePhoneBtn = document.getElementById("changePhoneBtn");
+        const statusMsg = document.getElementById("statusMsg");
+
+        let pendingPhone = "";
+        let isBusy = false;
+
+        function setStatus(message, type = "") {
+            statusMsg.textContent = message || "";
+            statusMsg.className = "status-msg" + (type ? ` ${type}` : "");
+        }
+
+        function clearPreviousSession() {
+            try {
+                localStorage.removeItem(MENU_PREFS_KEY);
+                localStorage.removeItem(AUTH_SESSION_KEY);
+            } catch {}
+            if (typeof window.__clearMenuSession === "function") {
+                try { window.__clearMenuSession(); } catch {}
+            }
+        }
+
+        function normalizePhone(raw) {
+            return String(raw || "").trim().replace(/[\s()-]/g, "");
+        }
+
+        // Backend hook: called when login succeeds (Phone+OTP or Social)
+        window.__onAuthLoginSuccess = (session = {}) => {
+            clearPreviousSession();
+            try {
+                localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({
+                    uid: session.uid || "",
+                    provider: session.provider || "phone",
+                    role: session.role || "host",
+                    email: session.email || "",
+                    phone: session.phone || pendingPhone || ""
+                }));
+            } catch {}
+
+            if (typeof window.__setMenuProfile === "function") {
+                window.__setMenuProfile(session);
+            }
+            const target = session.redirectTo || "favorite.html";
+            window.location.href = target;
+        };
+
+        // Step 1: Phone login -> request OTP
+        loginForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            if (isBusy) return;
+
+            const phone = normalizePhone(phoneInput.value);
+            const password = passwordInput.value;
+            if (!phone || !password) {
+                setStatus("Please enter phone number and password.", "error");
+                return;
+            }
+
+            isBusy = true;
+            sendOtpBtn.disabled = true;
+            setStatus("Sending verification code...");
+
+            try {
+                if (typeof window.__onPhoneSendOtp === "function") {
+                    await window.__onPhoneSendOtp({ phone, password });
+                } else {
+                    throw new Error("Connect backend __onPhoneSendOtp to send OTP.");
+                }
+                pendingPhone = phone;
+                otpTargetLabel.textContent = `OTP sent to ${phone}`;
+                otpBox.classList.add("open");
+                otpCodeInput.focus();
+                setStatus("Enter the 6-digit verification code.", "success");
+            } catch (err) {
+                setStatus((err && err.message) || "Failed to send OTP.", "error");
+            } finally {
+                isBusy = false;
+                sendOtpBtn.disabled = false;
+            }
+        });
+
+        // Step 2: Phone login -> verify OTP
+        verifyOtpBtn.addEventListener("click", async () => {
+            if (isBusy) return;
+            const code = String(otpCodeInput.value || "").trim();
+            if (!pendingPhone) {
+                setStatus("Please request OTP first.", "error");
+                return;
+            }
+            if (!/^\d{4,8}$/.test(code)) {
+                setStatus("Please enter a valid verification code.", "error");
+                return;
+            }
+
+            isBusy = true;
+            verifyOtpBtn.disabled = true;
+            setStatus("Verifying code...");
+
+            try {
+                if (typeof window.__onPhoneVerifyOtp !== "function") {
+                    throw new Error("Connect backend __onPhoneVerifyOtp to verify OTP.");
+                }
+                const session = await window.__onPhoneVerifyOtp({ phone: pendingPhone, code });
+                window.__onAuthLoginSuccess({
+                    provider: "phone",
+                    phone: pendingPhone,
+                    ...(session && typeof session === "object" ? session : {})
+                });
+            } catch (err) {
+                setStatus((err && err.message) || "OTP verification failed.", "error");
+            } finally {
+                isBusy = false;
+                verifyOtpBtn.disabled = false;
+            }
+        });
+
+        changePhoneBtn.addEventListener("click", () => {
+            pendingPhone = "";
+            otpCodeInput.value = "";
+            otpBox.classList.remove("open");
+            setStatus("");
+            phoneInput.focus();
+        });
+
+        // Social login (OTP ছাড়া সরাসরি লগইন)
+        document.querySelectorAll(".icon-btn[data-provider]").forEach((btn) => {
+            btn.addEventListener("click", async () => {
+                if (isBusy) return;
+                const provider = btn.dataset.provider;
+                isBusy = true;
+                setStatus(`Signing in with ${provider}...`);
+
+                try {
+                    if (typeof window.__onSocialLogin !== "function") {
+                        throw new Error(`Connect backend __onSocialLogin for ${provider}.`);
+                    }
+                    const session = await window.__onSocialLogin(provider);
+                    window.__onAuthLoginSuccess({
+                        provider: provider.toLowerCase(),
+                        ...(session && typeof session === "object" ? session : {})
+                    });
+                } catch (err) {
+                    setStatus((err && err.message) || `${provider} sign-in failed.`, "error");
+                } finally {
+                    isBusy = false;
+                }
+            });
+        });
+    </script>
+
+    <script type="module" src="your-script.js"></script>
+</body>
+</html>

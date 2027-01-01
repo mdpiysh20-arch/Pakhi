@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Exciting Benefits</title>
+  <style>
+    :root {
+      --bg: #0e1117;
+      --surface: #161b24;
+      --surface-2: #1e2532;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f3f6fb;
+      --muted: #9aa4b8;
+      --accent: #f5b942;
+      --accent-2: #4f8cff;
+      --ok: #22c55e;
+      --danger: #fb7185;
+      --radius: 16px;
+    }
+
+    body.light {
+      --bg: #f3f4f8;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #e5e7eb;
+      --text: #0f172a;
+      --muted: #64748b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 460px;
+      min-height: 100vh;
+      padding-bottom: 40px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .back-glass {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 36px;
+      padding: 0 12px 0 9px;
+      border-radius: 999px;
+      text-decoration: none;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .title {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .chip-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .hero {
+      margin: 14px 16px 10px;
+      padding: 16px;
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, rgba(245, 185, 66, 0.18), rgba(79, 140, 255, 0.16));
+      border: 1px solid var(--border);
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .hero h1 {
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .hero p {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .season-pill {
+      background: var(--accent);
+      color: #0e1117;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .stat span {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .sync-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 8px 10px;
+    }
+
+    .sync-dot {
+      color: var(--ok);
+      font-weight: 800;
+    }
+
+    .role-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 0 16px 10px;
+      scrollbar-width: none;
+    }
+
+    .role-strip::-webkit-scrollbar { display: none; }
+
+    .role-chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .role-chip.active {
+      background: var(--accent);
+      color: #0e1117;
+      border-color: var(--accent);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin: 0 16px 12px;
+      padding: 4px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 4px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab.active {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    .list {
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .card-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .reward-tag {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(245, 185, 66, 0.16);
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .bar-wrap {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      overflow: hidden;
+    }
+
+    .bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-2), var(--accent));
+      border-radius: 999px;
+    }
+
+    .card-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      background: var(--accent-2);
+      color: #fff;
+    }
+
+    .btn.claimable {
+      background: var(--accent);
+      color: #0e1117;
+    }
+
+    .btn.claimed {
+      background: rgba(34, 197, 94, 0.16);
+      color: #86efac;
+      cursor: default;
+    }
+
+    .btn.equipped {
+      background: rgba(34, 197, 94, 0.2);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.4);
+    }
+
+    .btn.ghost {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .history-box {
+      margin: 14px 16px 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+    }
+
+    .history-box h2 {
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .history-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .history-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .expired {
+      color: var(--danger);
+      font-weight: 700;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.2s ease;
+      z-index: 60;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <a class="back-glass" id="backLink" href="menu.html">‹ Menu</a>
+      <div class="title" id="pageTitle">Exciting Benefits</div>
+      <div class="top-actions">
+        <button class="chip-btn" id="langBtn" type="button">EN/বাং</button>
+        <button class="chip-btn" id="themeBtn" type="button">☀️</button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="hero-top">
+        <div>
+          <h1 id="heroTitle">Stay Active, Unlock Perks</h1>
+          <p id="heroSub">Frames, badges &amp; bonuses by tasks, level &amp; role</p>
+        </div>
+        <span class="season-pill">Season 04</span>
+      </div>
+      <div class="stats">
+        <div class="stat"><strong id="statCoins">0</strong><span>Coins</span></div>
+        <div class="stat"><strong id="statFrame">none</strong><span>Frame</span></div>
+        <div class="stat"><strong id="statClaimed">0/0</strong><span>Claimed</span></div>
+      </div>
+      <div class="sync-bar">
+        <span><span class="sync-dot">●</span> <span id="syncLabel">Backend sync pending</span></span>
+        <span id="resetTimer">Reset --:--:--</span>
+      </div>
+    </section>
+
+    <div class="role-strip" id="roleStrip">
+      <button class="role-chip active" data-role="all" type="button">All Roles</button>
+      <button class="role-chip" data-role="owner" type="button">Owner</button>
+      <button class="role-chip" data-role="admin" type="button">Admin</button>
+      <button class="role-chip" data-role="bt" type="button">BT</button>
+      <button class="role-chip" data-role="agency" type="button">Agency</button>
+      <button class="role-chip" data-role="host" type="button">Host</button>
+    </div>
+
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-tab="tasks" type="button">Tasks</button>
+      <button class="tab" data-tab="vip" type="button">VIP &amp; Lv</button>
+      <button class="tab" data-tab="events" type="button">Events</button>
+      <button class="tab" data-tab="mine" type="button">My Rewards</button>
+    </div>
+
+    <main class="list" id="list"></main>
+
+    <section class="history-box">
+      <h2 id="historyTitle">Claim History</h2>
+      <ul class="history-list" id="historyList"></ul>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const PREFS_BASE_KEY = 'menu_prefs_v1';
+    const BENEFITS_BASE_KEY = 'benefits_state_v1';
+    const ROOM_SEAT_BASE_KEY = 'room_seat_frame';
+    const SYNC_CHANNEL_NAME = 'social_app_realtime_v1';
+    const DAY_MS = 24 * 60 * 60 * 1000;
+
+    const params = new URLSearchParams(location.search);
+    let activeUid = (params.get('uid') || '').trim();
+    const syncChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel(SYNC_CHANNEL_NAME) : null;
+
+    const FRAME_PRESETS = {
+      none: '',
+      gold: 'preset-gold',
+      crown: 'preset-crown',
+      neon: 'preset-neon'
+    };
+
+    let items = [];
+
+    function prefsKey(uid = activeUid) {
+      return uid ? `${PREFS_BASE_KEY}_${uid}` : PREFS_BASE_KEY;
+    }
+
+    function benefitsKey(uid = activeUid) {
+      return uid ? `${BENEFITS_BASE_KEY}_${uid}` : BENEFITS_BASE_KEY;
+    }
+
+    function roomSeatKey(uid = activeUid) {
+      return uid ? `${ROOM_SEAT_BASE_KEY}_${uid}` : ROOM_SEAT_BASE_KEY;
+    }
+
+    function safeRead(key, fallback) {
+      try {
+        return JSON.parse(localStorage.getItem(key) || 'null') ?? fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function safeWrite(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch {}
+    }
+
+    function emitSync(type, payload = {}) {
+      if (!syncChannel || !activeUid) return;
+      try {
+        syncChannel.postMessage({ type, uid: activeUid, payload, at: Date.now() });
+      } catch {}
+    }
+
+    function normalizeClaimEntry(entry) {
+      if (!entry) return null;
+      if (typeof entry === 'number') {
+        return { claimedAt: entry, expiresAt: null };
+      }
+      if (typeof entry === 'object') {
+        return {
+          claimedAt: Number(entry.claimedAt || Date.now()),
+          expiresAt: entry.expiresAt ? Number(entry.expiresAt) : null
+        };
+      }
+      return null;
+    }
+
+    function normalizeVault(raw) {
+      const src = raw && typeof raw === 'object' ? raw : {};
+      const claimed = {};
+      const ownedSet = new Set(Array.isArray(src.ownedFrames) ? src.ownedFrames : []);
+      const rawClaimed = src.claimed && typeof src.claimed === 'object' ? src.claimed : {};
+
+      Object.entries(rawClaimed).forEach(([k, v]) => {
+        const norm = normalizeClaimEntry(v);
+        if (norm) claimed[k] = norm;
+      });
+
+      Object.keys(claimed).forEach((id) => {
+        const item = items.find((x) => x.id === id);
+        if (item && item.frameId) ownedSet.add(item.frameId);
+      });
+
+      return {
+        coins: Math.max(0, Number(src.coins ?? 0)),
+        ownedFrames: Array.from(ownedSet),
+        claimed,
+        history: Array.isArray(src.history) ? src.history : []
+      };
+    }
+
+    const urlTheme = params.get('theme');
+    const urlLang = params.get('lang');
+
+    let prefs = activeUid ? safeRead(prefsKey(activeUid), {}) : {};
+    if (urlTheme === 'light' || urlTheme === 'dark') prefs.darkMode = urlTheme === 'dark';
+    if (urlLang === 'en' || urlLang === 'bn') prefs.lang = urlLang;
+    if (!prefs.lang) prefs.lang = 'en';
+
+    let bState = normalizeVault(activeUid ? safeRead(benefitsKey(activeUid), null) : null);
+
+    const urlRole = (params.get('role') || 'all').toLowerCase();
+    let activeRole = ['all', 'owner', 'admin', 'bt', 'agency', 'host'].includes(urlRole) ? urlRole : 'all';
+    let activeTab = 'tasks';
+    let langBn = prefs.lang === 'bn';
+
+    const listEl = document.getElementById('list');
+    const historyEl = document.getElementById('historyList');
+    const toastEl = document.getElementById('toast');
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toastEl.classList.remove('show'), 2200);
+    }
+
+    function getClaimMeta(item) {
+      const entry = normalizeClaimEntry(bState.claimed?.[item.id]);
+      if (!entry) return null;
+      if (item.ttlDays && !entry.expiresAt) {
+        entry.expiresAt = entry.claimedAt + item.ttlDays * DAY_MS;
+      }
+      return entry;
+    }
+
+    function isExpired(item) {
+      const entry = getClaimMeta(item);
+      if (!entry || !entry.expiresAt) return false;
+      return Date.now() > Number(entry.expiresAt);
+    }
+
+    function canEquipFrame(frameId) {
+      if (!frameId || frameId === 'none') return true;
+      const item = items.find((x) => x.frameId === frameId);
+      if (item && isExpired(item)) return false;
+      return Array.isArray(bState.ownedFrames) && bState.ownedFrames.includes(frameId);
+    }
+
+    function syncRoomSeatFrame(frameId) {
+      if (!activeUid) return;
+      const safeFrameId = frameId || 'none';
+      safeWrite(roomSeatKey(activeUid), {
+        uid: activeUid,
+        frameId: safeFrameId,
+        frameUrl: '',
+        preset: safeFrameId === 'none' ? '' : (FRAME_PRESETS[safeFrameId] || ''),
+        updatedAt: Date.now()
+      });
+    }
+
+    function savePrefsOnly() {
+      if (!activeUid) return;
+      safeWrite(prefsKey(activeUid), prefs);
+    }
+
+    function applyLocaleTexts() {
+      document.documentElement.lang = langBn ? 'bn' : 'en';
+      document.getElementById('pageTitle').textContent = langBn ? 'আকর্ষণীয় সুবিধা' : 'Exciting Benefits';
+      document.getElementById('heroTitle').textContent = langBn ? 'সক্রিয় থাকুন, বিশেষ পার্ক জিতুন' : 'Stay Active, Unlock Perks';
+      document.getElementById('heroSub').textContent = langBn ? 'টাস্ক, লেভেল ও রোল অনুযায়ী ফ্রেম, ব্যাজ ও বোনাস' : 'Frames, badges & bonuses by tasks, level & role';
+      document.getElementById('historyTitle').textContent = langBn ? 'ক্লেইম হিস্ট্রি' : 'Claim History';
+    }
+
+    function updateStats() {
+      const claimedCount = Object.keys(bState.claimed || {}).length;
+      document.getElementById('statCoins').textContent = Number(bState.coins || 0).toLocaleString();
+      document.getElementById('statFrame').textContent = prefs.frameId || 'none';
+      document.getElementById('statClaimed').textContent = `${claimedCount}/${items.length}`;
+      document.getElementById('syncLabel').textContent = activeUid
+        ? `${langBn ? 'সিঙ্কড' : 'Synced'} · UID ${activeUid}`
+        : (langBn ? 'ব্যাকএন্ড সিঙ্ক অপেক্ষমাণ' : 'Backend sync pending');
+
+      const themeQuery = prefs.darkMode === false ? 'light' : 'dark';
+      document.getElementById('backLink').href = activeUid
+        ? `menu.html?uid=${encodeURIComponent(activeUid)}&role=${encodeURIComponent(activeRole)}&lang=${encodeURIComponent(prefs.lang || 'en')}&theme=${themeQuery}`
+        : 'menu.html';
+      document.body.classList.toggle('light', prefs.darkMode === false);
+      document.getElementById('themeBtn').textContent = prefs.darkMode === false ? '🌙' : '☀️';
+    }
+
+    function renderHistory() {
+      const list = Array.isArray(bState.history) ? bState.history.slice(0, 6) : [];
+      if (!list.length) {
+        historyEl.innerHTML = `<li class="history-item"><span>${langBn ? 'এখনো কোনো ক্লেইম নেই।' : 'No claims yet.'}</span></li>`;
+        return;
+      }
+      historyEl.innerHTML = list.map((h) => {
+        const dt = new Date(h.at || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        return `<li class="history-item"><span>${h.title || h.id} (${h.reward || ''})</span><span>${dt}</span></li>`;
+      }).join('');
+    }
+
+    function render() {
+      applyLocaleTexts();
+      updateStats();
+      renderHistory();
+
+      document.querySelectorAll('.role-chip').forEach((b) => b.classList.toggle('active', b.dataset.role === activeRole));
+      document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === activeTab));
+
+      const claimedMap = bState.claimed || {};
+      const filtered = items.filter((item) => {
+        const matchRole = activeRole === 'all' || !Array.isArray(item.roles) || item.roles.includes(activeRole);
+        if (activeTab === 'mine') return Boolean(claimedMap[item.id]) && matchRole;
+        return item.tab === activeTab && matchRole;
+      });
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="card"><div class="card-sub">${langBn ? 'এই ফিল্টারে কোনো বেনিফিট নেই।' : 'No benefits in this filter.'}</div></div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((item) => {
+        const isClaimed = Boolean(claimedMap[item.id]);
+        const expired = isExpired(item);
+        const canClaim = !isClaimed && Boolean(item.ready);
+        const isEquipped = item.frameId && prefs.frameId === item.frameId && !expired && canEquipFrame(item.frameId);
+
+        let actionHtml = '';
+        if (isClaimed) {
+          if (item.frameId) {
+            actionHtml = expired
+              ? `<span class="expired">${langBn ? 'মেয়াদ শেষ' : 'Expired'}</span>`
+              : `<button class="btn ${isEquipped ? 'equipped' : 'ghost'}" type="button" data-action="${isEquipped ? 'unequip' : 'equip'}" data-frame="${item.frameId}">${isEquipped ? (langBn ? 'পরানো আছে' : 'Equipped') : (langBn ? 'পরুন' : 'Equip')}</button>`;
+          } else {
+            actionHtml = `<button class="btn claimed" type="button" disabled>${langBn ? 'ক্লেইমড' : 'Claimed'}</button>`;
+          }
+        } else {
+          actionHtml = `<button class="btn ${canClaim ? 'claimable' : ''}" type="button" data-action="claim" data-id="${item.id}" ${canClaim ? '' : 'disabled'}>${canClaim ? (langBn ? 'ক্লেইম করুন' : 'Claim') : (langBn ? 'চলমান' : 'In Progress')}</button>`;
+        }
+
+        return `
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">${item.title}</div>
+                <div class="card-sub">${item.sub || ''}</div>
+              </div>
+              <span class="reward-tag">${item.reward || ''}</span>
+            </div>
+            <div class="bar-wrap"><div class="bar" style="width:${Number(item.progress || 0)}%"></div></div>
+            <div class="card-foot">
+              <span>${item.label || ''}</span>
+              <div class="actions">${actionHtml}</div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    listEl.addEventListener('click', async (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const act = btn.dataset.action;
+
+      if (act === 'claim') {
+        const item = items.find((x) => x.id === btn.dataset.id);
+        if (!item || !item.ready || bState.claimed?.[item.id]) return;
+
+        if (typeof window.__onBenefitClaim === 'function') {
+          try {
+            const res = await window.__onBenefitClaim(activeUid, item);
+            if (res && typeof res === 'object' && res.vault) {
+              bState = normalizeVault(res.vault);
+              safeWrite(benefitsKey(activeUid), bState);
+              render();
+              showToast(langBn ? 'ক্লেইম সম্পন্ন হয়েছে' : 'Claimed');
+            }
+          } catch {
+            showToast(langBn ? 'ক্লেইম যাচাই করা যায়নি' : 'Claim verification failed');
+          }
+          return;
+        }
+
+        emitSync('BENEFITS_CLAIM_REQUEST', {
+          claimId: item.id,
+          coinsDelta: Number(item.coins || 0),
+          frameId: item.frameId || '',
+          ttlDays: Number(item.ttlDays || 0),
+          title: item.title
+        });
+        showToast(langBn ? 'ব্যাকএন্ডে ক্লেইম রিকোয়েস্ট পাঠানো হয়েছে' : 'Claim request sent to backend');
+      } else if (act === 'equip' || act === 'unequip') {
+        const frameId = act === 'unequip' ? 'none' : (btn.dataset.frame || 'none');
+        if (frameId !== 'none' && !canEquipFrame(frameId)) {
+          showToast(langBn ? 'এই ফ্রেমটি আপনার মালিকানায় নেই বা মেয়াদ শেষ' : 'Frame not owned or expired');
+          return;
+        }
+
+        if (typeof window.__onBenefitEquip === 'function') {
+          try {
+            const res = await window.__onBenefitEquip(activeUid, frameId);
+            if (res && typeof res === 'object' && res.ok === false) return;
+          } catch {
+            return;
+          }
+        }
+
+        prefs.frameId = frameId;
+        savePrefsOnly();
+        syncRoomSeatFrame(frameId);
+        emitSync('BENEFITS_EQUIP_REQUEST', { frameId });
+        emitSync('frame_equipped', { frameId });
+        render();
+        showToast(frameId === 'none' ? (langBn ? 'ফ্রেম খুলে ফেলা হয়েছে' : 'Frame unequipped') : (langBn ? 'ফ্রেম প্রোফাইলে যুক্ত হয়েছে' : 'Frame equipped'));
+      }
+    });
+
+    document.getElementById('tabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('.tab');
+      if (!btn) return;
+      activeTab = btn.dataset.tab;
+      render();
+    });
+
+    document.getElementById('roleStrip').addEventListener('click', (e) => {
+      const btn = e.target.closest('.role-chip');
+      if (!btn) return;
+      activeRole = btn.dataset.role;
+      render();
+    });
+
+    document.getElementById('themeBtn').addEventListener('click', () => {
+      prefs.darkMode = prefs.darkMode === false ? true : false;
+      savePrefsOnly();
+      emitSync('PREFS_SYNC', { darkMode: prefs.darkMode });
+      updateStats();
+    });
+
+    document.getElementById('langBtn').addEventListener('click', () => {
+      langBn = !langBn;
+      prefs.lang = langBn ? 'bn' : 'en';
+      savePrefsOnly();
+      emitSync('PREFS_SYNC', { lang: prefs.lang });
+      render();
+    });
+
+    function reloadFromStorage() {
+      if (!activeUid) return;
+      prefs = safeRead(prefsKey(activeUid), prefs);
+      bState = normalizeVault(safeRead(benefitsKey(activeUid), bState));
+      langBn = prefs.lang === 'bn';
+      render();
+    }
+
+    window.__setBenefitsState = ({ uid, catalog, vault, frameId, role, lang, darkMode } = {}) => {
+      if (uid !== undefined) activeUid = String(uid || '').trim();
+      if (Array.isArray(catalog)) items = catalog;
+      if (vault) {
+        bState = normalizeVault(vault);
+        if (activeUid) safeWrite(benefitsKey(activeUid), bState);
+      }
+      if (frameId !== undefined) prefs.frameId = frameId || 'none';
+      if (role && ['all', 'owner', 'admin', 'bt', 'agency', 'host'].includes(String(role).toLowerCase())) {
+        activeRole = String(role).toLowerCase();
+      }
+      if (lang === 'bn' || lang === 'en') {
+        prefs.lang = lang;
+        langBn = lang === 'bn';
+      }
+      if (typeof darkMode === 'boolean') prefs.darkMode = darkMode;
+      savePrefsOnly();
+      syncRoomSeatFrame(prefs.frameId || 'none');
+      render();
+    };
+
+    window.addEventListener('storage', (e) => {
+      if (!activeUid) return;
+      if (e.key === prefsKey(activeUid) || e.key === benefitsKey(activeUid)) {
+        reloadFromStorage();
+      }
+    });
+
+    if (syncChannel) {
+      syncChannel.addEventListener('message', (event) => {
+        const msg = event.data || {};
+        if (!activeUid || msg.uid !== activeUid) return;
+        if (
+          msg.type === 'BENEFITS_CLAIM_RESULT' ||
+          msg.type === 'BENEFITS_EQUIP_RESULT' ||
+          msg.type === 'BENEFITS_STATE_SYNC' ||
+          msg.type === 'frame_equipped' ||
+          msg.type === 'PREFS_SYNC'
+        ) {
+          reloadFromStorage();
+        }
+      });
+    }
+
+    function tickTimer() {
+      const now = new Date();
+      const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      const diff = Math.max(0, nextMidnight - now);
+      const h = String(Math.floor(diff / 3600000)).padStart(2, '0');
+      const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+      const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+      document.getElementById('resetTimer').textContent = `Reset ${h}:${m}:${s}`;
+    }
+
+    tickTimer();
+    setInterval(tickTimer, 1000);
+    render();
+  </script>
+</body>
+</html>

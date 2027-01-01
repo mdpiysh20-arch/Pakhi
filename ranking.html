@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ranking</title>
+    <style>
+        :root {
+            --bg-top: #5b9dff;
+            --bg-mid: #9ec5ff;
+            --bg-bottom: #fff5fa;
+            --card: #ffffff;
+            --surface: #fff7fb;
+            --text: #1e1b18;
+            --muted: #64748b;
+            --border: rgba(236, 72, 153, 0.22);
+            --accent: #ec4899;
+            --accent-deep: #db2777;
+        }
+
+        body.theme-gold {
+            --bg-top: #d9b672;
+            --bg-mid: #f3e2b8;
+            --bg-bottom: #fffdf7;
+            --border: rgba(180, 130, 35, 0.24);
+            --accent: #eab308;
+            --accent-deep: #b45309;
+        }
+
+        body.theme-charm {
+            --bg-top: #7f1d1d;
+            --bg-mid: #d97706;
+            --bg-bottom: #fff1f2;
+            --border: rgba(225, 29, 72, 0.22);
+            --accent: #e11d48;
+            --accent-deep: #be123c;
+        }
+
+        body.theme-room {
+            --bg-top: #1d4ed8;
+            --bg-mid: #60a5fa;
+            --bg-bottom: #eff6ff;
+            --border: rgba(37, 99, 235, 0.22);
+            --accent: #2563eb;
+            --accent-deep: #1d4ed8;
+        }
+
+        body.dark-mode {
+            --bg-top: #1e293b;
+            --bg-mid: #3b1d36;
+            --bg-bottom: #0b1120;
+            --card: #111827;
+            --surface: #1e293b;
+            --text: #f8fafc;
+            --muted: #cbd5e1;
+            --border: rgba(244, 114, 182, 0.25);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 44%, var(--bg-bottom) 76%, var(--bg-bottom) 100%);
+            color: var(--text);
+            min-height: 100vh;
+            padding-bottom: 24px;
+            overflow-x: hidden;
+        }
+
+        .app-shell { max-width: 440px; margin: 0 auto; min-height: 100vh; overflow-x: hidden; }
+
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 14px 8px;
+            color: #fff;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+        }
+
+        .icon-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            background: rgba(15, 23, 42, 0.22);
+            color: #fff;
+            font-size: 16px;
+            font-weight: 800;
+            display: grid;
+            place-items: center;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .top-title { font-size: 19px; font-weight: 800; }
+        .top-actions { display: flex; gap: 8px; }
+
+        .cat-tabs { display: flex; justify-content: space-between; padding: 4px 12px 6px; gap: 4px; }
+        .cat-tab {
+            flex: 1;
+            border: none;
+            background: none;
+            color: rgba(255, 255, 255, 0.88);
+            font-size: 14px;
+            font-weight: 700;
+            padding: 8px 4px 10px;
+            cursor: pointer;
+            position: relative;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+        }
+        .cat-tab.active { color: #fff; font-weight: 900; }
+        .cat-tab.active::after {
+            content: "";
+            position: absolute;
+            left: 28%;
+            right: 28%;
+            bottom: 2px;
+            height: 3px;
+            border-radius: 999px;
+            background: #fff;
+        }
+
+        .period-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 6px 14px; }
+        .period-btn {
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            background: rgba(15, 23, 42, 0.22);
+            color: #fff;
+            border-radius: 999px;
+            padding: 7px 8px;
+            font-size: 12.5px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .period-btn.active { background: #fff; color: var(--accent-deep); border-color: #fff; }
+
+        .countdown-bar {
+            text-align: center;
+            font-size: 12px;
+            font-weight: 700;
+            color: #fff;
+            background: rgba(15, 23, 42, 0.25);
+            margin: 6px 26px 8px;
+            padding: 4px 10px;
+            border-radius: 999px;
+        }
+
+        /* CP Ferris-style Top 5 */
+        .cp-stage {
+            position: relative;
+            padding: 10px 10px 14px;
+            background: radial-gradient(circle at 50% 48%, rgba(255, 255, 255, 0.42) 0 42px, transparent 43px),
+                        radial-gradient(circle at 50% 48%, transparent 118px, rgba(244, 114, 182, 0.55) 119px 124px, transparent 125px);
+        }
+        .cp-row-top { display: flex; justify-content: center; margin-bottom: 6px; }
+        .cp-row-mid { display: grid; grid-template-columns: 1fr 56px 1fr; align-items: center; gap: 4px; margin-bottom: 8px; }
+        .cp-row-bot { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 12px; }
+        .cp-heart-center { text-align: center; font-size: 28px; }
+        .cp-card {
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(252, 231, 243, 0.96));
+            border: 2px solid #f9a8d4;
+            border-radius: 18px;
+            padding: 8px 6px;
+            text-align: center;
+            max-width: 176px;
+            margin: 0 auto;
+            width: 100%;
+            cursor: pointer;
+        }
+        .cp-card.top1 { max-width: 210px; border-color: #f472b6; }
+        .cp-tag {
+            display: inline-block;
+            font-size: 10px;
+            font-weight: 900;
+            color: #fff;
+            background: linear-gradient(135deg, #ec4899, #f59e0b);
+            padding: 1px 8px;
+            border-radius: 999px;
+            margin-bottom: 4px;
+        }
+        .couple-avatars { display: flex; justify-content: center; align-items: center; margin-bottom: 4px; }
+        .couple-avatars img {
+            width: 38px; height: 38px; border-radius: 50%; border: 2px solid #fff;
+            object-fit: cover; margin: 0 -5px; background: #fce7f3;
+        }
+        .cp-card.top1 .couple-avatars img { width: 46px; height: 46px; }
+        .cp-names { font-size: 11px; font-weight: 800; color: #1e1b18; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .cp-score { font-size: 12px; font-weight: 900; color: var(--accent-deep); margin-top: 2px; }
+
+        /* Wealth Pillar Podium */
+        .wealth-podium {
+            display: grid; grid-template-columns: 1fr 1.18fr 1fr;
+            align-items: end; gap: 6px; padding: 14px 8px 0;
+        }
+        .w-col { text-align: center; cursor: pointer; min-width: 0; }
+        .w-frame {
+            width: 72px; height: 72px; margin: 0 auto 4px; border-radius: 50%; padding: 3px;
+            background: linear-gradient(135deg, #fef08a, #d97706);
+            box-shadow: 0 0 0 3px rgba(254, 240, 138, 0.55), 0 8px 18px rgba(0, 0, 0, 0.2);
+        }
+        .w-col.top1 .w-frame { width: 92px; height: 92px; }
+        .w-frame img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; background: #fff; }
+        .w-badge {
+            display: inline-block; margin-top: -10px; position: relative; z-index: 2;
+            padding: 2px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 900;
+            color: #451a03; background: linear-gradient(180deg, #fef9c3, #f59e0b); border: 1px solid #fffbeb;
+        }
+        .w-pillar {
+            margin-top: 6px; border-radius: 16px 16px 0 0; padding: 10px 5px 12px;
+            background: linear-gradient(180deg, #fffbeb 0%, #fde68a 42%, #d97706 100%);
+            border: 1px solid rgba(255, 255, 255, 0.75); color: #451a03;
+        }
+        .w-col.top1 .w-pillar { min-height: 112px; }
+        .w-col.top2 .w-pillar, .w-col.top3 .w-pillar { min-height: 88px; }
+        .w-name { font-size: 11.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .w-coins { font-size: 12.5px; font-weight: 900; margin-top: 3px; }
+
+        /* Charm Throne Podium */
+        .charm-podium {
+            display: grid; grid-template-columns: 1fr 1.18fr 1fr;
+            align-items: end; gap: 6px; padding: 16px 8px 0;
+        }
+        .c-col { text-align: center; color: #fff; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45); cursor: pointer; min-width: 0; }
+        .c-crown { font-size: 18px; margin-bottom: -4px; }
+        .c-frame {
+            width: 72px; height: 72px; margin: 0 auto 4px; border-radius: 50%; padding: 3px;
+            background: linear-gradient(135deg, #fef08a, #e11d48, #f59e0b);
+            box-shadow: 0 0 0 3px rgba(254, 205, 211, 0.65), 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+        .c-col.top1 .c-frame { width: 92px; height: 92px; }
+        .c-frame img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; background: #fff; }
+        .c-tag {
+            display: inline-block; margin-top: -10px; position: relative; z-index: 2;
+            padding: 2px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 900;
+            color: #fff; background: linear-gradient(135deg, #be123c, #f59e0b); border: 1px solid #fde68a;
+        }
+        .c-throne {
+            margin-top: 6px; border-radius: 18px 18px 0 0; padding: 10px 5px 12px;
+            background: linear-gradient(180deg, rgba(159, 18, 57, 0.92) 0%, rgba(127, 29, 29, 0.96) 65%, rgba(180, 83, 9, 0.9) 100%);
+            border: 1px solid rgba(253, 230, 138, 0.7);
+        }
+        .c-col.top1 .c-throne { min-height: 118px; }
+        .c-col.top2 .c-throne, .c-col.top3 .c-throne { min-height: 92px; }
+        .c-name { font-size: 12px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .c-rose { font-size: 12.5px; font-weight: 900; color: #fef08a; margin-top: 3px; }
+
+        /* Room Royal Blue-Gold Podium */
+        .room-podium {
+            display: grid; grid-template-columns: 1fr 1.18fr 1fr;
+            align-items: end; gap: 6px; padding: 16px 8px 0;
+        }
+        .r-col { text-align: center; color: #fff; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45); cursor: pointer; min-width: 0; }
+        .r-frame {
+            width: 74px; height: 74px; margin: 0 auto 4px; border-radius: 18px; padding: 3px;
+            background: linear-gradient(135deg, #fde047, #1d4ed8, #f59e0b);
+            box-shadow: 0 10px 20px rgba(15, 23, 42, 0.35);
+        }
+        .r-col.top1 .r-frame { width: 94px; height: 94px; }
+        .r-frame img { width: 100%; height: 100%; border-radius: 15px; object-fit: cover; display: block; background: #fff; }
+        .r-tag {
+            display: inline-block; margin-top: -10px; position: relative; z-index: 2;
+            padding: 2px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 900;
+            color: #0f172a; background: linear-gradient(180deg, #fef08a, #f59e0b); border: 1px solid #fff;
+        }
+        .r-pedestal {
+            margin-top: 6px; border-radius: 16px 16px 0 0; padding: 10px 5px 12px;
+            background: linear-gradient(180deg, rgba(30, 58, 138, 0.94) 0%, rgba(15, 23, 42, 0.96) 72%, rgba(180, 83, 9, 0.9) 100%);
+            border: 1px solid rgba(253, 224, 71, 0.7);
+        }
+        .r-col.top1 .r-pedestal { min-height: 118px; }
+        .r-col.top2 .r-pedestal, .r-col.top3 .r-pedestal { min-height: 92px; }
+        .r-name { font-size: 11.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .r-tag-pill {
+            display: inline-block; margin-top: 3px; padding: 1px 8px; border-radius: 999px;
+            font-size: 10px; font-weight: 800; color: #fff; background: #16a34a;
+        }
+        .r-score { font-size: 12.5px; font-weight: 900; color: #fde047; margin-top: 3px; }
+
+        /* List */
+        .list-card {
+            background: var(--card); border-radius: 22px 22px 0 0;
+            padding: 12px; border-top: 2px solid var(--border);
+        }
+        .rank-row {
+            display: flex; align-items: center; gap: 10px;
+            padding: 10px 6px; border-bottom: 1px solid var(--border);
+            cursor: pointer;
+        }
+        .rank-row:last-child { border-bottom: none; }
+        .rank-num { width: 24px; text-align: center; font-size: 14px; font-weight: 900; color: var(--muted); }
+
+        .duo-avatar { display: flex; align-items: center; flex-shrink: 0; }
+        .duo-avatar img {
+            width: 46px; height: 46px; border-radius: 12px;
+            border: 2px solid #93c5fd; object-fit: cover; background: var(--surface);
+        }
+        body.theme-gold .duo-avatar img,
+        body.theme-charm .duo-avatar img { border-radius: 50%; border-color: #d8b4fe; }
+        .duo-avatar img + img { margin-left: -14px; border-color: #f472b6; border-radius: 50%; }
+
+        .row-info { flex: 1; min-width: 0; }
+        .row-name { font-size: 13.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .row-sub { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .room-pill {
+            display: inline-block; margin-top: 3px; padding: 1px 8px; border-radius: 999px;
+            font-size: 10.5px; font-weight: 800; color: #fff; background: #ec4899;
+        }
+        .room-pill.yellow { background: #eab308; color: #1e1b18; }
+        .room-pill.blue { background: #2563eb; }
+        .room-pill.rose { background: #e11d48; }
+
+        .badges-row { display: flex; justify-content: center; gap: 4px; flex-wrap: wrap; margin-top: 3px; }
+        .row-info .badges-row { justify-content: flex-start; }
+        .pill { font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 999px; color: #fff; }
+        .pill.vip { background: #7e22ce; }
+        .pill.lv-a { background: #2563eb; }
+        .pill.lv-b { background: #0f766e; }
+
+        .row-score { font-size: 13.5px; font-weight: 900; color: var(--accent-deep); white-space: nowrap; }
+        .empty-box { text-align: center; padding: 28px 14px; color: var(--muted); font-size: 13.5px; font-weight: 700; }
+
+        /* Rules Modal */
+        .modal-backdrop {
+            position: fixed; inset: 0; background: rgba(15, 23, 42, 0.58);
+            display: none; align-items: flex-end; justify-content: center; z-index: 60;
+        }
+        .modal-backdrop.open { display: flex; }
+        .modal-sheet {
+            width: 100%; max-width: 440px; background: var(--card); color: var(--text);
+            border-radius: 22px 22px 0 0; padding: 16px 18px 24px;
+            border-top: 2px solid var(--border);
+        }
+        .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+        .modal-head h2 { font-size: 16px; font-weight: 900; }
+        .modal-close {
+            border: none; background: var(--surface); color: var(--text);
+            width: 30px; height: 30px; border-radius: 999px; font-weight: 900; cursor: pointer;
+        }
+        .modal-list { padding-left: 18px; font-size: 13px; line-height: 1.6; color: var(--muted); }
+        .modal-list li { margin-bottom: 6px; }
+    </style>
+</head>
+<body>
+<div class="app-shell">
+    <header class="top-bar">
+        <a href="menu.html" class="icon-btn" id="backBtn">&lsaquo;</a>
+        <h1 class="top-title" id="pageTitle">Ranking</h1>
+        <div class="top-actions">
+            <a href="history.html" class="icon-btn" id="historyBtn" title="History">📜</a>
+            <button type="button" class="icon-btn" id="rulesBtn" title="Rules">?</button>
+        </div>
+    </header>
+
+    <nav class="cat-tabs">
+        <button type="button" class="cat-tab active" data-cat="cp" id="tabCp">CP</button>
+        <button type="button" class="cat-tab" data-cat="wealth" id="tabWealth">Wealth</button>
+        <button type="button" class="cat-tab" data-cat="charm" id="tabCharm">Charm</button>
+        <button type="button" class="cat-tab" data-cat="room" id="tabRoom">Room</button>
+    </nav>
+
+    <div class="period-row">
+        <button type="button" class="period-btn active" data-period="daily" id="periodDaily">Daily</button>
+        <button type="button" class="period-btn" data-period="weekly" id="periodWeekly">Weekly</button>
+        <button type="button" class="period-btn" data-period="monthly" id="periodMonthly">Monthly</button>
+    </div>
+
+    <div class="countdown-bar" id="countdownText">Resets in 0d 00:00:00 · UTC+8 · Top 20</div>
+
+    <section id="stageArea"></section>
+    <main class="list-card"><div id="listArea"></div></main>
+</div>
+
+<div class="modal-backdrop" id="rulesModal" aria-hidden="true">
+    <div class="modal-sheet">
+        <div class="modal-head">
+            <h2 id="rulesTitle">Ranking Rules</h2>
+            <button type="button" class="modal-close" id="closeRulesBtn">✕</button>
+        </div>
+        <ul class="modal-list" id="rulesBody"></ul>
+    </div>
+</div>
+
+<script>
+    const TOP_LIMIT = 20;
+    const HISTORY_STORAGE_KEY = "ranking_top20_history_v1";
+    const LANG_KEYS = ["app_lang", "site_lang", "lang", "selectedLanguage", "preferred_lang"];
+
+    const params = new URLSearchParams(location.search);
+    const uid = (params.get("uid") || "").trim();
+    const theme = (params.get("theme") || "").trim().toLowerCase();
+    if (theme === "dark") document.body.classList.add("dark-mode");
+
+    function normalizeLang(raw) {
+        const v = String(raw || "").trim().toLowerCase();
+        if (v.startsWith("bn") || v.includes("bangla") || v.includes("bengali")) return "bn";
+        if (v.startsWith("hi")) return "hi";
+        if (v.startsWith("ar")) return "ar";
+        return "en";
+    }
+
+    function readSettingsLang() {
+        const fromUrl = params.get("lang");
+        if (fromUrl) return normalizeLang(fromUrl);
+        for (const k of LANG_KEYS) {
+            try {
+                const val = localStorage.getItem(k);
+                if (val) return normalizeLang(val);
+            } catch (_) {}
+        }
+        try {
+            const rawSettings = localStorage.getItem("user_settings");
+            if (rawSettings) {
+                const parsed = JSON.parse(rawSettings);
+                if (parsed && parsed.lang) return normalizeLang(parsed.lang);
+            }
+        } catch (_) {}
+        return "en";
+    }
+
+    let currentLang = readSettingsLang();
+
+    const I18N = {
+        en: {
+            title: "Ranking",
+            tabs: { cp: "CP", wealth: "Wealth", charm: "Charm", room: "Room" },
+            periods: { daily: "Daily", weekly: "Weekly", monthly: "Monthly" },
+            resetsIn: "Resets in",
+            topLabel: "Top",
+            empty: (n) => `No rankings yet for Top ${n}.`,
+            rulesTitle: (cat) => `${cat} Ranking Rules`,
+            rules: {
+                cp: [
+                    "Shows the Top 5 couple stage plus ranks 6–20 based on combined CP points.",
+                    "Weekly and Monthly totals roll up from Daily ledger entries (UTC+8).",
+                    "Tap a couple row to open profile.html once targetUid is active."
+                ],
+                wealth: [
+                    "Ranks Top 20 coin senders with pillar podium for Top 3 and VIP/level badges.",
+                    "Server-side coin transactions feed Daily, Weekly, and Monthly totals.",
+                    "Tap a row to open profile.html with uid, lang, and theme preserved."
+                ],
+                charm: [
+                    "Ranks Top 20 hosts/creators by received gifts on the crimson-gold throne podium.",
+                    "Rollup consistency is verified by RankingLedgerEngine before rendering.",
+                    "Tap a row to inspect creator profile.html."
+                ],
+                room: [
+                    "Ranks Top 20 party rooms by room gift volume and active category tags.",
+                    "Rooms with roomId stay ready for room.html?roomId=... as soon as they go live.",
+                    "Pre-aggregated boards keep queries fast even with unlimited users."
+                ]
+            }
+        },
+        bn: {
+            title: "র‍্যাংকিং",
+            tabs: { cp: "সিপি", wealth: "ওয়েলথ", charm: "চার্ম", room: "রুম" },
+            periods: { daily: "দৈনিক", weekly: "সাপ্তাহিক", monthly: "মাসিক" },
+            resetsIn: "রিসেট বাকি",
+            topLabel: "শীর্ষ",
+            empty: (n) => `শীর্ষ ${n} তালিকায় এখনো কোনো র‍্যাংকিং ডেটা নেই।`,
+            rulesTitle: (cat) => `${cat} র‍্যাংকিং নিয়ম`,
+            rules: {
+                cp: [
+                    "কম্বাইন্ড CP পয়েন্ট অনুযায়ী Top 5 স্টেজ এবং ৬–২০ লিস্ট দেখানো হয়।",
+                    "UTC+8 অনুযায়ী Daily থেকে Weekly ও Monthly হিসাব আপডেট হয়।",
+                    "targetUid সক্রিয় হলে কার্ডে ক্লিক করে profile.html খোলা যাবে।"
+                ],
+                wealth: [
+                    "কয়েন খরচের ভিত্তিতে Top 20 সেন্ডার, পিলার পডিয়াম এবং VIP/লেভেল ব্যাজ দেখানো হয়।",
+                    "ব্যাকএন্ড লেনদেন থেকে Daily, Weekly ও Monthly টোটাল হিসাব হয়।",
+                    "ক্লিক করলে uid, lang ও theme ধরে profile.html খোলে।"
+                ],
+                charm: [
+                    "পাওয়া গিফটের ভিত্তিতে Top 20 হোস্ট/ক্রিয়েটর সিংহাসন পডিয়ামে দেখানো হয়।",
+                    "রেন্ডারের আগে RankingLedgerEngine দিয়ে রোলআপ সামঞ্জস্য যাচাই করা হয়।",
+                    "ক্লিক করলে ক্রিয়েটরের profile.html দেখা যাবে।"
+                ],
+                room: [
+                    "রুমের গিফট ভলিউম ও ক্যাটাগরি ট্যাগ অনুযায়ী Top 20 রুম দেখানো হয়।",
+                    "roomId ঠিক থাকলে রুম লাইভ হলেই room.html?roomId=... দিয়ে ঢোকা যাবে।",
+                    "অগণিত ইউজার থাকলেও প্রি-অ্যাগ্রিগেটেড বোর্ডে লোডিং দ্রুত থাকে।"
+                ]
+            }
+        },
+        hi: {
+            title: "रैंकिंग",
+            tabs: { cp: "सीपी", wealth: "वेल्थ", charm: "चार्म", room: "रूम" },
+            periods: { daily: "दैनिक", weekly: "साप्ताहिक", monthly: "मासिक" },
+            resetsIn: "रीसेट में बाकी",
+            topLabel: "टॉप",
+            empty: (n) => `टॉप ${n} के लिए अभी कोई रैंकिंग डेटा नहीं है।`,
+            rulesTitle: (cat) => `${cat} रैंकिंग नियम`,
+            rules: {
+                cp: ["संयुक्त CP अंकों के आधार पर टॉप 5 स्टेज और 6–20 सूची दिखती है।"],
+                wealth: ["सिक्का खर्च के आधार पर टॉप 20 उपयोगकर्ता और VIP बैज दिखते हैं।"],
+                charm: ["प्राप्त उपहारों के आधार पर टॉप 20 क्रिएटर दिखते हैं।"],
+                room: ["रूम गिफ्ट वॉल्यूम और टैग के आधार पर टॉप 20 रूम दिखते हैं।"]
+            }
+        },
+        ar: {
+            title: "الترتيب",
+            tabs: { cp: "الثنائي", wealth: "الثروة", charm: "الجاذبية", room: "الغرف" },
+            periods: { daily: "يومي", weekly: "أسبوعي", monthly: "شهري" },
+            resetsIn: "إعادة الضبط خلال",
+            topLabel: "أفضل",
+            empty: (n) => `لا توجد بيانات ترتيب لأفضل ${n} حتى الآن.`,
+            rulesTitle: (cat) => `قواعد ترتيب ${cat}`,
+            rules: {
+                cp: ["يعرض أفضل 5 ثنائيات ثم المراتب 6–20 حسب النقاط."],
+                wealth: ["يعرض أفضل 20 داعماً حسب العملات المنفقة."],
+                charm: ["يعرض أفضل 20 مضيفاً حسب الهدايا المستلمة."],
+                room: ["يعرض أفضل 20 غرفة حسب النشاط والوسوم."]
+            }
+        }
+    };
+
+    function t() {
+        return I18N[currentLang] || I18N.en;
+    }
+
+    function buildPageUrl(page, extra = {}) {
+        const q = new URLSearchParams();
+        if (uid) q.set("uid", uid);
+        if (currentLang) q.set("lang", currentLang);
+        if (theme) q.set("theme", theme);
+        Object.entries(extra).forEach(([k, v]) => {
+            if (v !== undefined && v !== null && v !== "") q.set(k, v);
+        });
+        const qs = q.toString();
+        return qs ? `${page}?${qs}` : page;
+    }
+
+    function applyChromeLanguage() {
+        const dict = t();
+        document.documentElement.lang = currentLang;
+        document.documentElement.dir = currentLang === "ar" ? "rtl" : "ltr";
+        document.getElementById("pageTitle").textContent = dict.title;
+        document.getElementById("tabCp").textContent = dict.tabs.cp;
+        document.getElementById("tabWealth").textContent = dict.tabs.wealth;
+        document.getElementById("tabCharm").textContent = dict.tabs.charm;
+        document.getElementById("tabRoom").textContent = dict.tabs.room;
+        document.getElementById("periodDaily").textContent = dict.periods.daily;
+        document.getElementById("periodWeekly").textContent = dict.periods.weekly;
+        document.getElementById("periodMonthly").textContent = dict.periods.monthly;
+        document.getElementById("backBtn").href = buildPageUrl("menu.html");
+        document.getElementById("historyBtn").href = buildPageUrl("history.html");
+    }
+
+    // Shared Ledger Engine with Top 20 cap, tie-breaker, and rollup reconciliation
+    const RankingLedgerEngine = (() => {
+        const toInt = (v) => {
+            const n = Number(v);
+            return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 0;
+        };
+        function computePeriodRows(category, period, rawRows = [], limit = TOP_LIMIT) {
+            const rows = (Array.isArray(rawRows) ? rawRows : []).map((row) => {
+                const t = row.totals || {};
+                const daily = toInt(t.daily);
+                const weekly = Math.max(daily, toInt(t.weekly));
+                const monthly = Math.max(weekly, toInt(t.monthly));
+                const totals = { daily, weekly, monthly };
+                const drifted =
+                    (t.weekly !== undefined && toInt(t.weekly) < daily) ||
+                    (t.monthly !== undefined && toInt(t.monthly) < weekly);
+                return {
+                    ...row,
+                    category,
+                    period,
+                    totals,
+                    score: totals[period] ?? daily,
+                    updatedAt: toInt(row.updatedAt),
+                    reconcileStatus: drifted ? "adjusted_rollup" : "matched"
+                };
+            });
+            rows.sort((a, b) => {
+                if (b.score !== a.score) return b.score - a.score;
+                if (b.updatedAt !== a.updatedAt) return b.updatedAt - a.updatedAt;
+                return String(a.id || "").localeCompare(String(b.id || ""));
+            });
+            return rows.slice(0, limit).map((r, i) => ({ ...r, rank: i + 1 }));
+        }
+        function buildReconciliation(category, period, cycleKey, rawRows) {
+            const rows = computePeriodRows(category, period, rawRows, TOP_LIMIT);
+            const totalScore = rows.reduce((acc, r) => acc + r.score, 0);
+            const fingerprint = rows.map((r) => `${r.id}:${r.totals.daily}:${r.totals.weekly}:${r.totals.monthly}`).join("|");
+            return { category, period, cycleKey, limit: TOP_LIMIT, count: rows.length, totalScore, fingerprint, rows };
+        }
+        return { computePeriodRows, buildReconciliation };
+    })();
+
+    const LEDGER_DATA = {
+        cp: [],
+        wealth: [],
+        charm: [],
+        room: []
+    };
+
+    let currentCat = "cp";
+    let currentPeriod = "daily";
+    let renderedRows = [];
+
+    function fmt(n) {
+        const num = Number(n) || 0;
+        if (num >= 1e6) return `${(num / 1e6).toFixed(2)}M`;
+        if (num >= 1e3) return `${(num / 1e3).toFixed(2)}K`;
+        return String(num);
+    }
+
+    function badgesHtml(u) {
+        return `<div class="badges-row">
+            ${u.vip ? `<span class="pill vip">${u.vip}</span>` : ""}
+            ${u.lvA ? `<span class="pill lv-a">${u.lvA}</span>` : ""}
+            ${u.lvB ? `<span class="pill lv-b">${u.lvB}</span>` : ""}
+        </div>`;
+    }
+
+    function updateCountdown() {
+        const dict = t();
+        const now = new Date();
+        const utc8Now = new Date(now.getTime() + 8 * 3600 * 1000);
+        const nextMidnightUtc8 = new Date(Date.UTC(
+            utc8Now.getUTCFullYear(),
+            utc8Now.getUTCMonth(),
+            utc8Now.getUTCDate() + 1,
+            0, 0, 0
+        ));
+        let diffSec = Math.max(0, Math.floor((nextMidnightUtc8.getTime() - utc8Now.getTime()) / 1000));
+        if (currentPeriod === "weekly") diffSec += 6 * 86400;
+        if (currentPeriod === "monthly") diffSec += 20 * 86400;
+
+        const days = Math.floor(diffSec / 86400);
+        const hours = Math.floor((diffSec % 86400) / 3600);
+        const mins = Math.floor((diffSec % 3600) / 60);
+        const secs = diffSec % 60;
+        const pad = (v) => String(v).padStart(2, "0");
+
+        document.getElementById("countdownText").textContent =
+            `${dict.resetsIn} ${days}d ${pad(hours)}:${pad(mins)}:${pad(secs)} · UTC+8 · ${dict.topLabel} ${TOP_LIMIT}`;
+    }
+
+    function handleRowClick(rowId) {
+        const row = renderedRows.find((r) => String(r.id) === String(rowId));
+        if (!row) return;
+
+        if (currentCat === "room" && row.roomId) {
+            if (!row.isLive) return;
+            location.href = buildPageUrl("room.html", { roomId: row.roomId });
+        } else if (row.targetUid) {
+            location.href = buildPageUrl("profile.html", { uid: row.targetUid });
+        }
+    }
+
+    function render() {
+        applyChromeLanguage();
+        document.body.classList.toggle("theme-gold", currentCat === "wealth");
+        document.body.classList.toggle("theme-charm", currentCat === "charm");
+        document.body.classList.toggle("theme-room", currentCat === "room");
+
+        const dict = t();
+        const rows = RankingLedgerEngine.computePeriodRows(currentCat, currentPeriod, LEDGER_DATA[currentCat] || [], TOP_LIMIT);
+        renderedRows = rows;
+        const stage = document.getElementById("stageArea");
+        const list = document.getElementById("listArea");
+        updateCountdown();
+
+        if (!rows.length) {
+            stage.innerHTML = "";
+            list.innerHTML = `<div class="empty-box">${dict.empty(TOP_LIMIT)}</div>`;
+            return;
+        }
+
+        if (currentCat === "cp") {
+            const [t1, t2, t3, t4, t5] = rows;
+            const cardHtml = (u, tag, extraCls = "") => u ? `
+                <div class="cp-card ${extraCls}" data-id="${u.id}">
+                    <span class="cp-tag">${tag}</span>
+                    <div class="couple-avatars"><img src="${u.a}" alt=""><img src="${u.b || u.a}" alt=""></div>
+                    <div class="cp-names">${u.name}</div>
+                    <div class="cp-score">♥${fmt(u.score)}</div>
+                </div>` : "";
+            stage.innerHTML = `
+                <div class="cp-stage">
+                    <div class="cp-row-top">${cardHtml(t1, "TOP 1", "top1")}</div>
+                    <div class="cp-row-mid">${cardHtml(t2, "TOP 2")}<div class="cp-heart-center">💖</div>${cardHtml(t3, "TOP 3")}</div>
+                    <div class="cp-row-bot">${cardHtml(t4, "TOP 4")}${cardHtml(t5, "TOP 5")}</div>
+                </div>`;
+            list.innerHTML = rows.slice(5).map((u) => `
+                <div class="rank-row" data-id="${u.id}">
+                    <div class="rank-num">${u.rank}</div>
+                    <div class="duo-avatar"><img src="${u.a}" alt=""><img src="${u.b || u.a}" alt=""></div>
+                    <div class="row-info">
+                        <div class="row-name">${u.name}</div>
+                        <div class="row-sub">${u.partner || ""}</div>
+                    </div>
+                    <div class="row-score">${fmt(u.score)} ♥</div>
+                </div>`).join("");
+        } else if (currentCat === "wealth") {
+            const order = [
+                { u: rows[1], cls: "top2", tag: "TOP 2" },
+                { u: rows[0], cls: "top1", tag: "TOP 1" },
+                { u: rows[2], cls: "top3", tag: "TOP 3" }
+            ].filter((x) => x.u);
+            stage.innerHTML = `
+                <div class="wealth-podium">
+                    ${order.map(({ u, cls, tag }) => `
+                        <div class="w-col ${cls}" data-id="${u.id}">
+                            <div class="w-frame"><img src="${u.a}" alt=""></div>
+                            <span class="w-badge">${tag}</span>
+                            <div class="w-pillar">
+                                <div class="w-name">${u.name}</div>
+                                ${badgesHtml(u)}
+                                <div class="w-coins">🪙${fmt(u.score)}</div>
+                            </div>
+                        </div>`).join("")}
+                </div>`;
+            list.innerHTML = rows.slice(3).map((u) => `
+                <div class="rank-row" data-id="${u.id}">
+                    <div class="rank-num">${u.rank}</div>
+                    <div class="duo-avatar"><img src="${u.a}" alt=""></div>
+                    <div class="row-info">
+                        <div class="row-name">${u.name}</div>
+                        ${badgesHtml(u)}
+                    </div>
+                    <div class="row-score">${fmt(u.score)} 🪙</div>
+                </div>`).join("");
+        } else if (currentCat === "charm") {
+            const order = [
+                { u: rows[1], cls: "top2", tag: "TOP 2", crown: "🥈" },
+                { u: rows[0], cls: "top1", tag: "TOP 1", crown: "👑" },
+                { u: rows[2], cls: "top3", tag: "TOP 3", crown: "🥉" }
+            ].filter((x) => x.u);
+            stage.innerHTML = `
+                <div class="charm-podium">
+                    ${order.map(({ u, cls, tag, crown }) => `
+                        <div class="c-col ${cls}" data-id="${u.id}">
+                            <div class="c-crown">${crown}</div>
+                            <div class="c-frame"><img src="${u.a}" alt=""></div>
+                            <span class="c-tag">${tag}</span>
+                            <div class="c-throne">
+                                <div class="c-name">${u.name}</div>
+                                ${badgesHtml(u)}
+                                <div class="c-rose">🌹${fmt(u.score)}</div>
+                            </div>
+                        </div>`).join("")}
+                </div>`;
+            list.innerHTML = rows.slice(3).map((u) => `
+                <div class="rank-row" data-id="${u.id}">
+                    <div class="rank-num">${u.rank}</div>
+                    <div class="duo-avatar"><img src="${u.a}" alt=""></div>
+                    <div class="row-info">
+                        <div class="row-name">${u.name}</div>
+                        ${badgesHtml(u)}
+                    </div>
+                    <div class="row-score">${fmt(u.score)} 🌹</div>
+                </div>`).join("");
+        } else {
+            const order = [
+                { u: rows[1], cls: "top2", tag: "TOP 2" },
+                { u: rows[0], cls: "top1", tag: "TOP 1" },
+                { u: rows[2], cls: "top3", tag: "TOP 3" }
+            ].filter((x) => x.u);
+            stage.innerHTML = `
+                <div class="room-podium">
+                    ${order.map(({ u, cls, tag }) => `
+                        <div class="r-col ${cls}" data-id="${u.id}">
+                            <div class="r-frame"><img src="${u.a}" alt=""></div>
+                            <span class="r-tag">${tag}</span>
+                            <div class="r-pedestal">
+                                <div class="r-name">${u.name}</div>
+                                <span class="r-tag-pill">${u.tag || "Room"}</span>
+                                <div class="r-score">🔥${fmt(u.score)}</div>
+                            </div>
+                        </div>`).join("")}
+                </div>`;
+            list.innerHTML = rows.slice(3).map((u) => `
+                <div class="rank-row" data-id="${u.id}">
+                    <div class="rank-num">${u.rank}</div>
+                    <div class="duo-avatar"><img src="${u.a}" alt=""></div>
+                    <div class="row-info">
+                        <div class="row-name">${u.name}</div>
+                        <span class="room-pill ${u.tone || ""}">${u.tag || "Room"}</span>
+                    </div>
+                    <div class="row-score">${fmt(u.score)} 🔥</div>
+                </div>`).join("");
+        }
+    }
+
+    const rulesModal = document.getElementById("rulesModal");
+    document.getElementById("rulesBtn").addEventListener("click", () => {
+        const dict = t();
+        const label = dict.tabs[currentCat] || currentCat.toUpperCase();
+        document.getElementById("rulesTitle").textContent = dict.rulesTitle(label);
+        document.getElementById("rulesBody").innerHTML =
+            (dict.rules[currentCat] || []).map((line) => `<li>${line}</li>`).join("");
+        rulesModal.classList.add("open");
+        rulesModal.setAttribute("aria-hidden", "false");
+    });
+
+    function closeRulesModal() {
+        rulesModal.classList.remove("open");
+        rulesModal.setAttribute("aria-hidden", "true");
+    }
+    document.getElementById("closeRulesBtn").addEventListener("click", closeRulesModal);
+    rulesModal.addEventListener("click", (e) => {
+        if (e.target === rulesModal) closeRulesModal();
+    });
+
+    document.addEventListener("click", (e) => {
+        const target = e.target.closest("[data-id]");
+        if (target) handleRowClick(target.dataset.id);
+    });
+
+    document.querySelectorAll(".cat-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            document.querySelectorAll(".cat-tab").forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            currentCat = btn.dataset.cat;
+            render();
+        });
+    });
+
+    document.querySelectorAll(".period-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            document.querySelectorAll(".period-btn").forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            currentPeriod = btn.dataset.period;
+            render();
+        });
+    });
+
+    window.addEventListener("storage", (e) => {
+        if (!e.key || LANG_KEYS.includes(e.key) || e.key === "user_settings") {
+            const nextLang = readSettingsLang();
+            if (nextLang !== currentLang) {
+                currentLang = nextLang;
+                render();
+            }
+        }
+    });
+
+    window.__setRankingLang = (nextLang) => {
+        currentLang = normalizeLang(nextLang);
+        try { localStorage.setItem("app_lang", currentLang); } catch (_) {}
+        render();
+    };
+
+    function readHistoryStore() {
+        try { return JSON.parse(localStorage.getItem(HISTORY_STORAGE_KEY) || "{}"); }
+        catch (_) { return {}; }
+    }
+
+    window.__recordTopHistorySnapshot = (cat, period, cycleKey) => {
+        const store = readHistoryStore();
+        const key = `${cat}_${period}`;
+        const snap = RankingLedgerEngine.buildReconciliation(cat, period, cycleKey, LEDGER_DATA[cat] || []);
+        store[key] = [{ recordedAt: Date.now(), ...snap }, ...(store[key] || [])].slice(0, 30);
+        localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(store));
+        return snap;
+    };
+
+    window.__getTopHistory = (cat, period) => readHistoryStore()[`${cat}_${period}`] || [];
+
+    window.__applyBackendTopBoard = (cat, period, cycleKey, rawRows = []) => {
+        if (!LEDGER_DATA[cat]) return null;
+        const capped = RankingLedgerEngine.computePeriodRows(cat, period, rawRows, TOP_LIMIT);
+        LEDGER_DATA[cat] = capped;
+        if (cat === currentCat) {
+            currentPeriod = period;
+            document.querySelectorAll(".period-btn").forEach((b) => b.classList.toggle("active", b.dataset.period === period));
+            render();
+        }
+        return RankingLedgerEngine.buildReconciliation(cat, period, cycleKey, capped);
+    };
+
+    window.__setRankingLedger = (cat, rows) => {
+        if (!LEDGER_DATA[cat] || !Array.isArray(rows)) return;
+        LEDGER_DATA[cat] = RankingLedgerEngine.computePeriodRows(cat, currentPeriod, rows, TOP_LIMIT);
+        if (cat === currentCat) render();
+    };
+
+    window.__reconcileRankingLedger = (cat, period, cycleKey) =>
+        RankingLedgerEngine.buildReconciliation(cat, period, cycleKey, LEDGER_DATA[cat] || []);
+
+    render();
+    setInterval(updateCountdown, 1000);
+</script>
+</body>
+</html>

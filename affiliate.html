@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OneR Affiliate (Server-Controlled Guard)</title>
+  <style>
+    :root {
+      --bg: #0e1117;
+      --surface: #161b24;
+      --surface-2: #1e2532;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f3f6fb;
+      --muted: #9aa4b8;
+      --accent: #f5b942;
+      --accent-2: #4f8cff;
+      --ok: #22c55e;
+      --danger: #fb7185;
+      --warn: #fbbf24;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: radial-gradient(circle at top, #172554 0%, var(--bg) 52%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding-bottom: 56px;
+      overflow-x: hidden;
+    }
+
+    .app { width: 100%; max-width: 440px; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: rgba(14, 17, 23, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .back-btn {
+      text-decoration: none;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .topbar h1 { font-size: 16px; font-weight: 800; }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .card {
+      margin: 14px 16px 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, rgba(245, 185, 66, 0.18), rgba(79, 140, 255, 0.16));
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .hero h2 { font-size: 17px; font-weight: 800; }
+    .hero p { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+    .pill {
+      background: var(--accent);
+      color: #0e1117;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .kpi {
+      background: rgba(14, 17, 23, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .kpi strong { display: block; font-size: 15px; font-weight: 800; }
+    .kpi span { font-size: 11px; color: var(--muted); }
+
+    .guard-banner {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(14, 17, 23, 0.72);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .guard-banner.ok { border-color: rgba(34, 197, 94, 0.35); }
+    .guard-banner.warn { border-color: rgba(251, 191, 36, 0.45); }
+    .guard-banner.danger { border-color: rgba(251, 113, 133, 0.5); background: rgba(251, 113, 133, 0.08); }
+
+    .guard-banner strong.ok { color: var(--ok); }
+    .guard-banner strong.warn { color: var(--warn); }
+    .guard-banner strong.danger { color: var(--danger); }
+
+    .device-grid, .stats-3 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .stats-3 { grid-template-columns: repeat(3, 1fr); }
+
+    .device-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12px;
+    }
+
+    .device-box span { display: block; font-size: 10.5px; color: var(--muted); }
+    .device-box strong { display: block; margin-top: 3px; font-size: 12.5px; }
+
+    .code-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface-2);
+      border: 1px dashed rgba(245, 185, 66, 0.5);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-top: 10px;
+    }
+
+    .code-box code {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--accent);
+      word-break: break-all;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      background: var(--accent);
+      color: #0e1117;
+      white-space: nowrap;
+    }
+
+    .btn.secondary {
+      background: var(--accent-2);
+      color: #fff;
+      width: 100%;
+      margin-top: 10px;
+      padding: 11px;
+    }
+
+    .btn.ghost {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      width: 100%;
+      margin-top: 8px;
+      padding: 10px;
+    }
+
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .version-tag {
+      font-size: 10.5px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .rules, .list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12.5px;
+    }
+
+    .rules li, .row {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .row small { display: block; color: var(--muted); font-size: 11px; }
+    .tag-ok { color: var(--ok); font-weight: 800; font-size: 11.5px; }
+    .tag-warn { color: var(--warn); font-weight: 800; font-size: 11.5px; }
+    .tag-danger { color: var(--danger); font-weight: 800; font-size: 11.5px; }
+
+    .calc-row { display: flex; gap: 8px; margin-bottom: 10px; }
+
+    .calc-input, .calc-select {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .calc-input { flex: 1; }
+
+    .calc-out {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .calc-out strong { color: var(--ok); }
+
+    .policy-note {
+      margin-top: 10px;
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .filter-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .filter-btn.active {
+      background: var(--accent);
+      color: #0e1117;
+      border-color: transparent;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.2s ease;
+      z-index: 50;
+    }
+
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <a class="back-btn" id="backMenu" href="menu.html">&lsaquo; Menu</a>
+      <h1>OneR Affiliate</h1>
+      <button class="chip" id="roleBadge" type="button">USER</button>
+    </header>
+
+    <section class="card hero">
+      <div class="hero-top">
+        <div>
+          <h2 id="heroTitle">Referrals &amp; 1st Recharge</h2>
+          <p id="heroSub">1st recharge 100k–499k: 5,000 &middot; 500k+: 10,000</p>
+        </div>
+        <span class="pill" id="pillText">Server Guard</span>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi"><strong id="kpiSignups">0</strong><span id="lblSignups">Signups</span></div>
+        <div class="kpi"><strong id="kpiClaimable">0</strong><span id="lblClaimable">Claimable</span></div>
+        <div class="kpi"><strong id="kpiWallet">0</strong><span id="lblWallet">Wallet Coins</span></div>
+      </div>
+
+      <div class="stats-3">
+        <div class="device-box"><span>Verified</span><strong id="stVerified" class="ok">0</strong></div>
+        <div class="device-box"><span>Locked</span><strong id="stLocked" class="warn">0</strong></div>
+        <div class="device-box"><span>Clawbacked</span><strong id="stClawbacked" class="danger">0</strong></div>
+      </div>
+
+      <div class="guard-banner warn" id="deviceBanner">
+        <span id="deviceBannerText">Device verification pending (Multi-Account Lock)</span>
+        <strong id="deviceBannerBadge" class="warn">LOCKED</strong>
+      </div>
+
+      <div class="guard-banner" id="lockDebtBanner">
+        <span id="lockInfo">Lock: --</span>
+        <strong id="debtInfo" class="ok">Debt: 0</strong>
+      </div>
+
+      <div class="code-box">
+        <code id="refLink">https://oner.app/join?ref=PENDING_UID</code>
+        <button class="btn" id="copyBtn" type="button" disabled>Copy</button>
+      </div>
+
+      <button class="btn secondary" id="claimBtn" type="button" disabled>Server Verification Pending</button>
+      <button class="btn ghost" id="appealBtn" type="button" disabled>Shared/Family Device Appeal</button>
+      <p class="policy-note" id="policyNote">0 coins on repeat recharges. Refunds or chargebacks trigger clawback and debt.</p>
+    </section>
+
+    <section class="card">
+      <div class="section-title">
+        <span id="lblDeviceCard">Device &amp; Anti-Fraud Guard Card</span>
+        <span class="version-tag" id="ruleVersionTag">rule: fallback</span>
+      </div>
+      <div class="device-grid">
+        <div class="device-box"><span>Device Fingerprint</span><strong id="devHint">UNBOUND</strong></div>
+        <div class="device-box"><span>Multi-Gmail / Device</span><strong id="devMulti" class="warn">CHECK REQUIRED</strong></div>
+        <div class="device-box"><span>Self-Referral / Same Phone</span><strong id="devSelf" class="warn">PENDING</strong></div>
+        <div class="device-box"><span>Referrer Binding</span><strong id="devBind" class="warn">UNLOCKED</strong></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-title"><span id="lblRules">Strict Commission &amp; Guard Rules</span></div>
+      <ul class="rules" id="rulesList"></ul>
+    </section>
+
+    <section class="card">
+      <div class="section-title"><span id="lblCalc">Recharge Bonus Preview (Read-only)</span></div>
+      <div class="calc-row">
+        <input class="calc-input" id="rechargeInput" type="number" min="0" step="10000" value="100000" />
+        <select class="calc-select" id="rechargeOrder">
+          <option value="first">1st Recharge</option>
+          <option value="repeat">2nd+ Recharge</option>
+        </select>
+      </div>
+      <div class="calc-out" id="calcOut"></div>
+    </section>
+
+    <section class="card">
+      <div class="section-title"><span id="lblLedger">Ledger &amp; Clawback History</span></div>
+      <ul class="list" id="historyList"></ul>
+    </section>
+
+    <!-- Bottom section: Invited Users IDs visible as the user scrolls down -->
+    <section class="card" id="invitedSection">
+      <div class="section-title">
+        <span id="lblInvited">Invited Users List</span>
+        <span class="version-tag" id="invitedCountTag">0 users</span>
+      </div>
+      <div class="filter-bar" id="invitedFilters">
+        <button class="filter-btn active" data-filter="all" type="button">All</button>
+        <button class="filter-btn" data-filter="verified" type="button">Verified</button>
+        <button class="filter-btn" data-filter="locked" type="button">Locked</button>
+        <button class="filter-btn" data-filter="blocked" type="button">Blocked</button>
+        <button class="filter-btn" data-filter="clawbacked" type="button">Clawbacked</button>
+      </div>
+      <ul class="list" id="invitedList"></ul>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const SYNC_CHANNEL = 'social_app_realtime_v1';
+    const channel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel(SYNC_CHANNEL) : null;
+    const params = new URLSearchParams(location.search);
+
+    let activeUid = (params.get('uid') || '').trim();
+    let busy = false;
+    let invitedFilter = 'all';
+
+    // Server-controlled state (HTML defaults are fallback only)
+    const serverState = {
+      role: 'user', // user | admin | owner (read-only audit badge)
+      ruleVersion: 'oner_fallback_v1',
+      verified: false,
+      signups: 0,
+      referralStats: { verified: 0, locked: 0, clawbacked: 0 },
+      pendingLocked: 0,
+      claimable: 0,
+      clawbackDebt: 0,
+      lockUntil: 0,
+      walletCoins: 0,
+      appealStatus: 'none', // none | pending_review | approved | rejected
+      rules: {
+        signupBonus: 50,
+        tierMinRecharge: 100000,
+        tierMaxRecharge: 500000,
+        tier1Bonus: 5000,
+        tier2Bonus: 10000,
+        minClaimCoins: 1000
+      },
+      copy: {},
+      history: [],
+      invitedUsers: [], // [{ maskedUid, status, bonusCoins, firstRechargeTier, joinedAt }]
+      deviceGuard: {
+        status: 'unverified', // ok | blocked_multi_account | blocked_same_device | unverified
+        deviceHint: 'UNBOUND',
+        multiAccountBlocked: true,
+        sameDeviceBlocked: true,
+        bindingLocked: false,
+        reason: ''
+      }
+    };
+
+    function benefitsKey(uid = activeUid) {
+      return uid ? `benefits_state_v1_${uid}` : '';
+    }
+
+    function readServerMirroredVault() {
+      const key = benefitsKey();
+      if (!key) return { coins: 0 };
+      try {
+        return JSON.parse(localStorage.getItem(key) || 'null') || { coins: 0 };
+      } catch {
+        return { coins: 0 };
+      }
+    }
+
+    function writeServerMirroredVault(vault) {
+      const key = benefitsKey();
+      if (!key || !vault || typeof vault !== 'object') return;
+      try {
+        localStorage.setItem(key, JSON.stringify({
+          coins: Math.max(0, Number(vault.coins ?? 0)),
+          ownedFrames: Array.isArray(vault.ownedFrames) ? vault.ownedFrames : [],
+          claimed: vault.claimed && typeof vault.claimed === 'object' ? vault.claimed : {},
+          history: Array.isArray(vault.history) ? vault.history.slice(0, 40) : []
+        }));
+      } catch {}
+    }
+
+    function calcFirstRechargeBonusPreview(amount, isFirstRecharge) {
+      if (!isFirstRecharge) return 0;
+      const clean = Math.max(0, Number(amount || 0));
+      const r = serverState.rules;
+      if (clean >= r.tierMaxRecharge) return r.tier2Bonus;
+      if (clean >= r.tierMinRecharge) return r.tier1Bonus;
+      return 0;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function renderRules() {
+      const r = serverState.rules;
+      const items = [
+        ['Signup Bonus (Verified ID/Device)', `+${r.signupBonus} Coins`, 'tag-ok'],
+        [`1st Recharge < ${r.tierMinRecharge.toLocaleString()}`, '0 Coins', ''],
+        [`1st Recharge ${r.tierMinRecharge.toLocaleString()} - ${(r.tierMaxRecharge - 1).toLocaleString()}`, `${r.tier1Bonus.toLocaleString()} Coins`, 'tag-ok'],
+        [`1st Recharge >= ${r.tierMaxRecharge.toLocaleString()} (Max Cap)`, `${r.tier2Bonus.toLocaleString()} Coins`, 'tag-ok'],
+        ['Repeat Recharge (Even 500k+)', '0 Coins', ''],
+        ['Multi-Gmail / Same-Device Bonus', 'Hard Blocked', 'tag-danger'],
+        ['Refund / Chargeback', 'Clawback + Debt', 'tag-danger']
+      ];
+      document.getElementById('rulesList').innerHTML = items
+        .map(([label, val, cls]) => `<li><span>${label}</span><strong class="${cls}" style="${cls ? '' : 'color:var(--muted)'}">${val}</strong></li>`)
+        .join('');
+    }
+
+    function renderCalc() {
+      const amount = Number(document.getElementById('rechargeInput').value || 0);
+      const isFirst = document.getElementById('rechargeOrder').value === 'first';
+      const bonus = calcFirstRechargeBonusPreview(amount, isFirst);
+      const r = serverState.rules;
+
+      if (!isFirst) {
+        document.getElementById('calcOut').innerHTML =
+          `Repeat recharge: <strong>0 coins</strong> (1st recharge only)`;
+        return;
+      }
+
+      let slab = `Below ${r.tierMinRecharge.toLocaleString()} (No reward)`;
+      if (amount >= r.tierMaxRecharge) slab = `>= ${r.tierMaxRecharge.toLocaleString()} (${r.tier2Bonus.toLocaleString()} coins)`;
+      else if (amount >= r.tierMinRecharge) slab = `${r.tierMinRecharge.toLocaleString()} - ${(r.tierMaxRecharge - 1).toLocaleString()} (${r.tier1Bonus.toLocaleString()} coins)`;
+
+      document.getElementById('calcOut').innerHTML =
+        `Tier: <strong>${slab}</strong><br>Inviter bonus: <strong>+${bonus.toLocaleString()} coins</strong> (server verified)`;
+    }
+
+    function renderInvitedList() {
+      const all = Array.isArray(serverState.invitedUsers) ? serverState.invitedUsers : [];
+      const rows = invitedFilter === 'all' ? all : all.filter(u => u.status === invitedFilter);
+
+      document.getElementById('invitedCountTag').textContent = `${rows.length}/${all.length} users`;
+
+      document.getElementById('invitedList').innerHTML = rows.length
+        ? rows.map(u => {
+            const st = String(u.status || 'locked');
+            const cls = st === 'verified' ? 'tag-ok' : (st === 'clawbacked' || st === 'blocked' ? 'tag-danger' : 'tag-warn');
+            const bonus = Number(u.bonusCoins || 0);
+            const tierText = u.firstRechargeTier ? ` · ${u.firstRechargeTier}` : '';
+            const dateText = u.joinedAt ? ` · ${new Date(u.joinedAt).toLocaleDateString('en-US')}` : '';
+            return `<li class="row">
+              <div>
+                <strong>${u.maskedUid || 'UID-***'}</strong>
+                <small>${st}${tierText}${dateText}</small>
+              </div>
+              <span class="${cls}">${bonus > 0 ? `+${bonus.toLocaleString()}` : '0'}</span>
+            </li>`;
+          }).join('')
+        : `<li class="row"><small>No invited users in this filter.</small></li>`;
+    }
+
+    function render() {
+      const mirrored = readServerMirroredVault();
+      const walletCoins = Math.max(0, Number(serverState.walletCoins || mirrored.coins || 0));
+      const now = Date.now();
+      const isLocked = Number(serverState.lockUntil || 0) > now;
+      const debt = Math.max(0, Number(serverState.clawbackDebt || 0));
+      const netClaimable = Math.max(0, Number(serverState.claimable || 0) - debt);
+      const minClaim = Math.max(0, Number(serverState.rules.minClaimCoins || 0));
+
+      const dg = serverState.deviceGuard || {};
+      const deviceOk = dg.status === 'ok' && !dg.multiAccountBlocked && !dg.sameDeviceBlocked;
+
+      document.getElementById('roleBadge').textContent = String(serverState.role || 'user').toUpperCase();
+      document.getElementById('backMenu').href = activeUid ? `menu.html?uid=${encodeURIComponent(activeUid)}` : 'menu.html';
+      document.getElementById('refLink').textContent = activeUid ? `https://oner.app/join?ref=${encodeURIComponent(activeUid)}` : 'https://oner.app/join?ref=PENDING_UID';
+
+      document.getElementById('heroTitle').textContent = serverState.copy.heroTitle || 'Referrals & 1st Recharge';
+      document.getElementById('heroSub').textContent = serverState.copy.heroSub || '1st recharge 100k–499k: 5,000 · 500k+: 10,000';
+      document.getElementById('policyNote').textContent = serverState.copy.policyNote ||
+        `Server rule (${serverState.ruleVersion}): min claim ${minClaim.toLocaleString()} coins. Repeat recharge = 0 coins.`;
+      document.getElementById('ruleVersionTag').textContent = `rule: ${serverState.ruleVersion}`;
+
+      document.getElementById('kpiSignups').textContent = Number(serverState.signups || 0).toLocaleString();
+      document.getElementById('kpiClaimable').textContent = netClaimable.toLocaleString();
+      document.getElementById('kpiWallet').textContent = walletCoins.toLocaleString();
+
+      document.getElementById('stVerified').textContent = Number(serverState.referralStats.verified || 0).toLocaleString();
+      document.getElementById('stLocked').textContent = Number(serverState.referralStats.locked || 0).toLocaleString();
+      document.getElementById('stClawbacked').textContent = Number(serverState.referralStats.clawbacked || 0).toLocaleString();
+
+      const banner = document.getElementById('deviceBanner');
+      const bannerText = document.getElementById('deviceBannerText');
+      const bannerBadge = document.getElementById('deviceBannerBadge');
+
+      if (dg.status === 'blocked_multi_account') {
+        banner.className = 'guard-banner danger';
+        bannerText.textContent = dg.reason || 'Multi-account detected on device — bonus blocked';
+        bannerBadge.textContent = 'MULTI-ID BLOCK';
+        bannerBadge.className = 'danger';
+      } else if (dg.status === 'blocked_same_device') {
+        banner.className = 'guard-banner danger';
+        bannerText.textContent = dg.reason || 'Same-device referral detected — bonus blocked';
+        bannerBadge.textContent = 'SAME-DEVICE';
+        bannerBadge.className = 'danger';
+      } else if (deviceOk && serverState.verified) {
+        banner.className = 'guard-banner ok';
+        bannerText.textContent = 'Device & ID verified (server guard active)';
+        bannerBadge.textContent = 'VERIFIED';
+        bannerBadge.className = 'ok';
+      } else {
+        banner.className = 'guard-banner warn';
+        bannerText.textContent = 'Device verification pending (Multi-Account Lock)';
+        bannerBadge.textContent = 'LOCKED';
+        bannerBadge.className = 'warn';
+      }
+
+      document.getElementById('devHint').textContent = dg.deviceHint || 'UNBOUND';
+      const devMulti = document.getElementById('devMulti');
+      devMulti.textContent = dg.multiAccountBlocked ? 'BLOCKED' : 'CLEAN';
+      devMulti.className = dg.multiAccountBlocked ? 'danger' : 'ok';
+
+      const devSelf = document.getElementById('devSelf');
+      devSelf.textContent = dg.sameDeviceBlocked ? 'BLOCKED' : 'CLEAR';
+      devSelf.className = dg.sameDeviceBlocked ? 'danger' : 'ok';
+
+      const devBind = document.getElementById('devBind');
+      devBind.textContent = dg.bindingLocked ? 'IMMUTABLE' : 'PENDING';
+      devBind.className = dg.bindingLocked ? 'ok' : 'warn';
+
+      const lockEl = document.getElementById('lockInfo');
+      if (isLocked) {
+        const hoursLeft = Math.ceil((serverState.lockUntil - now) / 3600000);
+        lockEl.textContent = `Locked: ~${hoursLeft}h (pending ${Number(serverState.pendingLocked).toLocaleString()})`;
+      } else {
+        lockEl.textContent = `Pending lock: ${Number(serverState.pendingLocked || 0).toLocaleString()}`;
+      }
+
+      const debtEl = document.getElementById('debtInfo');
+      debtEl.textContent = `Debt: ${debt.toLocaleString()}`;
+      debtEl.className = debt > 0 ? 'danger' : 'ok';
+
+      const copyBtn = document.getElementById('copyBtn');
+      copyBtn.disabled = !activeUid || !serverState.verified || !deviceOk;
+
+      const claimBtn = document.getElementById('claimBtn');
+      const meetsMin = netClaimable >= minClaim && netClaimable > 0;
+      const canClaim = Boolean(activeUid) && serverState.verified && deviceOk && !isLocked && meetsMin && !busy;
+      claimBtn.disabled = !canClaim;
+
+      if (!activeUid || !serverState.verified) {
+        claimBtn.textContent = 'Verified Session Required';
+      } else if (!deviceOk) {
+        claimBtn.textContent = 'Blocked by Device Guard';
+      } else if (isLocked) {
+        claimBtn.textContent = 'Lock Period Active';
+      } else if (!meetsMin) {
+        claimBtn.textContent = `Min ${minClaim.toLocaleString()} Coins Required`;
+      } else {
+        claimBtn.textContent = `Request Claim (+${netClaimable.toLocaleString()} Coins)`;
+      }
+
+      const appealBtn = document.getElementById('appealBtn');
+      const canAppeal = Boolean(activeUid) && !deviceOk && serverState.appealStatus !== 'pending_review' && !busy;
+      appealBtn.disabled = !canAppeal;
+      if (serverState.appealStatus === 'pending_review') {
+        appealBtn.textContent = 'Appeal Under Review';
+      } else if (serverState.appealStatus === 'approved') {
+        appealBtn.textContent = 'Appeal Approved';
+      } else {
+        appealBtn.textContent = 'Shared/Family Device Appeal';
+      }
+
+      document.getElementById('historyList').innerHTML = Array.isArray(serverState.history) && serverState.history.length
+        ? serverState.history.map(h => {
+            const isClawback = h.type === 'clawback' || String(h.amount || '').startsWith('-');
+            const cls = isClawback ? 'tag-danger' : (h.status === 'locked' ? 'tag-warn' : 'tag-ok');
+            return `<li class="row"><div><strong>${h.title || h.txId || 'Entry'}</strong><small>${h.status || ''} · ${h.txId || ''}</small></div><span class="${cls}">${h.amount || ''}</span></li>`;
+          }).join('')
+        : `<li class="row"><small>No server ledger entries yet.</small></li>`;
+
+      renderRules();
+      renderCalc();
+      renderInvitedList();
+    }
+
+    document.getElementById('invitedFilters').addEventListener('click', (e) => {
+      const btn = e.target.closest('.filter-btn');
+      if (!btn) return;
+      invitedFilter = btn.dataset.filter || 'all';
+      document.querySelectorAll('#invitedFilters .filter-btn').forEach(b => b.classList.toggle('active', b === btn));
+      renderInvitedList();
+    });
+
+    document.getElementById('copyBtn').addEventListener('click', async () => {
+      const dg = serverState.deviceGuard || {};
+      if (!activeUid || !serverState.verified || dg.status !== 'ok') {
+        showToast('Device verification required');
+        return;
+      }
+      try { await navigator.clipboard?.writeText(document.getElementById('refLink').textContent); } catch {}
+      showToast('Referral link copied');
+    });
+
+    document.getElementById('rechargeInput').addEventListener('input', renderCalc);
+    document.getElementById('rechargeOrder').addEventListener('change', renderCalc);
+
+    document.getElementById('claimBtn').addEventListener('click', async () => {
+      const dg = serverState.deviceGuard || {};
+      const netClaimable = Math.max(0, Number(serverState.claimable || 0) - Number(serverState.clawbackDebt || 0));
+      const minClaim = Math.max(0, Number(serverState.rules.minClaimCoins || 0));
+      if (!activeUid || !serverState.verified || dg.status !== 'ok' || netClaimable < minClaim || Number(serverState.lockUntil || 0) > Date.now() || busy) return;
+
+      const idempotencyKey = `aff_claim_${activeUid}_${Date.now()}`;
+      busy = true;
+      render();
+
+      try {
+        if (typeof window.__onClaimAffiliate === 'function') {
+          const res = await window.__onClaimAffiliate({ uid: activeUid, idempotencyKey, ruleVersion: serverState.ruleVersion, deviceHint: dg.deviceHint || '' });
+          if (res && res.ok && res.state) {
+            window.__setAffiliateState(res.state);
+            showToast('Server claim approved');
+          } else {
+            showToast(res?.message || 'Claim rejected by server');
+          }
+          return;
+        }
+        channel?.postMessage({ type: 'AFFILIATE_CLAIM_REQUEST', uid: activeUid, payload: { idempotencyKey, ruleVersion: serverState.ruleVersion }, at: Date.now() });
+        showToast('Claim request sent to server');
+      } catch {
+        showToast('Server verification failed');
+      } finally {
+        busy = false;
+        render();
+      }
+    });
+
+    document.getElementById('appealBtn').addEventListener('click', async () => {
+      if (!activeUid || busy) return;
+      busy = true;
+      render();
+      try {
+        if (typeof window.__onAppealAffiliate === 'function') {
+          const res = await window.__onAppealAffiliate({ uid: activeUid, deviceHint: serverState.deviceGuard?.deviceHint || '' });
+          if (res?.state) window.__setAffiliateState(res.state);
+        } else {
+          channel?.postMessage({ type: 'AFFILIATE_APPEAL_REQUEST', uid: activeUid, payload: { deviceHint: serverState.deviceGuard?.deviceHint || '' }, at: Date.now() });
+        }
+        serverState.appealStatus = 'pending_review';
+        showToast('Appeal submitted for review');
+      } catch {
+        showToast('Appeal failed');
+      } finally {
+        busy = false;
+        render();
+      }
+    });
+
+    window.__setAffiliateState = (next = {}) => {
+      if (next.uid !== undefined) activeUid = String(next.uid || '').trim();
+      if (typeof next.role === 'string') serverState.role = next.role;
+      if (typeof next.ruleVersion === 'string' && next.ruleVersion) serverState.ruleVersion = next.ruleVersion;
+      if (typeof next.verified === 'boolean') serverState.verified = next.verified;
+      if (typeof next.signups === 'number') serverState.signups = Math.max(0, next.signups);
+      if (typeof next.pendingLocked === 'number') serverState.pendingLocked = Math.max(0, next.pendingLocked);
+      if (typeof next.claimable === 'number') serverState.claimable = Math.max(0, next.claimable);
+      if (typeof next.clawbackDebt === 'number') serverState.clawbackDebt = Math.max(0, next.clawbackDebt);
+      if (typeof next.lockUntil === 'number') serverState.lockUntil = Math.max(0, next.lockUntil);
+      if (typeof next.walletCoins === 'number') serverState.walletCoins = Math.max(0, next.walletCoins);
+      if (typeof next.appealStatus === 'string') serverState.appealStatus = next.appealStatus;
+      if (Array.isArray(next.history)) serverState.history = next.history;
+      if (Array.isArray(next.invitedUsers)) serverState.invitedUsers = next.invitedUsers;
+
+      if (next.rules && typeof next.rules === 'object') {
+        serverState.rules = { ...serverState.rules, ...next.rules };
+      }
+      if (next.copy && typeof next.copy === 'object') {
+        serverState.copy = { ...serverState.copy, ...next.copy };
+      }
+      if (next.referralStats && typeof next.referralStats === 'object') {
+        serverState.referralStats = { ...serverState.referralStats, ...next.referralStats };
+      }
+      if (next.deviceGuard && typeof next.deviceGuard === 'object') {
+        serverState.deviceGuard = { ...serverState.deviceGuard, ...next.deviceGuard };
+      }
+      if (next.vault && typeof next.vault === 'object') {
+        writeServerMirroredVault(next.vault);
+        serverState.walletCoins = Math.max(0, Number(next.vault.coins ?? serverState.walletCoins));
+        if (channel && activeUid) {
+          channel.postMessage({ type: 'BENEFITS_STATE_SYNC', uid: activeUid, payload: { coins: serverState.walletCoins }, at: Date.now() });
+        }
+      }
+      render();
+    };
+
+    channel?.addEventListener('message', (event) => {
+      const msg = event.data || {};
+      if (!activeUid || msg.uid !== activeUid) return;
+      if (msg.type === 'AFFILIATE_CLAIM_RESULT' && msg.payload?.state) {
+        window.__setAffiliateState(msg.payload.state);
+      } else if (msg.type === 'BENEFITS_STATE_SYNC' && typeof msg.payload?.coins === 'number') {
+        serverState.walletCoins = Math.max(0, msg.payload.coins);
+        render();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard (T1–T20)</title>
+  <style>
+    :root {
+      --bg-ocean: #07131f;
+      --bg-panel: #0d1f30;
+      --bg-row: #10263a;
+      --bg-row-hover: #15324c;
+      --border: #1e3d59;
+      --text: #e6f2ff;
+      --muted: #8fb1cf;
+      --sky: #38bdf8;
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.16);
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --header-h: 58px;
+      --search-h: 52px;
+      --subbar-h: 40px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg-ocean);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: var(--header-h);
+      background: #091827;
+      border-bottom: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      padding: 0 12px;
+      gap: 8px;
+    }
+
+    .topbar-left { display: flex; align-items: center; justify-self: start; }
+    .topbar-center { justify-self: center; text-align: center; }
+    .topbar-right { display: flex; align-items: center; justify-self: end; gap: 10px; }
+
+    .back-btn {
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      background: linear-gradient(145deg, #10283f, #0a1b2b);
+      color: var(--sky);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .icon-btn {
+      position: relative;
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      background: linear-gradient(145deg, #10283f, #0a1b2b);
+      color: var(--emerald);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .icon-btn svg, .back-btn svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .inbox-dot {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--amber);
+      box-shadow: 0 0 0 2px #091827;
+    }
+
+    .brand-title { font-size: 16px; font-weight: 700; white-space: nowrap; }
+
+    .toolbar {
+      position: sticky;
+      top: var(--header-h);
+      z-index: 35;
+      height: var(--search-h);
+      background: #0a1b2c;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+    }
+
+    .search-wrap { width: 50%; min-width: 140px; }
+
+    .search-input {
+      width: 100%;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      color: var(--text);
+      padding: 0 12px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .dropdown { position: relative; flex-shrink: 0; }
+
+    .dropdown-btn {
+      height: 36px;
+      min-width: 104px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .dropdown-menu {
+      position: absolute;
+      right: 0;
+      top: 42px;
+      width: 136px;
+      background: #0d2236;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+      display: none;
+      z-index: 60;
+    }
+
+    .dropdown.open .dropdown-menu { display: block; }
+
+    .dropdown-item {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 8px;
+      text-align: left;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dropdown-item:hover { background: #163652; }
+
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .dot-high { background: var(--emerald); }
+    .dot-medium { background: var(--amber); }
+    .dot-low { background: var(--rose); }
+
+    .subbar {
+      position: sticky;
+      top: calc(var(--header-h) + var(--search-h));
+      z-index: 30;
+      height: var(--subbar-h);
+      background: #0c243b;
+      border-bottom: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1.45fr 0.72fr 1.55fr 0.72fr;
+      align-items: center;
+      padding: 0 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--sky);
+    }
+
+    .list-wrap { padding-bottom: 48px; }
+
+    .row-item {
+      display: grid;
+      grid-template-columns: 1.45fr 0.72fr 1.55fr 0.72fr;
+      align-items: center;
+      gap: 8px;
+      padding: 12px;
+      background: var(--bg-row);
+      border-bottom: 1px solid rgba(30, 61, 89, 0.65);
+      cursor: pointer;
+    }
+
+    .row-item:hover { background: var(--bg-row-hover); }
+    .row-item.active-row { background: #14334f; border-left: 3px solid var(--emerald); }
+
+    .name-col .agency-name { font-size: 13px; font-weight: 600; }
+    .name-col .user-id { font-size: 11px; color: var(--muted); margin-top: 2px; font-family: monospace; }
+    .user-count { font-size: 12px; font-weight: 600; }
+
+    .roll-badge {
+      display: inline-block;
+      font-size: 11px;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--sky);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      width: fit-content;
+    }
+
+    .target-queue { display: flex; flex-direction: column; gap: 5px; }
+    .t-line { display: flex; align-items: center; gap: 6px; font-size: 11px; }
+    .t-label { width: 22px; font-weight: 700; color: var(--muted); }
+    .t-track { flex: 1; height: 8px; border-radius: 999px; background: #081624; border: 1px solid var(--border); overflow: hidden; }
+    .t-fill { height: 100%; background: linear-gradient(90deg, var(--sky), var(--emerald)); }
+    .t-fill.done { background: var(--emerald); }
+    .t-pct { width: 36px; text-align: right; font-weight: 600; }
+
+    .checklist-panel {
+      grid-column: 1 / -1;
+      background: #081726;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 4px;
+    }
+
+    .checklist-head { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 12px; color: var(--muted); }
+    .checklist-head strong { color: var(--sky); }
+    .t20-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 8px; }
+    .t-box { border-radius: 9px; padding: 8px 6px; text-align: center; border: 1px solid var(--border); background: #0e2236; font-size: 11px; }
+    .t-box.done { background: var(--emerald-soft); border-color: var(--emerald); color: #a7f3d0; }
+    .t-box.running { background: rgba(56, 189, 248, 0.14); border-color: var(--sky); color: #bae6fd; }
+    .t-code { font-weight: 700; display: block; margin-bottom: 2px; }
+
+    .drawer-backdrop { position: fixed; inset: 0; background: rgba(2, 8, 15, 0.68); z-index: 80; display: none; }
+    .drawer-backdrop.open { display: block; }
+
+    .inbox-drawer {
+      position: fixed;
+      top: 0;
+      right: -100%;
+      width: min(420px, 94vw);
+      height: 100vh;
+      background: #091827;
+      border-left: 1px solid var(--border);
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      transition: right 0.22s ease;
+    }
+
+    .inbox-drawer.open { right: 0; }
+    .drawer-header { padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .drawer-header h2 { font-size: 15px; color: var(--sky); }
+    .close-btn { border: 1px solid var(--border); background: var(--bg-panel); color: var(--text); border-radius: 8px; padding: 5px 10px; font-size: 12px; cursor: pointer; }
+    .drawer-tabs { display: flex; gap: 6px; padding: 10px 12px; border-bottom: 1px solid var(--border); background: #0a1c2d; flex-wrap: wrap; }
+    .tab-btn { border: 1px solid var(--border); background: var(--bg-panel); color: var(--muted); border-radius: 999px; padding: 5px 10px; font-size: 11px; font-weight: 600; cursor: pointer; }
+    .tab-btn.active { background: rgba(56, 189, 248, 0.16); border-color: var(--sky); color: var(--text); }
+    .drawer-body { padding: 12px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 10px; }
+
+    .quota-card, .msg-card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px; padding: 12px; font-size: 12px; }
+    .quota-top, .msg-meta { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 4px; }
+    .msg-tag { color: var(--emerald); font-weight: 700; }
+    .quota-warn { color: var(--amber); font-size: 11px; margin-top: 6px; }
+    .msg-card.unread { border-left: 3px solid var(--amber); }
+    .status-note { font-size: 11px; color: var(--amber); background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 10px; padding: 8px 10px; }
+
+    .sms-row { display: flex; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 10px; background: #081726; border: 1px solid var(--border); font-size: 11px; margin-top: 8px; }
+    .action-btn { width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid rgba(16, 185, 129, 0.45); background: rgba(16, 185, 129, 0.16); color: #a7f3d0; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .action-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="back-btn" id="backBtn" href="menu.html" aria-label="Back">
+        <svg viewBox="0 0 24 24"><path d="M19 12H5" /><path d="M11 18l-6-6 6-6" /></svg>
+        <span data-i18n="back">Back</span>
+      </a>
+    </div>
+    <div class="topbar-center"><span class="brand-title" data-i18n="title">Dashboard</span></div>
+    <div class="topbar-right">
+      <button class="icon-btn" id="msgBtn" aria-label="Inbox">
+        <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3" /><path d="M3.8 7l7.3 5.5a1.5 1.5 0 0 0 1.8 0L20.2 7" /></svg>
+        <span class="inbox-dot" id="inboxDot"></span>
+      </button>
+    </div>
+  </header>
+
+  <section class="toolbar">
+    <div class="search-wrap">
+      <input type="text" id="searchInput" class="search-input" placeholder="Name বা id_xxxx সার্চ..." autocomplete="off" />
+    </div>
+    <div class="dropdown" id="priorityDropdown">
+      <button type="button" class="dropdown-btn" id="priorityBtn">
+        <span id="priorityLabel">All</span>
+        <span>▾</span>
+      </button>
+      <div class="dropdown-menu">
+        <button type="button" class="dropdown-item" data-value="High"><span class="dot dot-high"></span> <span data-i18n="high">High</span></button>
+        <button type="button" class="dropdown-item" data-value="Medium"><span class="dot dot-medium"></span> <span data-i18n="medium">Medium</span></button>
+        <button type="button" class="dropdown-item" data-value="Low"><span class="dot dot-low"></span> <span data-i18n="low">Low</span></button>
+      </div>
+    </div>
+  </section>
+
+  <div class="subbar">
+    <div data-i18n="colName">Name</div>
+    <div data-i18n="colUser">User</div>
+    <div data-i18n="colTarget">Target</div>
+    <div data-i18n="colRoll">Roll</div>
+  </div>
+
+  <main class="list-wrap" id="agencyList"></main>
+
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="inbox-drawer" id="inboxDrawer">
+    <div class="drawer-header">
+      <h2 data-i18n="inboxTitle">BD Inbox &amp; Alerts</h2>
+      <button class="close-btn" id="closeDrawerBtn" data-i18n="close">বন্ধ করুন</button>
+    </div>
+    <div class="drawer-tabs">
+      <button class="tab-btn active" data-tab="all" data-i18n="tabAll">All</button>
+      <button class="tab-btn" data-tab="sms" data-i18n="tabSms">60-Day SMS</button>
+      <button class="tab-btn" data-tab="milestones" data-i18n="tabMilestones">T1–T20</button>
+      <button class="tab-btn" data-tab="apps" data-i18n="tabApps">Applications</button>
+      <button class="tab-btn" data-tab="directives" data-i18n="tabNotes">Admin Notes</button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+
+  <script>
+    /**
+     * BACKEND DATA CONTRACT (Production Live Mode + Two-Way Menu Bridge)
+     */
+    const BD_DASHBOARD_CONTRACT = {
+      source: "live",
+      bdId: null,
+      role: "BD",
+      approvalAuthority: ["OWNER", "SUPER_ADMIN"],
+      navigation: {
+        backUrl: "menu.html"
+      },
+      bridge: {
+        channelName: "bd_menu_bridge_v1",
+        signalKey: "bd_menu_signal_v1",
+        snapshotKey: "bd_menu_last_snapshot_v1"
+      },
+      i18n: {
+        activeLang: "bn",
+        supportedLangs: ["bn", "en"],
+        fallbackLang: "en",
+        storageKeys: ["app_lang", "site_lang", "lang"]
+      },
+      flags: {
+        hasBdBadge: false,
+        adminBadgeApproved: false,
+        bdTabUnlockedHistory: false,
+        quotaStatus: "pending",
+        inspectMode: new URLSearchParams(window.location.search).get("inspect") === "admin"
+      },
+      quota: {
+        targetActiveAgencies: 10,
+        activeCount: 0,
+        offlineExcludedDays: 7,
+        archiveAfterDays: 30
+      },
+      hostLock: {
+        minActiveHostsPerAgency: 10,
+        uniqueHostPerAgency: true,
+        requireLeaveBeforeRehost: true
+      },
+      smsMilestones: [15, 30, 45, 60],
+      api: {
+        baseUrl: "",
+        endpoints: {
+          dashboard: "/api/bd/dashboard",
+          dispatchSms: "/api/bd/sms/dispatch"
+        }
+      }
+    };
+
+    const BD_I18N_DICTS = {
+      bn: {
+        back: "Back",
+        title: "Dashboard",
+        searchPlaceholder: "Name বা id_xxxx সার্চ...",
+        all: "All",
+        high: "High",
+        medium: "Medium",
+        low: "Low",
+        colName: "Name",
+        colUser: "User",
+        colTarget: "Target",
+        colRoll: "Roll",
+        inboxTitle: "BD Inbox & Alerts",
+        close: "বন্ধ করুন",
+        tabAll: "All",
+        tabSms: "60-Day SMS",
+        tabMilestones: "T1–T20",
+        tabApps: "Applications",
+        tabNotes: "Admin Notes",
+        loadingOrEmpty: "ব্যাকএন্ড থেকে কোনো Agency ID পাওয়া যায়নি।",
+        emptyInbox: "কোনো বার্তা বা অ্যালার্ট নেই।",
+        completed: "Completed",
+        badgeActive: "Badge Active",
+        badgePaused: "Badge Paused (Auto-Return at 10)",
+        remainingText: (rem, days) => `বাকি রয়েছে: <strong>${rem}</strong> টি সক্রিয় এজেন্সি (${days}+ দিন অফলাইন বাদ)।`,
+        quotaWarn: (locked) => `Tab Lock: ${locked ? "Permanent" : "Locked"} · Auto-SMS ডিডুপ্লিকেশন সক্রিয়।`,
+        sendDueSms: "বাকি Due Auto-SMS কিউ/পাঠান",
+        sendingSms: "পাঠানো হচ্ছে...",
+        smsFailed: "SMS ব্যাকএন্ডে পাঠানো যায়নি; আবার চেষ্টা করুন।",
+        smsSentOk: (n) => `${n} টি SMS সফলভাবে কিউ/পাঠানো হয়েছে।`,
+        sent: "Sent ✓",
+        due: "Due",
+        dayFinal: "60-Day Final",
+        dayLabel: (d) => `${d}-Day`
+      },
+      en: {
+        back: "Back",
+        title: "Dashboard",
+        searchPlaceholder: "Search Name or id_xxxx...",
+        all: "All",
+        high: "High",
+        medium: "Medium",
+        low: "Low",
+        colName: "Name",
+        colUser: "User",
+        colTarget: "Target",
+        colRoll: "Roll",
+        inboxTitle: "BD Inbox & Alerts",
+        close: "Close",
+        tabAll: "All",
+        tabSms: "60-Day SMS",
+        tabMilestones: "T1–T20",
+        tabApps: "Applications",
+        tabNotes: "Admin Notes",
+        loadingOrEmpty: "No Agency IDs loaded from backend.",
+        emptyInbox: "No messages or alerts.",
+        completed: "Completed",
+        badgeActive: "Badge Active",
+        badgePaused: "Badge Paused (Auto-Return at 10)",
+        remainingText: (rem, days) => `Remaining: <strong>${rem}</strong> active agencies (${days}+ days offline excluded).`,
+        quotaWarn: (locked) => `Tab Lock: ${locked ? "Permanent" : "Locked"} · Auto-SMS deduplication active.`,
+        sendDueSms: "Queue / Send Due Auto-SMS",
+        sendingSms: "Sending...",
+        smsFailed: "Failed to dispatch SMS to backend; please retry.",
+        smsSentOk: (n) => `${n} SMS queued/sent successfully.`,
+        sent: "Sent ✓",
+        due: "Due",
+        dayFinal: "60-Day Final",
+        dayLabel: (d) => `${d}-Day`
+      }
+    };
+
+    const BATCH_SIZE = 20;
+    const SMS_STORAGE_KEY = "bd_dashboard_auto_sms_live_v1";
+
+    let agencies = [];
+    let inboxItems = [];
+    let backendUnsubscribers = [];
+    let currentPriority = "All";
+    let searchQuery = "";
+    let visibleCount = BATCH_SIZE;
+    let expandedId = null;
+    let activeInboxTab = "all";
+    let bridgeSeq = 0;
+    let smsStatusMessage = "";
+    let isSendingSms = false;
+
+    const backBtn = document.getElementById("backBtn");
+    const listEl = document.getElementById("agencyList");
+    const searchInput = document.getElementById("searchInput");
+    const dropdown = document.getElementById("priorityDropdown");
+    const priorityBtn = document.getElementById("priorityBtn");
+    const priorityLabel = document.getElementById("priorityLabel");
+    const inboxDrawer = document.getElementById("inboxDrawer");
+    const drawerBackdrop = document.getElementById("drawerBackdrop");
+    const drawerBody = document.getElementById("drawerBody");
+    const inboxDot = document.getElementById("inboxDot");
+
+    const bc = typeof BroadcastChannel !== "undefined"
+      ? new BroadcastChannel(BD_DASHBOARD_CONTRACT.bridge.channelName)
+      : null;
+
+    function escapeHtml(val) {
+      return String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function normalizeLang(raw) {
+      if (!raw) return null;
+      const v = String(raw).toLowerCase().trim();
+      if (v.startsWith("bn")) return "bn";
+      if (v.startsWith("en")) return "en";
+      return BD_I18N_DICTS[v] ? v : null;
+    }
+
+    function readSettingsLanguage() {
+      const qLang = normalizeLang(new URLSearchParams(window.location.search).get("lang"));
+      if (qLang) return qLang;
+      for (const key of BD_DASHBOARD_CONTRACT.i18n.storageKeys) {
+        try {
+          const val = localStorage.getItem(key);
+          const norm = normalizeLang(val);
+          if (norm) return norm;
+        } catch {}
+      }
+      return BD_DASHBOARD_CONTRACT.i18n.activeLang || BD_DASHBOARD_CONTRACT.i18n.fallbackLang;
+    }
+
+    function getDict() {
+      const active = BD_DASHBOARD_CONTRACT.i18n.activeLang;
+      return BD_I18N_DICTS[active] || BD_I18N_DICTS[BD_DASHBOARD_CONTRACT.i18n.fallbackLang] || BD_I18N_DICTS.en;
+    }
+
+    function syncBackLink() {
+      const url = BD_DASHBOARD_CONTRACT.navigation?.backUrl || "menu.html";
+      backBtn.setAttribute("href", url);
+    }
+
+    function applyStaticI18n() {
+      const d = getDict();
+      document.documentElement.lang = BD_DASHBOARD_CONTRACT.i18n.activeLang;
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const k = el.dataset.i18n;
+        if (typeof d[k] === "string") el.textContent = d[k];
+      });
+      searchInput.placeholder = d.searchPlaceholder;
+      priorityLabel.textContent = currentPriority === "All" ? d.all : d[currentPriority.toLowerCase()] || currentPriority;
+      syncBackLink();
+    }
+
+    function emitToMenu(type, data = {}) {
+      bridgeSeq += 1;
+      const payload = {
+        source: "bd_dashboard",
+        type,
+        seq: bridgeSeq,
+        bdId: BD_DASHBOARD_CONTRACT.bdId,
+        lang: BD_DASHBOARD_CONTRACT.i18n.activeLang,
+        flags: { ...BD_DASHBOARD_CONTRACT.flags },
+        quota: { ...BD_DASHBOARD_CONTRACT.quota },
+        ts: Date.now(),
+        ...data
+      };
+      const serialized = JSON.stringify(payload);
+      try { sessionStorage.setItem(BD_DASHBOARD_CONTRACT.bridge.snapshotKey, serialized); } catch {}
+      try { bc?.postMessage(payload); } catch {}
+      try { localStorage.setItem(BD_DASHBOARD_CONTRACT.bridge.signalKey, serialized); } catch {}
+      try {
+        if (window.opener && !window.opener.closed) window.opener.postMessage(payload, "*");
+        if (window.parent && window.parent !== window) window.parent.postMessage(payload, "*");
+      } catch {}
+    }
+
+    window.BdMenuBridge = {
+      notifyBack: () => emitToMenu("BD_BACK"),
+      notifyState: () => emitToMenu("BD_STATE_SYNC"),
+      getSnapshot: () => ({
+        bdId: BD_DASHBOARD_CONTRACT.bdId,
+        lang: BD_DASHBOARD_CONTRACT.i18n.activeLang,
+        flags: { ...BD_DASHBOARD_CONTRACT.flags },
+        quota: { ...BD_DASHBOARD_CONTRACT.quota }
+      }),
+      applyMenuPayload: (msg = {}) => {
+        if (msg.bdId) BD_DASHBOARD_CONTRACT.bdId = msg.bdId;
+        if (msg.backUrl) {
+          BD_DASHBOARD_CONTRACT.navigation.backUrl = msg.backUrl;
+          syncBackLink();
+        }
+        if (msg.lang) window.setBdLanguage(msg.lang, { silentEmit: true });
+        if (msg.flags || msg.quota) {
+          window.attachBdBackendAdapter({
+            bdId: msg.bdId || BD_DASHBOARD_CONTRACT.bdId,
+            flags: msg.flags,
+            quota: msg.quota
+          }, { silentEmit: true });
+        }
+      }
+    };
+
+    window.registerBdLocale = function registerBdLocale(lang, dict) {
+      if (!lang || !dict) return;
+      BD_I18N_DICTS[lang] = { ...(BD_I18N_DICTS.en || {}), ...dict };
+      if (!BD_DASHBOARD_CONTRACT.i18n.supportedLangs.includes(lang)) {
+        BD_DASHBOARD_CONTRACT.i18n.supportedLangs.push(lang);
+      }
+    };
+
+    window.setBdLanguage = function setBdLanguage(lang, opts = {}) {
+      const norm = normalizeLang(lang) || BD_DASHBOARD_CONTRACT.i18n.fallbackLang;
+      BD_DASHBOARD_CONTRACT.i18n.activeLang = norm;
+      applyStaticI18n();
+      renderList();
+      if (inboxDrawer.classList.contains("open")) renderInbox();
+      if (!opts.silentEmit) emitToMenu("BD_LANG_CHANGED", { lang: norm });
+    };
+
+    function syncQuotaAndBadgeState() {
+      const { flags, quota } = BD_DASHBOARD_CONTRACT;
+      const quotaMet = quota.activeCount >= quota.targetActiveAgencies;
+
+      if (flags.adminBadgeApproved) {
+        flags.bdTabUnlockedHistory = true;
+      }
+      flags.hasBdBadge = Boolean(flags.adminBadgeApproved && quotaMet);
+
+      if (!BD_DASHBOARD_CONTRACT.bdId && quota.activeCount === 0) {
+        flags.quotaStatus = "pending";
+      } else if (quotaMet) {
+        flags.quotaStatus = "active";
+      } else if (quota.activeCount >= quota.targetActiveAgencies - 1) {
+        flags.quotaStatus = "recovery";
+      } else if (quota.activeCount > 0) {
+        flags.quotaStatus = "grace";
+      } else {
+        flags.quotaStatus = "archived";
+      }
+    }
+
+    function normalizeTargets(targets) {
+      const list = Array.isArray(targets) ? targets : [];
+      return Array.from({ length: 20 }, (_, i) => {
+        const t = list[i] || {};
+        const pct = Math.max(0, Math.min(100, Number(t.pct) || 0));
+        const status = t.status || (pct >= 100 ? "done" : pct > 0 ? "running" : "pending");
+        return { code: t.code || `T${i + 1}`, pct, status };
+      });
+    }
+
+    function normalizeAgencies(rawList) {
+      return (rawList || []).map((ag, idx) => {
+        const targets = normalizeTargets(ag.targets);
+        const offlineDays = Number(ag.offlineDays ?? 0);
+        return {
+          id: ag.id ?? idx + 1,
+          name: ag.name || `Agency ${idx + 1}`,
+          userId: ag.userId || "",
+          userCount: Number(ag.userCount ?? 0),
+          roll: ag.roll || "Agency",
+          priority: ag.priority || "Medium",
+          activeDay: Number(ag.activeDay ?? 0),
+          offlineDays,
+          offlineExcluded: Boolean(ag.offlineExcluded ?? (offlineDays >= BD_DASHBOARD_CONTRACT.quota.offlineExcludedDays)),
+          targets,
+          totalScore: Number(ag.totalScore ?? targets.reduce((sum, t) => sum + t.pct, 0))
+        };
+      });
+    }
+
+    function loadSentSms() {
+      try { return JSON.parse(localStorage.getItem(SMS_STORAGE_KEY) || "{}"); }
+      catch { return {}; }
+    }
+
+    function saveSentSms(map) {
+      try { localStorage.setItem(SMS_STORAGE_KEY, JSON.stringify(map)); }
+      catch {}
+    }
+
+    function getDueSmsList() {
+      const sentMap = loadSentSms();
+      const { bdId, smsMilestones } = BD_DASHBOARD_CONTRACT;
+      if (!bdId || !agencies.length) return [];
+      const d = getDict();
+      const due = [];
+      agencies.forEach((ag) => {
+        smsMilestones.forEach((day) => {
+          if (ag.activeDay >= day) {
+            const key = `${bdId}_${ag.userId}_d${day}`;
+            due.push({
+              key,
+              userId: ag.userId,
+              name: ag.name,
+              day,
+              label: day === 60 ? d.dayFinal : d.dayLabel(day),
+              sent: Boolean(sentMap[key])
+            });
+          }
+        });
+      });
+      return due.slice(0, 24);
+    }
+
+    function updateInboxDot() {
+      const hasUnread = inboxItems.some((i) => i.unread);
+      const hasUnsentSms = getDueSmsList().some((s) => !s.sent);
+      inboxDot.style.display = hasUnread || hasUnsentSms ? "block" : "none";
+    }
+
+    async function dispatchDueSmsToBackend(dueSms) {
+      const { api, bdId } = BD_DASHBOARD_CONTRACT;
+      if (typeof window.onBdDispatchSms === "function") {
+        const result = await window.onBdDispatchSms({ bdId, items: dueSms });
+        if (result === false) throw new Error("SMS dispatch rejected by handler");
+        return;
+      }
+      if (api.baseUrl && api.endpoints.dispatchSms) {
+        const res = await fetch(`${api.baseUrl}${api.endpoints.dispatchSms}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({ bdId, items: dueSms })
+        });
+        if (!res.ok) throw new Error(`SMS dispatch failed: ${res.status}`);
+        return;
+      }
+      throw new Error("No live SMS backend configured");
+    }
+
+    function renderInbox() {
+      syncQuotaAndBadgeState();
+      const { quota, flags } = BD_DASHBOARD_CONTRACT;
+      const d = getDict();
+      const remaining = Math.max(0, quota.targetActiveAgencies - quota.activeCount);
+      const dueSms = getDueSmsList();
+      const badgeLabel = flags.hasBdBadge ? d.badgeActive : d.badgePaused;
+
+      const quotaHtml = `
+        <div class="quota-card">
+          <div class="quota-top">
+            <span>Quota (${escapeHtml(flags.quotaStatus)}) · ${escapeHtml(badgeLabel)}</span>
+            <span>${quota.activeCount} / ${quota.targetActiveAgencies}</span>
+          </div>
+          <div>${d.remainingText(remaining, quota.offlineExcludedDays)}</div>
+          <div class="quota-warn">${d.quotaWarn(flags.bdTabUnlockedHistory)}</div>
+        </div>
+      `;
+
+      let contentHtml = "";
+      if (activeInboxTab === "sms") {
+        const statusHtml = smsStatusMessage ? `<div class="status-note">${escapeHtml(smsStatusMessage)}</div>` : "";
+        contentHtml = `
+          <button class="action-btn" id="sendDueSmsBtn" ${isSendingSms ? "disabled" : ""}>${isSendingSms ? d.sendingSms : d.sendDueSms}</button>
+          ${statusHtml}
+          ${dueSms.length ? dueSms.map((s) => `
+            <div class="sms-row">
+              <div><strong>${escapeHtml(s.name)}</strong> (${escapeHtml(s.userId)}) · <span class="msg-tag">${escapeHtml(s.label)}</span></div>
+              <span>${s.sent ? d.sent : d.due}</span>
+            </div>
+          `).join("") : `<div class="msg-card" style="color:var(--muted);">${d.emptyInbox}</div>`}
+        `;
+      } else {
+        const filteredMsgs = inboxItems.filter((item) => activeInboxTab === "all" || item.category === activeInboxTab);
+        contentHtml = filteredMsgs.length ? filteredMsgs.map((m) => `
+          <div class="msg-card ${m.unread ? "unread" : ""}">
+            <div class="msg-meta"><span class="msg-tag">${escapeHtml(m.tag || m.category || "Notice")}</span><span>${escapeHtml(m.time || "")}</span></div>
+            <div style="font-weight:700;margin-bottom:3px;">${escapeHtml(m.title || "")}</div>
+            <div style="color:var(--muted);">${escapeHtml(m.body || "")}</div>
+          </div>
+        `).join("") : `<div class="msg-card" style="color:var(--muted);">${d.emptyInbox}</div>`;
+      }
+
+      drawerBody.innerHTML = quotaHtml + contentHtml;
+
+      const sendBtn = document.getElementById("sendDueSmsBtn");
+      if (sendBtn) {
+        sendBtn.addEventListener("click", async () => {
+          const unsent = dueSms.filter((s) => !s.sent);
+          if (!unsent.length || isSendingSms) return;
+          isSendingSms = true;
+          smsStatusMessage = "";
+          renderInbox();
+          try {
+            await dispatchDueSmsToBackend(unsent);
+            const sentMap = loadSentSms();
+            unsent.forEach((s) => { sentMap[s.key] = Date.now(); });
+            saveSentSms(sentMap);
+            smsStatusMessage = d.smsSentOk(unsent.length);
+            emitToMenu("BD_SMS_DISPATCHED", { count: unsent.length });
+          } catch {
+            smsStatusMessage = d.smsFailed;
+          } finally {
+            isSendingSms = false;
+            updateInboxDot();
+            renderInbox();
+          }
+        });
+      }
+    }
+
+    function openInbox() {
+      inboxItems.forEach((i) => (i.unread = false));
+      updateInboxDot();
+      renderInbox();
+      inboxDrawer.classList.add("open");
+      drawerBackdrop.classList.add("open");
+    }
+
+    function closeInbox() {
+      inboxDrawer.classList.remove("open");
+      drawerBackdrop.classList.remove("open");
+    }
+
+    document.getElementById("msgBtn").addEventListener("click", openInbox);
+    document.getElementById("closeDrawerBtn").addEventListener("click", closeInbox);
+    drawerBackdrop.addEventListener("click", closeInbox);
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeInboxTab = btn.dataset.tab;
+        smsStatusMessage = "";
+        renderInbox();
+      });
+    });
+
+    priorityBtn.addEventListener("click", (e) => { e.stopPropagation(); dropdown.classList.toggle("open"); });
+    document.querySelectorAll(".dropdown-item").forEach((item) => {
+      item.addEventListener("click", () => {
+        currentPriority = item.dataset.value;
+        applyStaticI18n();
+        dropdown.classList.remove("open");
+        visibleCount = BATCH_SIZE;
+        renderList();
+      });
+    });
+    document.addEventListener("click", () => dropdown.classList.remove("open"));
+
+    searchInput.addEventListener("input", (e) => {
+      searchQuery = e.target.value.trim().toLowerCase();
+      visibleCount = BATCH_SIZE;
+      renderList();
+    });
+
+    backBtn.addEventListener("click", (e) => {
+      if (inboxDrawer.classList.contains("open")) {
+        e.preventDefault();
+        closeInbox();
+      } else if (expandedId !== null) {
+        e.preventDefault();
+        expandedId = null;
+        renderList();
+      } else {
+        emitToMenu("BD_BACK");
+      }
+    });
+
+    function getFilteredAgencies() {
+      let rows = agencies.filter((a) => {
+        const matchPriority = currentPriority === "All" || a.priority === currentPriority;
+        const matchSearch = !searchQuery || a.name.toLowerCase().includes(searchQuery) || a.userId.toLowerCase().includes(searchQuery);
+        return matchPriority && matchSearch;
+      });
+      if (currentPriority === "High") rows = [...rows].sort((a, b) => b.totalScore - a.totalScore);
+      return rows;
+    }
+
+    function getQueuePair(targets) {
+      const idx = targets.findIndex((t) => t.status !== "done");
+      if (idx === -1) return [targets[18], targets[19]];
+      return [targets[idx], targets[idx + 1] || { code: "MAX", pct: 100, status: "done" }];
+    }
+
+    function renderChecklistPanel(agency) {
+      const d = getDict();
+      const doneCount = agency.targets.filter((t) => t.status === "done").length;
+      const boxes = agency.targets.map((t) => `
+        <div class="t-box ${t.status === "done" ? "done" : t.status === "running" ? "running" : ""}">
+          <span class="t-code">${escapeHtml(t.code)}</span>
+          <span>${t.status === "done" ? "✓ 100%" : `${t.pct}%`}</span>
+        </div>
+      `).join("");
+
+      return `
+        <div class="checklist-panel" onclick="event.stopPropagation()">
+          <div class="checklist-head">
+            <strong>${escapeHtml(agency.name)} (${escapeHtml(agency.userId)}) — T1–T20</strong>
+            <span>${d.completed}: ${doneCount}/20</span>
+          </div>
+          <div class="t20-grid">${boxes}</div>
+        </div>
+      `;
+    }
+
+    function renderList() {
+      const d = getDict();
+      const slice = getFilteredAgencies().slice(0, visibleCount);
+      if (!slice.length) {
+        listEl.innerHTML = `<div style="text-align:center;padding:36px 16px;color:var(--muted);">${d.loadingOrEmpty}</div>`;
+        return;
+      }
+
+      listEl.innerHTML = slice.map((agency) => {
+        const [tA, tB] = getQueuePair(agency.targets);
+        const isOpen = expandedId === agency.id;
+        return `
+          <div class="row-item ${isOpen ? "active-row" : ""}" data-id="${escapeHtml(agency.id)}">
+            <div class="name-col">
+              <div class="agency-name">${escapeHtml(agency.name)}</div>
+              <div class="user-id">${escapeHtml(agency.userId)}</div>
+            </div>
+            <div class="user-count">${agency.userCount}</div>
+            <div class="target-queue">
+              <div class="t-line">
+                <span class="t-label">${escapeHtml(tA.code)}</span>
+                <div class="t-track"><div class="t-fill ${tA.pct === 100 ? "done" : ""}" style="width:${tA.pct}%"></div></div>
+                <span class="t-pct">${tA.pct}%</span>
+              </div>
+              <div class="t-line">
+                <span class="t-label">${escapeHtml(tB.code)}</span>
+                <div class="t-track"><div class="t-fill ${tB.pct === 100 ? "done" : ""}" style="width:${tB.pct}%"></div></div>
+                <span class="t-pct">${tB.pct}%</span>
+              </div>
+            </div>
+            <div><span class="roll-badge">${escapeHtml(agency.roll)}</span></div>
+            ${isOpen ? renderChecklistPanel(agency) : ""}
+          </div>
+        `;
+      }).join("");
+
+      listEl.querySelectorAll(".row-item").forEach((row) => {
+        row.addEventListener("click", () => {
+          const id = row.dataset.id;
+          expandedId = expandedId === id ? null : id;
+          renderList();
+        });
+      });
+    }
+
+    window.attachBdBackendAdapter = function attachBdBackendAdapter(payload = {}, opts = {}) {
+      BD_DASHBOARD_CONTRACT.source = "live";
+      if (payload.bdId) BD_DASHBOARD_CONTRACT.bdId = payload.bdId;
+      if (payload.role) BD_DASHBOARD_CONTRACT.role = payload.role;
+      if (payload.navigation?.backUrl) BD_DASHBOARD_CONTRACT.navigation.backUrl = payload.navigation.backUrl;
+      if (payload.lang) BD_DASHBOARD_CONTRACT.i18n.activeLang = normalizeLang(payload.lang) || BD_DASHBOARD_CONTRACT.i18n.fallbackLang;
+      if (payload.flags) Object.assign(BD_DASHBOARD_CONTRACT.flags, payload.flags);
+      if (payload.quota) Object.assign(BD_DASHBOARD_CONTRACT.quota, payload.quota);
+      if (Array.isArray(payload.agencies)) agencies = normalizeAgencies(payload.agencies);
+      if (Array.isArray(payload.inboxItems)) inboxItems = payload.inboxItems;
+      syncQuotaAndBadgeState();
+      applyStaticI18n();
+      updateInboxDot();
+      renderList();
+      if (inboxDrawer.classList.contains("open")) renderInbox();
+      if (!opts.silentEmit) emitToMenu("BD_STATE_SYNC");
+    };
+
+    window.fetchBdDashboardFromApi = async function fetchBdDashboardFromApi(options = {}) {
+      const baseUrl = options.baseUrl ?? BD_DASHBOARD_CONTRACT.api.baseUrl;
+      const endpoint = options.endpoint ?? BD_DASHBOARD_CONTRACT.api.endpoints.dashboard;
+      const headers = { ...(options.headers || {}) };
+      if (options.token) headers.Authorization = `Bearer ${options.token}`;
+      const res = await fetch(`${baseUrl}${endpoint}`, { headers, credentials: "include" });
+      if (!res.ok) throw new Error(`BD API error: ${res.status}`);
+      const data = await res.json();
+      window.attachBdBackendAdapter(data);
+      return data;
+    };
+
+    window.connectBdFirestore = function connectBdFirestore({ db, fns, bdId }) {
+      backendUnsubscribers.forEach((unsub) => { try { unsub(); } catch {} });
+      backendUnsubscribers = [];
+      if (!db || !fns || !bdId) return;
+
+      BD_DASHBOARD_CONTRACT.bdId = bdId;
+      const { doc, collection, query, where, onSnapshot } = fns;
+
+      if (doc && onSnapshot) {
+        backendUnsubscribers.push(onSnapshot(doc(db, "bd_contracts", bdId), (snap) => {
+          if (!snap.exists()) return;
+          const d = snap.data() || {};
+          window.attachBdBackendAdapter({ bdId, lang: d.lang, flags: d.flags, quota: d.quota, navigation: d.navigation });
+        }));
+      }
+
+      if (collection && query && where && onSnapshot) {
+        backendUnsubscribers.push(onSnapshot(query(collection(db, "bd_agencies"), where("bdId", "==", bdId)), (snap) => {
+          const rows = snap.docs.map((item) => ({ id: item.id, ...item.data() }));
+          window.attachBdBackendAdapter({ bdId, agencies: rows });
+        }));
+
+        backendUnsubscribers.push(onSnapshot(query(collection(db, "bd_inbox"), where("bdId", "==", bdId)), (snap) => {
+          const msgs = snap.docs.map((item) => ({ id: item.id, ...item.data() }));
+          window.attachBdBackendAdapter({ bdId, inboxItems: msgs });
+        }));
+      }
+    };
+
+    bc?.addEventListener("message", (event) => {
+      const msg = event.data || {};
+      if (msg.source === "menu_html") window.BdMenuBridge.applyMenuPayload(msg);
+    });
+
+    window.addEventListener("message", (event) => {
+      const msg = event.data || {};
+      if (msg.source === "menu_html") window.BdMenuBridge.applyMenuPayload(msg);
+    });
+
+    window.addEventListener("storage", (e) => {
+      if (BD_DASHBOARD_CONTRACT.i18n.storageKeys.includes(e.key)) {
+        window.setBdLanguage(e.newValue, { silentEmit: true });
+      } else if (e.key === BD_DASHBOARD_CONTRACT.bridge.signalKey && e.newValue) {
+        try {
+          const msg = JSON.parse(e.newValue);
+          if (msg.source === "menu_html") window.BdMenuBridge.applyMenuPayload(msg);
+        } catch {}
+      }
+    });
+
+    window.addEventListener("scroll", () => {
+      const nearBottom = window.innerHeight + window.scrollY >= document.body.offsetHeight - 160;
+      const totalFiltered = getFilteredAgencies().length;
+      if (nearBottom && visibleCount < totalFiltered) {
+        visibleCount = Math.min(visibleCount + BATCH_SIZE, totalFiltered);
+        renderList();
+      }
+    });
+
+    const urlBdId = new URLSearchParams(window.location.search).get("bdId");
+    if (urlBdId) BD_DASHBOARD_CONTRACT.bdId = urlBdId;
+    BD_DASHBOARD_CONTRACT.i18n.activeLang = readSettingsLanguage();
+    syncQuotaAndBadgeState();
+    applyStaticI18n();
+    updateInboxDot();
+    renderList();
+    emitToMenu("BD_READY");
+  </script>
+</body>
+</html>
